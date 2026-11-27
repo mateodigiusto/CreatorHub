@@ -314,6 +314,20 @@ dialog.ap{width:min(620px,calc(100vw - 24px))}
 .rail .proj.tall .pic{aspect-ratio:9/16}
 .rail .proj.tall .cap{flex-direction:column;gap:2px}
 .more-proj{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:clamp(28px,4vw,44px);color:rgba(255,255,255,.55);font-size:14px}
+.railwrap{position:relative}
+.rail{scroll-behavior:smooth}
+.morecard{flex:none;scroll-snap-align:start;text-decoration:none;color:#fff;display:block}
+.morecard .pic{height:clamp(280px,40vw,430px);aspect-ratio:9/16;border-radius:18px;border:1px solid rgba(255,255,255,.22);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(255,255,255,.05);font-size:17px}
+.morecard .pic i{width:44px;height:44px;border-radius:50%;background:#fff;color:#0c1018;display:grid;place-items:center}
+.morecard .pic i svg{width:18px;height:18px}
+.morecard:hover .pic{border-color:#fff;background:rgba(255,255,255,.1)}
+.morecard .cap{display:block;padding:12px 4px 0;font-size:14.5px}
+.railbtn{all:unset;cursor:pointer;position:absolute;top:calc(50% - 40px);width:48px;height:48px;border-radius:50%;background:#fff;color:#0c1018;display:grid;place-items:center;box-shadow:0 12px 30px -8px rgba(0,0,0,.7);z-index:2}
+.railbtn[hidden]{display:none}
+.railbtn svg{width:18px;height:18px}
+.railbtn.next{right:-10px}.railbtn.prev{left:-10px}.railbtn.prev svg{transform:rotate(180deg)}
+.railbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:700px){.railbtn{display:none}}
 .railfoot{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;color:rgba(255,255,255,.55);font-size:14px}
 .railfoot a{color:#fff;font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center}
 .railfoot a svg{width:16px;height:16px}
