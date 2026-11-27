@@ -6,16 +6,16 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="CreatorHub: your videos edited, your scripts written, your numbers read.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1018'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Helvetica Neue,Arial' font-weight='700' font-size='14' letter-spacing='-0.8' fill='%23f3f6fa'%3ECH%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#f3f6fa">
+<meta name="theme-color" content="#0a0a0b">
 <title>CreatorHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap">
-<script>try { if (localStorage.getItem("ch-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<script>document.documentElement.dataset.theme = "dark"; try { if (localStorage.getItem("ch-theme") === "light") { delete document.documentElement.dataset.theme; document.querySelector('meta[name="theme-color"]').content = "#f3f6fa"; } } catch (e) {}</script>
 <script>window.CH_CONFIG = {"brain":"https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio"};</script>
 <style>
 /* Layout: tree sidebar, breadcrumb bar, white cards on a cool grey page.
-   The look is MDG Editor's: #f3f6fa page, #0c1018 ink, Helvetica Neue at tight tracking, black pill buttons, 22px cards. Light is the default. */
+   The look is MDG Editor's: #f3f6fa page, #0c1018 ink, Helvetica Neue at tight tracking, black pill buttons, 22px cards. Black is the default; light is a choice in Settings. */
 :root{
   color-scheme:light;
   --bg:#f3f6fa; --bg-glow:radial-gradient(60% 50% at 75% 0%,rgba(196,214,240,.55),transparent 70%),radial-gradient(50% 40% at 10% 20%,rgba(214,226,244,.6),transparent 70%);
@@ -1153,15 +1153,15 @@ h3,.h3{font-weight:700;letter-spacing:-.02em}
 :root{--card-bg:rgba(255,255,255,.7);--card-solid:#fff;--field-bg:#fff;--pill-bg:rgba(255,255,255,.7);--rail-bg:rgba(243,246,250,.75);--current-bg:#fff;--btn-hover:#1d2535;
   --btn-glow:0 0 0 4px rgba(12,16,24,.06),0 14px 30px -14px rgba(12,16,24,.6);--card-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 40px -24px rgba(28,40,64,.25)}
 :root[data-theme="dark"]{color-scheme:dark;
-  --bg:#06080c;--bg-glow:radial-gradient(60% 50% at 75% 0%,rgba(40,56,130,.28),transparent 70%),radial-gradient(50% 40% at 10% 20%,rgba(30,40,100,.2),transparent 70%);
-  --panel:#0d1016;--panel-2:#12161e;--sunk:#0a0d12;--glass:rgba(255,255,255,.04);--glass-flat:rgba(255,255,255,.05);--glass-2:rgba(255,255,255,.06);--hover:rgba(255,255,255,.07);
-  --ink:#f3f6fa;--ink-2:#a3abb8;--ink-3:#727c8d;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
-  --btn:#f3f6fa;--btn-ink:#0c1018;--accent:#5b6cff;--accent-ink:#fff;--accent-text:#a3adff;--accent-soft:rgba(91,108,255,.16);
-  --series-1:#7b88ff;--grid:rgba(255,255,255,.08);--scrim:rgba(0,0,0,.6);--shadow:0 30px 80px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);--shadow-s:0 20px 40px -24px rgba(0,0,0,.7);
-  --card-bg:rgba(255,255,255,.035);--card-solid:#0f131a;--field-bg:rgba(255,255,255,.05);--pill-bg:rgba(255,255,255,.06);--rail-bg:rgba(8,10,14,.82);--current-bg:rgba(255,255,255,.1);--btn-hover:#dfe4ec;
+  --bg:#0a0a0b;--bg-glow:radial-gradient(60% 50% at 75% 0%,rgba(255,255,255,.055),transparent 70%),radial-gradient(50% 40% at 10% 20%,rgba(255,255,255,.03),transparent 70%);
+  --panel:#111113;--panel-2:#161618;--sunk:#0c0c0e;--glass:rgba(255,255,255,.04);--glass-flat:rgba(255,255,255,.05);--glass-2:rgba(255,255,255,.06);--hover:rgba(255,255,255,.07);
+  --ink:#f5f5f7;--ink-2:#a1a1a6;--ink-3:#77777d;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
+  --btn:#f5f5f7;--btn-ink:#0a0a0b;--accent:#4c8dff;--accent-ink:#fff;--accent-text:#8ab4ff;--accent-soft:rgba(76,141,255,.16);
+  --series-1:#5b9bff;--grid:rgba(255,255,255,.08);--scrim:rgba(0,0,0,.6);--shadow:0 30px 80px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.4);--shadow-s:0 20px 40px -24px rgba(0,0,0,.7);
+  --card-bg:rgba(255,255,255,.035);--card-solid:#141416;--field-bg:rgba(255,255,255,.05);--pill-bg:rgba(255,255,255,.06);--rail-bg:rgba(10,10,11,.82);--current-bg:rgba(255,255,255,.1);--btn-hover:#dcdce0;
   --btn-glow:0 0 0 4px rgba(255,255,255,.06),0 14px 30px -14px rgba(0,0,0,.8);--card-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 40px -24px rgba(0,0,0,.7)}
 :root[data-theme="dark"] .tree-item[aria-current="page"]{box-shadow:0 0 0 1px var(--line)}
-:root[data-theme="dark"] .banner.ai{background:rgba(91,108,255,.12)}
+:root[data-theme="dark"] .banner.ai{background:rgba(76,141,255,.12)}
 /* windows open in the middle of the screen, not from the side */
 .drawer{top:0;right:0;bottom:0;left:0;margin:auto;height:fit-content;max-height:min(88vh,900px);width:min(660px,calc(100vw - 24px));border:1px solid var(--line-2);border-radius:26px;background:var(--card-solid);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden;z-index:41;animation:popIn .22s cubic-bezier(.2,.7,.2,1) both}
 .dr-h{padding:14px 18px 12px 24px}
@@ -2239,7 +2239,7 @@ function getTheme(){ return document.documentElement.dataset.theme === "dark" ? 
 function setTheme(theme){
   if (theme === "dark") document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
   try { localStorage.setItem("ch-theme", theme === "dark" ? "dark" : "light"); } catch (e) {}
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "dark" ? "#06080c" : "#f3f6fa";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = theme === "dark" ? "#0a0a0b" : "#f3f6fa";
   render();
 }
 function themeButton(){
