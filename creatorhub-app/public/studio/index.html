@@ -364,10 +364,10 @@ header.nav{background:rgba(9,9,10,.72)}
 .hero h1.display{font-size:clamp(44px,7.6vw,92px);line-height:1;letter-spacing:-.05em;padding-bottom:.14em;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.46));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .pre,.hero .sel{color:inherit}
 .hero .sub{margin-top:10px;color:var(--muted);max-width:40ch}
-/* colour behind the laptop: a soft blurred blue-violet-pink wash so it lifts off the black */
+/* light behind the laptop: a soft blurred white glow so it lifts off the black */
 .mac{isolation:isolate}
-.mac::before{content:"";position:absolute;z-index:0;left:-16%;right:-16%;top:-16%;bottom:-8%;background:radial-gradient(38% 46% at 24% 50%,rgba(56,120,255,.95),transparent 72%),radial-gradient(38% 46% at 76% 42%,rgba(150,70,255,.9),transparent 72%),radial-gradient(34% 36% at 50% 84%,rgba(240,70,150,.6),transparent 74%);filter:blur(52px);opacity:.85;pointer-events:none}
-.mac::after{z-index:0;left:6%;right:6%;bottom:1%;height:9%;background:linear-gradient(90deg,rgba(76,141,255,.55),rgba(168,85,247,.55),rgba(236,72,153,.4));filter:blur(34px)}
+.mac::before{content:"";position:absolute;z-index:0;left:-16%;right:-16%;top:-16%;bottom:-8%;background:radial-gradient(46% 50% at 50% 46%,rgba(255,255,255,.5),transparent 72%),radial-gradient(34% 40% at 22% 56%,rgba(255,255,255,.22),transparent 74%),radial-gradient(34% 40% at 78% 40%,rgba(255,255,255,.22),transparent 74%);filter:blur(52px);pointer-events:none}
+.mac::after{z-index:0;left:6%;right:6%;bottom:1%;height:9%;background:rgba(255,255,255,.4);filter:blur(34px)}
 @media (max-width:640px){.mac::before{filter:blur(36px);left:-4%;right:-4%}}
 .film{border-color:var(--line-2);background:#000;box-shadow:0 0 0 6px rgba(255,255,255,.035),0 50px 120px -40px rgba(255,255,255,.16)}
 .film .pl{color:#0c1018}
