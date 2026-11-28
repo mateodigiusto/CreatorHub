@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CreatorHub | AI-Powered Video Editing</title>
-<meta name="description" content="AI-powered video editing. CreatorHub is the home of MDG Editor: the editor, your styles, your planner and the Academy behind one login.">
+<meta name="description" content="AI-powered video editing. CreatorHub: the AI editor, your styles, your planner and the Academy behind one login.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09090a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1018'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Helvetica Neue,Arial' font-weight='700' font-size='14' letter-spacing='-0.8' fill='%23f3f6fa'%3ECH%3C/text%3E%3C/svg%3E">
@@ -390,6 +390,10 @@ header.nav{background:rgba(9,9,10,.72)}
 .rl.a{box-shadow:inset 0 0 0 1.5px #5b8cff;transform:rotate(-5deg) translateY(2px)}.rl.b{box-shadow:inset 0 0 0 1.5px #a67bff;transform:translateY(-3px);z-index:1}.rl.c{box-shadow:inset 0 0 0 1.5px #f0a23c;transform:rotate(5deg) translateY(2px)}
 .g-reels figure div{gap:3px}.g-short .ph.sf span em{font-style:normal;color:#2563eb}
 /* one plan card, centred */
+.plans{position:relative;isolation:isolate}
+.plans::before{content:"";position:absolute;z-index:-1;inset:-10% -30%;background:radial-gradient(50% 50% at 50% 50%,rgba(255,255,255,.85),rgba(255,255,255,.3) 55%,transparent 75%);filter:blur(56px);pointer-events:none}
+.plan.dk{box-shadow:0 0 0 1px rgba(255,255,255,.5),0 0 90px 0 rgba(255,255,255,.5)}
+@media (max-width:640px){.plans::before{inset:-8% -6%;filter:blur(40px)}}
 .plans{grid-template-columns:minmax(0,1fr);max-width:520px}.plan{min-height:0}.plan .acts{margin-top:22px}
 .film{border-color:var(--line-2);background:#000;box-shadow:0 0 0 6px rgba(255,255,255,.035),0 50px 120px -40px rgba(255,255,255,.16)}
 .film .pl{color:#0c1018}
@@ -510,7 +514,7 @@ dialog.win-dlg::backdrop{background:rgba(0,0,0,.72)}
 </div></section>
 
 <section class="dark" id="projects"><div class="wrap">
-  <span class="chip"><i></i>Made with MDG Editor</span>
+  <span class="chip"><i></i>Made with CreatorHub</span>
   <h2 class="display">Real projects.<br>Made with <em>AI.</em></h2>
   <p class="lede">SaaS videos, VSLs, reels and ads. Scroll sideways, and click any video to watch it with sound.</p>
   <div class="railwrap">
@@ -521,10 +525,10 @@ dialog.win-dlg::backdrop{background:rgba(0,0,0,.72)}
 </div></section>
 
 <section class="sec center" id="pricing"><div class="wrap">
-  <h2 class="display">Get MDG Editor.</h2>
+  <h2 class="display">Get CreatorHub.</h2>
   <div class="plans">
     <div class="plan dk"><div class="top"><span>AI editor</span></div>
-      <div class="nm">MDG Editor</div><div class="sm">For creators, personal brands, businesses and teams. Access starts with a short call: tell us which you are and we set it up with you.</div>
+      <div class="nm">CreatorHub</div><div class="sm">For creators, personal brands, businesses and teams. Access starts with a short call: tell us which you are and we set it up with you.</div>
       <ul><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Edits long-form: VSLs, YouTube videos, podcasts</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Cuts reels and short-form from the videos you already have</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Motion graphics, sound effects and music</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Edits in your style</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>1:1 onboarding call</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>For brands and teams: we build your styles and train your team</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>All future updates</span></li></ul>
       <div class="acts"><button type="button" class="btn light wide" data-apply id="plan-access">Get access <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
   </div>
@@ -545,7 +549,7 @@ dialog.win-dlg::backdrop{background:rgba(0,0,0,.72)}
 
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
   <div class="left"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn ghost" data-apply><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg> Book a call</button></div>
-  <div><details><summary>What does the onboarding look like?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Your access starts with a 1:1 call. On the call we install MDG Editor on your computer with you, connect it to your editing app and make your first edit together, so you leave with a finished video and a setup ready for the next one.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price with you on the call, once we know what you make and how much you edit.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You tell it what you want in plain words, the way you would brief an editor, and it does the edit. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>What do I need to run it?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>A Mac or a Windows computer. It works with Premiere Pro, DaVinci Resolve, Final Cut Pro and CapCut, or with no editing app at all. We set it all up with you on the onboarding call.</p></details><details><summary>Can it edit in my style?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Your style (fonts, colours, captions and the way you like your cuts) is saved once and used on every video.</p></details><details><summary>How do I log in?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Open your invite link once and you are in. After that, Log in on this page takes you back to your workspace in the same browser.</p></details></div>
+  <div><details><summary>What does the onboarding look like?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Your access starts with a 1:1 call. On the call we install CreatorHub on your computer with you, connect it to your editing app and make your first edit together, so you leave with a finished video and a setup ready for the next one.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price with you on the call, once we know what you make and how much you edit.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You tell it what you want in plain words, the way you would brief an editor, and it does the edit. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>What do I need to run it?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>A Mac or a Windows computer. It works with Premiere Pro, DaVinci Resolve, Final Cut Pro and CapCut, or with no editing app at all. We set it all up with you on the onboarding call.</p></details><details><summary>Can it edit in my style?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Your style (fonts, colours, captions and the way you like your cuts) is saved once and used on every video.</p></details><details><summary>How do I log in?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Open your invite link once and you are in. After that, Log in on this page takes you back to your workspace in the same browser.</p></details></div>
 </div></section>
 </main>
 
