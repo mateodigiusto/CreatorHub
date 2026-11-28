@@ -288,7 +288,7 @@ dialog.ap{width:min(620px,calc(100vw - 24px))}
 .ap-cal iframe{width:100%;height:100%;border:0}
 @media (max-width:980px){
   header.nav nav{display:none}header.nav .login{margin-left:auto}
-  .flow{grid-template-columns:1fr;margin-top:18px}.flow .left{order:1}.flow .mac{order:2}.flow .right{order:3}
+  .flow{grid-template-columns:1fr;margin-top:18px}
   .grid3,.get{grid-template-columns:repeat(2,minmax(0,1fr))}
   .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .row{grid-template-columns:repeat(2,minmax(0,1fr))}.row .col{grid-column:1 / -1;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -369,6 +369,41 @@ header.nav{background:rgba(9,9,10,.72)}
 .mac::before{content:"";position:absolute;z-index:0;left:-16%;right:-16%;top:-16%;bottom:-8%;background:radial-gradient(46% 50% at 50% 46%,rgba(255,255,255,.5),transparent 72%),radial-gradient(34% 40% at 22% 56%,rgba(255,255,255,.22),transparent 74%),radial-gradient(34% 40% at 78% 40%,rgba(255,255,255,.22),transparent 74%);filter:blur(52px);pointer-events:none}
 .mac::after{z-index:0;left:6%;right:6%;bottom:1%;height:9%;background:rgba(255,255,255,.4);filter:blur(34px)}
 @media (max-width:640px){.mac::before{filter:blur(36px);left:-4%;right:-4%}}
+/* the laptop stands alone, and its screen is a live drawing of an edit in progress */
+.flow{grid-template-columns:1fr;margin-top:clamp(-40px,-2vw,0px)}
+.mac .screen.ed{background:#0b0b0d;container-type:size;display:flex;color:#f5f5f7;font-family:inherit;line-height:1.2;text-align:left}
+.ed-rail{width:17%;border-right:1px solid rgba(255,255,255,.08);padding:3cqw 1.6cqw;display:flex;flex-direction:column;gap:.7cqw;background:#0e0e10}
+.ed-rail b{font-size:2.3cqw;font-weight:650;letter-spacing:-.02em;margin-bottom:2cqw;padding-left:1.2cqw}.ed-rail b span{color:#8e8e93}
+.ed-rail i{font-style:normal;font-size:1.75cqw;color:#8e8e93;padding:1cqw 1.2cqw;border-radius:1.2cqw}
+.ed-rail i.on{background:rgba(255,255,255,.1);color:#fff}
+.ed-main{flex:1;min-width:0;padding:2.6cqw 2.8cqw 2.2cqw;display:flex;flex-direction:column;gap:2cqw}
+.ed-top{display:flex;align-items:center;gap:1.6cqw}
+.ed-top strong{font-size:3cqw;font-weight:650;letter-spacing:-.03em}
+.ed-file{font:1.5cqw ui-monospace,SFMono-Regular,Menlo,monospace;color:#77777d}
+.ed-pill{margin-left:auto;display:inline-flex;align-items:center;gap:1cqw;font-size:1.6cqw;padding:.8cqw 1.8cqw;border-radius:99px;background:rgba(76,141,255,.16);color:#9ec2ff}
+.ed-pill u{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#4c8dff;box-shadow:0 0 0 .5cqw rgba(76,141,255,.25)}
+.ed-mid{flex:1;min-height:0;display:flex;gap:2.2cqw}
+.ed-view{position:relative;height:100%;width:62%;border-radius:1.6cqw;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.1);flex:none}
+.mac .screen.ed .ed-view img{width:100%;height:100%;object-fit:cover;object-position:center}
+.ed-cap{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);white-space:nowrap;font-size:2.1cqw;font-weight:800;letter-spacing:.02em;background:rgba(0,0,0,.72);padding:.7cqw 1.6cqw;border-radius:1cqw}
+.ed-cap em{font-style:normal;color:#ffd84d}
+.ed-tc{position:absolute;right:3%;top:5%;font:1.4cqw ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(0,0,0,.6);padding:.4cqw 1cqw;border-radius:.8cqw}
+.ed-side{flex:1;min-width:0;border:1px solid rgba(255,255,255,.08);border-radius:1.6cqw;background:#131315;padding:1.8cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.ed-side p{white-space:nowrap;font-size:1.75cqw;background:#f5f5f7;color:#0b0b0d;border-radius:1.4cqw 1.4cqw 1.4cqw .4cqw;padding:1cqw 1.4cqw;align-self:flex-start}
+.ed-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.15cqw}
+.ed-side li{font-size:1.65cqw;color:#c7c7cc;display:flex;align-items:center;gap:1.1cqw;white-space:nowrap}
+.ed-side li::before{content:"";width:1.9cqw;height:1.9cqw;border-radius:50%;flex:none;background:#30d158 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062b12' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat}
+.ed-side li.run{color:#fff}.ed-side li.run::before{background:none;border:.35cqw solid rgba(255,255,255,.2);border-top-color:#4c8dff;box-sizing:border-box;animation:edspin 1s linear infinite}
+@keyframes edspin{to{transform:rotate(360deg)}}
+.ed-tl{position:relative;border:1px solid rgba(255,255,255,.08);border-radius:1.6cqw;background:#101012;padding:1.3cqw 1.5cqw;display:flex;flex-direction:column;gap:.8cqw}
+.ed-row{display:flex;gap:.5cqw;height:3.1cqw}
+.ed-row span{border-radius:.7cqw;background:#2c5fc4}
+.ed-row.v span.x{background:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 .5cqw,transparent .5cqw 1cqw);border:1px dashed rgba(255,255,255,.2)}
+.ed-row.c{height:1.7cqw}.ed-row.c span{background:#b98a1d}
+.ed-row.w{align-items:center;gap:.42cqw;height:3.4cqw}
+.ed-row.w s{flex:1;background:#3fae6a;border-radius:99px;min-width:0}
+.ed-head{position:absolute;top:.5cqw;bottom:.5cqw;left:62%;width:.3cqw;background:#fff;border-radius:99px;box-shadow:0 0 1.4cqw rgba(255,255,255,.7)}
+@media (prefers-reduced-motion:reduce){.ed-side li.run::before{animation:none}}
 .film{border-color:var(--line-2);background:#000;box-shadow:0 0 0 6px rgba(255,255,255,.035),0 50px 120px -40px rgba(255,255,255,.16)}
 .film .pl{color:#0c1018}
 .how .giant{color:rgba(245,245,247,.92)}
@@ -475,12 +510,17 @@ dialog.win-dlg::backdrop{background:rgba(0,0,0,.72)}
   <h2 class="display">Raw footage in.</h2>
   <p class="display giant">A finished edit out.</p>
   <div class="flow">
-    <div class="side left"><div class="stack"><img src="media/t-james.jpg" width="320" height="180" alt=""><img src="media/t-james.jpg" width="320" height="180" alt=""></div>
-      <b>Your raw footage</b><span class="mono">C0838.MP4 · 4K</span>
-      <span class="bubble">“Edit this in my style”</span><small>Tell it what you want</small></div>
-    <div class="mac"><img src="media/macbook.webp" width="816" height="590" alt=""><div class="screen"><img src="img/app-mac.jpg" width="1040" height="652" alt="The CreatorHub editor on a laptop: your footage, what you want, and a style"></div></div>
-    <div class="side right"><div class="outs"><img class="w" src="media/t-james.jpg" width="320" height="180" alt=""><img class="t" src="media/r-1.jpg" width="216" height="384" alt=""><img class="t" src="media/r-4.jpg" width="216" height="384" alt=""></div>
-      <b>Finished edit + reels</b><span class="ready"><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg> Ready to post</span></div>
+    <div class="mac"><img src="media/macbook.webp" width="816" height="590" alt=""><div class="screen ed" role="img" aria-label="The CreatorHub editor on a laptop, part way through an edit: pauses cut, captions added, music going in">
+      <div class="ed-rail"><b>Creator<span>Hub</span></b><i>Home</i><i class="on">AI Editor</i><i>Scripts</i><i>Planner</i><i>Performance</i><i>Reports</i></div>
+      <div class="ed-main">
+        <div class="ed-top"><strong>AI Editor</strong><span class="ed-file">C0838.MP4</span><span class="ed-pill"><u></u>Editing · 72%</span></div>
+        <div class="ed-mid">
+          <div class="ed-view"><img src="media/t-james.jpg" width="320" height="180" alt=""><span class="ed-cap">CUT THE <em>PAUSES</em></span><span class="ed-tc">00:14 / 00:38</span></div>
+          <div class="ed-side"><p>“Edit this in my style”</p><ul><li class="ok">Pauses cut</li><li class="ok">Best takes kept</li><li class="ok">Captions added</li><li class="ok">Zooms on key lines</li><li class="run">Adding music</li></ul></div>
+        </div>
+        <div class="ed-tl"><div class="ed-row v"><span style="flex:3"></span><span class="x" style="flex:.7"></span><span style="flex:2.2"></span><span class="x" style="flex:.5"></span><span style="flex:3.4"></span><span class="x" style="flex:.8"></span><span style="flex:2"></span></div><div class="ed-row c"><span style="flex:2"></span><span style="flex:1.4"></span><span style="flex:2.6"></span><span style="flex:1.2"></span><span style="flex:2.2"></span><span style="flex:1.6"></span></div><div class="ed-row w"><s style="height:72%"></s><s style="height:34%"></s><s style="height:88%"></s><s style="height:18%"></s><s style="height:26%"></s><s style="height:40%"></s><s style="height:26%"></s><s style="height:72%"></s><s style="height:30%"></s><s style="height:18%"></s><s style="height:40%"></s><s style="height:44%"></s><s style="height:18%"></s><s style="height:26%"></s><s style="height:88%"></s><s style="height:88%"></s><s style="height:26%"></s><s style="height:44%"></s><s style="height:26%"></s><s style="height:40%"></s><s style="height:88%"></s><s style="height:18%"></s><s style="height:30%"></s><s style="height:26%"></s><s style="height:44%"></s><s style="height:30%"></s><s style="height:18%"></s><s style="height:30%"></s><s style="height:30%"></s><s style="height:88%"></s><s style="height:18%"></s><s style="height:44%"></s><s style="height:18%"></s><s style="height:40%"></s><s style="height:34%"></s><s style="height:58%"></s><s style="height:88%"></s><s style="height:34%"></s><s style="height:40%"></s><s style="height:26%"></s><s style="height:30%"></s><s style="height:58%"></s><s style="height:40%"></s><s style="height:34%"></s><s style="height:26%"></s><s style="height:30%"></s><s style="height:30%"></s><s style="height:44%"></s><s style="height:72%"></s><s style="height:26%"></s><s style="height:40%"></s><s style="height:26%"></s><s style="height:30%"></s><s style="height:18%"></s><s style="height:30%"></s><s style="height:44%"></s><s style="height:64%"></s><s style="height:40%"></s><s style="height:88%"></s><s style="height:72%"></s><s style="height:64%"></s><s style="height:30%"></s><s style="height:64%"></s><s style="height:72%"></s></div><i class="ed-head"></i></div>
+      </div>
+    </div></div>
   </div>
 </div>
 <div class="more"><a href="#projects"><span class="avs"><img src="media/t-launch.jpg" width="320" height="180" alt=""><img src="media/t-james.jpg" width="320" height="180" alt=""><img src="media/t-reel.jpg" width="180" height="320" alt=""></span>See other projects made with AI<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></i></a></div>
