@@ -1218,6 +1218,65 @@ a.tree-item{text-decoration:none}
 textarea.brief-out.edit{width:100%;min-height:320px;resize:vertical;color:var(--ink);background:var(--field-bg);border-color:var(--line-2)}
 textarea.brief-out.edit:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .seg.extras button{font-size:12.5px}
+
+/* the editor is one box: footage, what you want, a style, what to add, run */
+.ec.pb{gap:14px;padding:16px}
+.pb-box{display:grid;gap:12px;padding:16px;border:1px solid var(--line-2);border-radius:20px;background:var(--glass-flat);transition:border-color .15s,background .15s}
+.pb-box:focus-within{border-color:var(--ink-3)}
+.pb-box.over{border-color:var(--accent);background:var(--accent-soft)}
+.pb-box textarea#ec-brief{width:100%;min-height:64px;border:0;background:transparent;box-shadow:none;padding:4px 6px;font-size:16px;line-height:1.5;resize:none;color:var(--ink);outline:none;border-radius:0}
+.pb-box textarea#ec-brief::placeholder{color:var(--ink-3)}
+.pb-link{display:flex;gap:8px;align-items:center}
+.pb-link input{flex:1;min-width:0;border:1px solid var(--line-2);background:var(--sunk);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.pb-link input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pb-plus{position:relative}
+.pb-plus > summary{list-style:none;cursor:pointer;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-2);background:var(--glass-2);color:var(--ink);transition:border-color .15s,background .15s}
+.pb-plus > summary::-webkit-details-marker{display:none}
+.pb-plus > summary:hover,.pb-plus[open] > summary{border-color:var(--ink-3);background:var(--hover)}
+.pb-plus > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pb-plus > summary svg{width:18px;height:18px;transition:transform .18s}
+.pb-plus[open] > summary svg{transform:rotate(45deg)}
+.pb-menu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;min-width:230px;display:grid;gap:2px;padding:6px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel-2);box-shadow:var(--shadow-s)}
+.pb-menu > *{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:0;background:none;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.pb-menu > *:hover{background:var(--hover)}
+.pb-menu svg{width:16px;height:16px;color:var(--ink-3);flex:none}
+.pb-menu small{display:block;font-size:11.5px;color:var(--ink-3)}
+.pb-style{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass-2);font-size:13px;color:var(--ink-3);min-width:0}
+.pb-style select{border:0;background:transparent;color:var(--ink);font-size:13.5px;font-weight:500;height:36px;padding:0 4px;max-width:190px;min-width:0;cursor:pointer;box-shadow:none}
+.pb-style select:focus{outline:none}
+.pb-style:focus-within{border-color:var(--ink-3)}
+.pb-bar .btn.mic{height:38px}
+.pb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pb-chips button{border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:9px 14px;font-size:13.5px;line-height:1;display:inline-flex;gap:6px;align-items:center;color:var(--ink-2);cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.pb-chips button svg{width:13px;height:13px;display:none}
+.pb-chips button:hover{border-color:var(--ink-3);color:var(--ink)}
+.pb-chips button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:500}
+.pb-chips button[aria-pressed="true"] svg{display:block}
+.pb-chips button.more{border-style:dashed;color:var(--ink-3)}
+.pb-chips button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pb-run{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pb-run .err{margin-left:auto}
+.pb-st{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);border:0;background:none;padding:0}
+.pb-st i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.pb-st.ok i{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+button.pb-st{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pb-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:190px;padding:13px 24px;border-radius:999px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-ink);font-size:15px;font-weight:700;cursor:pointer;transition:filter .15s,transform .1s}
+.pb-go:hover{filter:brightness(.92)}
+.pb-go:active{transform:scale(.98)}
+.pb-go:disabled{opacity:.5;cursor:default}
+.pb-go svg{width:16px;height:16px}
+.pb-go:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pb-run .err:empty{display:none}
+.pb-run .pb-go{margin-left:auto}
+.pb-run .err:not(:empty) + .pb-go{margin-left:0}
+.pb-note{margin:0;font-size:12px;color:var(--ink-3)}
+.pb-more > summary{cursor:pointer;font-size:13px;color:var(--ink-2);padding:4px 2px;width:max-content;max-width:100%}
+.pb-more > summary:hover{color:var(--ink)}
+.pb-more[open] > summary{margin-bottom:16px}
+.pb-more .ec-step + .ec-step{margin-top:20px}
+.pb-more .ec-insp{margin-top:0;padding-top:0;border-top:0}
+@media (max-width:640px){.ec.pb{padding:10px}.pb-box{padding:12px;border-radius:18px}.pb-go{width:100%}.pb-run .err{margin-left:0;width:100%}.pb-style{flex:1}.pb-style select{max-width:none;flex:1}}
 .crumbs .path a.home{color:var(--ink-3);text-decoration:none;border-radius:6px;padding:2px 4px;margin:-2px -4px}
 .crumbs .path a.home:hover{color:var(--ink);background:var(--hover)}
 .crumbs .path button.up{all:unset;cursor:pointer;color:var(--ink-3);border-radius:6px;padding:2px 4px;margin:-2px -4px}
@@ -2991,7 +3050,7 @@ function recentFiles(){
 /* ===================== Editor: the brief, the style, and the hand-off to Claude Code =====================
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
-const EDJ = {micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
+const EDJ = {linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."}];
@@ -3054,7 +3113,7 @@ function openStyleBuilder(id, onSaved){
 /* ---------- The screen ---------- */
 function edits(){ return listCol("projects").filter(p => p.jobId).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); }
 function editOpen(p){ return p.status === "queued" || p.status === "working"; }
-function newDraft(){ return {title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), format:"9:16", scriptId:"", extras:null, final:"", finalEdited:false}; }
+function newDraft(){ return {title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
 
 /* ---------- The brief Claude gets ----------
    Built from everything on this screen, and richer than what was typed: a short "cut it and add captions" becomes a
@@ -3097,9 +3156,10 @@ function buildBrief(d){
   const said = String(d.brief || "").trim(); const len = lengthAsked(said); const sc = d.scriptId && getDoc("scripts", d.scriptId);
   const kinds = {folder:"Folder on my computer", file:"File on my computer", link:"Link, download it first", name:"Clip on my computer"};
   const fmt = (FORMATS.find(f => f[0] === d.format) || FORMATS[0])[1];
-  const steps = ["Cut: remove the pauses, false starts and repeated takes. Keep the best take of each line and cut on the word, so nothing is clipped.",
+  const steps = [d.cut === false ? "Cut: keep my pacing and my pauses. Only take out clear mistakes and repeated takes." : "Cut: remove the pauses, false starts and repeated takes. Keep the best take of each line and cut on the word, so nothing is clipped.",
     "Opening: start on the strongest line. The first three seconds carry the hook.",
     "Length: " + (len ? "under " + len + ". Cut whole ideas to get there; never speed up the voice." : "as tight as the story allows. Cut whole ideas, never speed up the voice.")];
+  if (d.reels) steps.push("Reels: find the three strongest moments that stand on their own and hand each one back as its own vertical reel, with its own hook in the first three seconds.");
   for (const [k] of EXTRAS) if (ex.has(k)) steps.push(extraLine(k, look, st.custom));
   const parts = [
     "WHAT I WANT\n" + (said || "The best short-form edit of this footage: one that holds attention to the end."),
@@ -3213,48 +3273,78 @@ function micButton(onText){
   });
   return b;
 }
+const PB_CHIPS = [["cut", "Cut the pauses"], ["captions", "Add captions"], ["reels", "Make reels"], ["graphics", "Motion graphics"]];
+const PB_MORE = [["bigwords", "Big words"], ["zooms", "Smooth zooms"], ["blur", "Blur transitions"], ["sfx", "Sound effects"], ["music", "Music"], ["grade", "Colour grade"]];
+document.addEventListener("click", e => { const p = document.getElementById("ec-plus"); if (p && p.open && !p.contains(e.target)) p.open = false; });
 function composer(){
   const d = EDJ.draft; const scripts = listCol("scripts").sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 30);
-  const step = (n, title, hint, ...kids) => h("section", {class:"ec-step"}, h("div", {class:"ec-h"}, h("span", {class:"n", text:String(n)}), h("h3", {text:title}), hint ? h("span", {class:"meta", text:hint}) : null), ...kids);
+  const step = (title, hint, ...kids) => h("section", {class:"ec-step"}, h("div", {class:"ec-h"}, h("h3", {text:title}), hint ? h("span", {class:"meta", text:hint}) : null), ...kids);
   const clearErr = () => { if (!EDJ.err) return; EDJ.err = ""; const el = $("#ec-err"); if (el) el.textContent = ""; };
-  const src = sourceInput("ec-src", d.sources, "Or paste a link: Google Drive, Dropbox, YouTube", clearErr);
+  // footage: the plus opens "choose clips" or "paste a link"; clips and links can also be dropped or pasted straight into the box
   const pick = h("input", {type:"file", accept:"video/*,audio/*,image/*", multiple:true, class:"sr", id:"ec-pick", onchange:e => { const n = addPicked(d.sources, e.target.files); e.target.value = ""; if (n){ clearErr(); edRedraw(); } }});
-  const foot = h("div", {class:"ec-drop", id:"ec-drop"},
-    h("div", {class:"ec-pickrow"}, h("label", {class:"btn primary", for:"ec-pick"}, icon("upload"), "Choose clips", pick), h("div", {class:"grow"}, src)),
-    h("span", {class:"help", text:"Choose clips from your Mac, drop them here, or paste a link. Nothing is uploaded: CreatorHub notes which clips you picked and the AI finds them on your computer."}));
-  foot.addEventListener("dragover", e => { e.preventDefault(); foot.classList.add("over"); }); foot.addEventListener("dragleave", () => foot.classList.remove("over"));
-  foot.addEventListener("drop", e => {
-    e.preventDefault(); foot.classList.remove("over"); const dt = e.dataTransfer;
-    // Dropped files give their name and size at once. They are never opened, so a big clip is as quick as a small one.
-    const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files);
-    if (n){ clearErr(); edRedraw(); }
-  });
-  const brief = bindText(h("textarea", {id:"ec-brief", rows:"3", placeholder:"Cut the pauses and keep the best take of each line. Add captions. Make it under 40 seconds and open on the strongest line."}), v => { d.brief = v; clearErr(); refreshBrief(); }, 0); brief.value = d.brief;
+  const shut = () => { const p = $("#ec-plus"); if (p) p.open = false; };
+  const plus = h("details", {class:"pb-plus", id:"ec-plus"},
+    h("summary", {"aria-label":"Add footage", title:"Add footage"}, icon("plus")),
+    h("div", {class:"pb-menu"},
+      h("label", {for:"ec-pick", id:"ec-plus-clips", onclick:shut}, icon("upload"), h("span", null, "Choose clips", h("small", {text:"From this computer"}))),
+      h("button", {type:"button", id:"ec-plus-link", onclick:() => { shut(); EDJ.linkOpen = true; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon("link"), h("span", null, "Paste a link", h("small", {text:"Google Drive, Dropbox, YouTube"})))));
+  const src = sourceInput("ec-src", d.sources, "Paste a link: Google Drive, Dropbox, YouTube", () => { clearErr(); EDJ.linkOpen = false; });
+  const brief = bindText(h("textarea", {id:"ec-brief", rows:"2", "aria-label":"What you want done with your video", placeholder:"Say what you want done with your video…"}), v => { d.brief = v; clearErr(); refreshBrief(); }, 0); brief.value = d.brief;
+  brief.addEventListener("paste", e => { const t = ((e.clipboardData || window.clipboardData).getData("text") || "").trim(); if (!t || !t.split(/\s+/).every(x => /^https?:\/\/\S+$/i.test(x))) return; e.preventDefault(); if (addSources(d.sources, t.split(/\s+/).join("\n"))){ clearErr(); edRedraw(); } });
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
+  // the style: a dropdown of the creator's own styles and the built-in ones
+  const mine = customStyles().map(c => styleFrom(c));
+  const onStyle = sid => { d.styleId = sid; d.extras = null; render(); };
+  const stSel = h("select", {id:"ec-style", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "__new"){ e.target.value = d.styleId; openStyleBuilder(null, onStyle); return; } onStyle(v); }},
+    mine.length ? h("optgroup", {label:"Your styles"}, mine.map(st => opt(st.id, st.name))) : null,
+    h("optgroup", {label:"CreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name))),
+    opt("__new", "Create a style…")); stSel.value = styleById(d.styleId).id;
+  // what to add: tap to switch each one on or off
+  const ex = new Set(draftExtras(d));
+  const isOn = k => k === "cut" ? d.cut !== false : k === "reels" ? !!d.reels : ex.has(k);
+  const flip = k => { if (k === "cut") d.cut = d.cut === false; else if (k === "reels") d.reels = !d.reels; else { const st = new Set(draftExtras(d)); st.has(k) ? st.delete(k) : st.add(k); d.extras = EXTRAS.map(x => x[0]).filter(x => st.has(x)); } edRedraw(); };
+  const showMore = EDJ.moreChips; const moreOn = PB_MORE.filter(([k]) => ex.has(k)).length;
+  const chips = h("div", {class:"pb-chips", role:"group", "aria-label":"What to do"},
+    [...PB_CHIPS, ...(showMore ? PB_MORE : [])].map(([k, l]) => h("button", {type:"button", "data-pick":k, "aria-pressed":String(isOn(k)), onclick:() => flip(k)}, icon("check"), l)),
+    showMore ? null : h("button", {type:"button", class:"more", id:"ec-more-chips", onclick:() => { EDJ.moreChips = true; edRedraw(); }}, moreOn ? "More · " + moreOn + " on" : "More"));
   const sel = h("select", {id:"ec-script", class:"ctl", "aria-label":"Script", onchange:e => { d.scriptId = e.target.value; refreshBrief(); }}, opt("", "No script"), scripts.map(sc => opt(sc.id, sc.title || "Untitled"))); sel.value = d.scriptId; if (sel.value !== d.scriptId) d.scriptId = "";
   const fmt = h("select", {id:"ec-format", class:"ctl", "aria-label":"Format", onchange:e => { d.format = e.target.value; refreshBrief(); }}, FORMATS.map(([v, l]) => opt(v, l))); fmt.value = d.format;
   const insp = sourceInput("ec-insp", d.insp, "Paste a link to an edit you like", null);
   const shots = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"ec-shots", onchange:e => { for (const f of [...e.target.files]) if (d.shots.length < 4) d.shots.push(f); e.target.value = ""; edRedraw(); }});
   const off = S.claude.status === "soon" || S.claude.status === "nocode" || S.claude.status === "denied" || S.claude.status === "offline" || S.claude.status === "absent";
-  return h("div", {class:"card ec", id:"composer"},
-    edits().length ? h("h2", {class:"ec-title", text:"New edit"}) : null,
-    step(1, "Your footage", "Nothing is uploaded. It only saves where it is.",
-      foot, sourceChips(d.sources)),
-    step(2, "What do you want?", "Type it or say it",
-      h("div", {class:"ec-brief"}, brief, mic, h("p", {class:"err", id:"ec-mic-msg", "aria-live":"polite", hidden:!EDJ.micMsg, text:EDJ.micMsg || ""})),
-      h("div", {class:"suggest"}, BRIEF_CHIPS.map(c => h("button", {type:"button", onclick:() => { d.brief = (d.brief.trim() ? d.brief.trim().replace(/[.]?$/, ". ") : "") + c + "."; brief.value = d.brief; clearErr(); refreshBrief(); brief.focus(); }}, c))),
-      scripts.length ? h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-script", text:"Filmed from a script?"}), sel) : null),
-    step(3, "Pick a style", "Or create your own", styleGallery(d.styleId, sid => { d.styleId = sid; d.extras = null; render(); }),
-      h("div", {class:"ec-insp"}, h("label", {for:"ec-insp", text:"Going for a specific look? Show it an edit you like."}),
-        h("div", {class:"toolbar"}, h("div", {class:"grow"}, insp), h("label", {class:"btn", for:"ec-shots"}, icon("image"), "Add screenshots", shots)),
+  const ai = BRAIN.ownKey || BRAIN.key ? h("span", {class:"pb-st ok", id:"ec-ai"}, h("i"), "API key connected") : BRAIN.serverKey === true ? h("span", {class:"pb-st ok", id:"ec-ai"}, h("i"), "AI is on") : off ? null : h("button", {type:"button", class:"pb-st", id:"ec-ai", onclick:connectModal}, h("i"), "Connect your API key");
+  const box = h("div", {class:"pb-box", id:"ec-drop"},
+    sourceChips(d.sources),
+    brief,
+    EDJ.linkOpen ? h("div", {class:"pb-link"}, src, h("button", {type:"button", class:"btn sm ghost", "aria-label":"Close the link box", onclick:() => { EDJ.linkOpen = false; edRedraw(); }}, icon("close"))) : null,
+    h("p", {class:"err", id:"ec-mic-msg", "aria-live":"polite", hidden:!EDJ.micMsg, text:EDJ.micMsg || ""}),
+    h("div", {class:"pb-bar"}, plus, pick, h("label", {class:"pb-style"}, "Style", stSel), mic),
+    chips,
+    h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
+      h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? "Sending…" : "Run it", EDJ.sending ? null : icon("play"))));
+  box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); }); box.addEventListener("dragleave", e => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
+  box.addEventListener("drop", e => {
+    e.preventDefault(); box.classList.remove("over"); const dt = e.dataTransfer;
+    // Dropped files give their name and size at once. They are never opened, so a big clip is as quick as a small one.
+    const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files);
+    if (n){ clearErr(); edRedraw(); }
+  });
+  const more = h("details", {class:"pb-more", id:"ec-more"}, h("summary", {text:"More options"}),
+    scripts.length ? step("Filmed from a script?", null, h("div", {class:"toolbar"}, sel)) : null,
+    step("Going for a specific look?", "Show it an edit you like",
+      h("div", {class:"ec-insp"}, h("div", {class:"toolbar"}, h("div", {class:"grow"}, insp), h("label", {class:"btn", for:"ec-shots"}, icon("image"), "Add screenshots", shots)),
         sourceChips(d.insp),
         d.shots.length ? h("div", {class:"ec-shots"}, d.shots.map((f, i) => { const img = h("img", {alt:"Inspiration " + (i + 1)}); img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src); return h("span", {class:"shot"}, img, h("button", {type:"button", class:"x", "aria-label":"Remove screenshot " + (i + 1), onclick:() => { d.shots.splice(i, 1); edRedraw(); }}, icon("close"))); })) : null)),
-    step(4, "How should it be made?", null,
+    step("How should it be made?", null,
       h("div", {class:"engines", role:"group", "aria-label":"Made with"}, ENGINES.map(e => h("button", {type:"button", class:"engine", "data-engine":e.id, "aria-pressed":String(d.engine === e.id), onclick:() => { d.engine = e.id; render(); }}, h("b", {text:e.name}), h("span", {text:e.desc})))),
       h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-format", text:"Format"}), fmt)),
-    step(5, "Your brief", "Built from everything above. Add more, or change any line.", ...briefStep(d)),
-    h("div", {class:"ec-run"}, h("span", {class:"meta", text:"Runs on your computer. Your footage never leaves it."}), h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
-      btn(EDJ.sending ? "Sending…" : "Run it", {class:"btn ai lg", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, "play")));
+    step("Your brief", "Built from everything above. Change any line.", ...briefStep(d)));
+  more.open = EDJ.moreOpen; more.addEventListener("toggle", () => { EDJ.moreOpen = more.open; });
+  return h("div", {class:"card ec pb", id:"composer"},
+    edits().length ? h("h2", {class:"ec-title", text:"New edit"}) : null,
+    box,
+    h("p", {class:"pb-note", text:"Add clips with the plus, drop them on the box, or paste a link. Nothing is uploaded: the edit runs on your computer."}),
+    more);
 }
 function editTitle(d){
   const first = (d.sources.find(x => x.kind === "file" || x.kind === "name") || d.sources.find(x => x.kind === "folder") || {}).label; const clean = first && first.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
