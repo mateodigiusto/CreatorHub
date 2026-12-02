@@ -1523,6 +1523,27 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acct > svg{width:12px;height:12px;transform:rotate(90deg);color:var(--ink-3)}
 .acct .count{font-size:11px;color:var(--ink-3)}
 @media (max-width:640px){.acct-n{display:none}}
+/* the live activity of an edit */
+.act{display:grid;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--sunk)}
+.act-h{display:flex;align-items:center;gap:10px}
+.act-h b{font-weight:600}
+.act-h > svg{width:16px;height:16px;color:var(--ok)}
+.act-frames{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.act-frames figure{margin:0;flex:none;width:112px;display:grid;gap:3px}
+.act-frames img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000}
+.act-frames figcaption{font-size:10.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act.live .act-frames figure:last-child img{box-shadow:0 0 0 2px var(--accent)}
+.act-feed{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.45;max-height:260px;overflow:auto}
+.act-feed li{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start;color:var(--ink-2);opacity:.75}
+.act-feed li svg{width:14px;height:14px;margin-top:2px;color:var(--ink-3)}
+.act-feed li em{font-style:normal;color:var(--ink-3)}
+.act-feed li.k-say{color:var(--ink);opacity:1}
+.act-feed li:last-child{opacity:1}
+.act-feed li.now span::after{content:"";display:inline-block;width:7px;height:14px;margin-left:4px;vertical-align:-2px;background:var(--ink);animation:actBlink 1s steps(2) infinite}
+.act-feed li.now span{animation:actIn .5s ease both}
+@keyframes actBlink{50%{opacity:0}}
+@keyframes actIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.act-feed li.now span,.act-feed li.now span::after{animation:none}}
 </style>
 </head>
 <body>
@@ -2066,7 +2087,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -3239,7 +3260,7 @@ function recentFiles(){
 /* ===================== Editor: the brief, the style, and the hand-off to Claude Code =====================
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
-const EDJ = {files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
+const EDJ = {acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."}];
@@ -3612,6 +3633,31 @@ function statusPill(p){
   return h("span", {class:"pill " + m[0]}, p.status === "working" ? h("span", {class:"spin"}) : null, m[1]);
 }
 function pathBox(label, text){ return h("div", {class:"copybox"}, h("div", {class:"copybox-h"}, h("span", {class:"lbl", text:label}), btn("Copy", {class:"btn sm", onclick:async e => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch (err){ toast("Select the text and copy it."); } }}, "copy")), h("code", {tabindex:"0", text})); }
+/* What the editor is doing right now, shown as it happens: the stage it is at, the words it writes, each step it runs and the
+   frames it is looking at. The helper on the creator's computer sends these as it works; the page asks for what is new. */
+const ACT_ICON = {say:"message", run:"bolt", read:"file", write:"pen", find:"search", frame:"image", look:"image", stage:"target", tool:"plug"};
+const ACT_WORD = {run:"Running", read:"Reading", write:"Writing", find:"Searching for", frame:"Looking at", look:"Looking at", tool:"Using"};
+async function actPull(id){
+  const a = EDJ.acts[id] || (EDJ.acts[id] = {events:[], busy:false, at:0, done:false}); if (a.busy) return; a.busy = true;
+  try { const r = await brainPost("job_activity", {id, since:a.events.length}); if (r.total < a.events.length) a.events = []; if (r.events && r.events.length){ a.events.push(...r.events); a.fresh = Date.now(); scheduleRender(); } a.done = r.status !== "working" && r.status !== "queued"; a.at = Date.now(); }
+  catch (e){} finally { a.busy = false; }
+}
+function actWatch(){
+  clearTimeout(EDJ.actT); const live = listCol("projects").filter(p => p.jobId && p.status === "working"); if (!live.length || S.view !== "editor") return;
+  EDJ.actT = setTimeout(async () => { for (const p of live.slice(0, 3)) await actPull(p.jobId); scheduleRender(); actWatch(); }, 2200);
+}
+function actPanel(p, live){
+  const a = EDJ.acts[p.jobId]; const ev = (a && a.events) || []; if (!live && !ev.length) return null;
+  const started = ev.length ? ev[0].at * 1000 : Date.parse(p.updatedAt || p.createdAt) || Date.now(); const secs = Math.max(0, Math.round(((live ? Date.now() : (ev[ev.length - 1] || {at:started / 1000}).at * 1000) - started) / 1000));
+  const clock = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+  const stage = [...ev].reverse().find(e => e.k === "stage"); const frames = ev.filter(e => e.k === "frame" && e.img).slice(-8); const rows = ev.filter(e => e.k !== "stage").slice(-12);
+  const last = rows.length - 1; const typing = live && a && a.fresh && Date.now() - a.fresh < 9000;
+  return h("div", {class:"act" + (live ? " live" : ""), "data-act":p.jobId},
+    h("div", {class:"act-h"}, live ? h("span", {class:"spin"}) : icon("check"), h("b", {text:(stage && stage.t) || p.progress || (live ? "Starting" : "Finished")}), h("span", {class:"grow"}), h("span", {class:"meta", text:clock})),
+    frames.length ? h("div", {class:"act-frames", "aria-label":"Frames it looked at"}, frames.map(f => h("figure", null, h("img", {src:f.img, alt:"Frame " + f.t, loading:"lazy"}), h("figcaption", {text:f.t})))) : null,
+    rows.length ? h("ol", {class:"act-feed", "aria-live":"polite"}, rows.map((e, i) => h("li", {class:"k-" + e.k + (i === last && typing ? " now" : "")}, icon(ACT_ICON[e.k] || "bolt"), h("span", null, e.k === "say" ? null : h("em", {text:(ACT_WORD[e.k] || "") + " "}), e.t))))
+      : live ? h("p", {class:"meta", style:"margin:0", text:"Waiting for the first step. On a new computer it sets up its tools first."}) : null);
+}
 function editCard(p){
   const st = styleById(p.styleId); const acts = [];
   const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); remove("projects", p.id); });
@@ -3625,11 +3671,13 @@ function editCard(p){
       h("div", {class:"toolbar"}, codeActive() ? null : btn("Install the editor", {class:"btn primary", onclick:() => { CN.open = true; connectModal(); }}, "plug"),
         h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
-    body = [h("p", {class:"prose", "data-progress":"1", text:p.progress || "Working"}), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
+    if (!EDJ.acts[p.jobId]) actPull(p.jobId); actWatch();
+    body = [actPanel(p, true), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
     const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
-    body = [h("p", {class:"prose", text:p.summary || "Done."}),
+    const did = h("details", {class:"more", ontoggle:e => { if (e.target.open && !EDJ.acts[p.jobId]) actPull(p.jobId); (EDJ.actOpen = EDJ.actOpen || {})[p.id] = e.target.open; }, open:EDJ.actOpen && EDJ.actOpen[p.id] ? true : null}, h("summary", {text:"What it did"}), actPanel(p, false) || h("p", {class:"meta", text:"No step-by-step record for this edit."}));
+    body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
       p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
       p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" ? "Your project" : "Your video", p.output) : null),
       h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];

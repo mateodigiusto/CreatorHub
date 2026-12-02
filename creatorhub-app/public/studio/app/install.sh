@@ -29,6 +29,39 @@ cat > "$DIR/mcp.json" <<JSON
 JSON
 chmod 600 "$DIR/mcp.json"
 
+cat > "$DIR/feed.pl" <<'PL'
+#!/usr/bin/perl
+# Reads what the editing engine is doing, line by line, and tells TheCreatorHub in plain steps so the app can show it live:
+# the words it writes, each thing it runs, and a small preview of each frame it looks at. The full stream stays on this Mac.
+use strict; use warnings; use JSON::PP; use MIME::Base64; use File::Basename;
+my ($url, $key, $id) = @ARGV; my $json = JSON::PP->new->utf8; my @buf; my $last = time; my $frames = 0; $| = 1;
+sub send_buf { return unless @buf; my $body = $json->encode({skill => "helper_log", vars => {id => $id, events => [@buf]}}); @buf = (); $last = time;
+  if (open(my $c, "|-", "curl", "-sS", "-m", "20", "-o", "/dev/null", "-X", "POST", "$url/", "-H", "content-type: application/json", "-H", "x-studio-code: $key", "--data-binary", "\@-")) { print $c $body; close $c; } }
+sub ev { my ($k, $t, $img) = @_; $t = "" unless defined $t; $t =~ s/\s+/ /g; $t = substr($t, 0, 400); my %e = (k => $k, t => $t, at => time); $e{img} = $img if $img; push @buf, \%e; send_buf() if $img || @buf >= 6 || time - $last >= 2; }
+sub thumb { my ($path) = @_; return undef unless -f $path && $frames < 14; my $tmp = "/tmp/creatorhub-frame-$$.jpg";
+  my $q = $path; $q =~ s/'/'\\''/g; system("sips -Z 260 -s format jpeg -s formatOptions 50 '$q' --out '$tmp' >/dev/null 2>&1") == 0 or return undef; open(my $f, "<:raw", $tmp) or return undef; local $/; my $d = <$f>; close $f; unlink $tmp; return undef if !defined $d || length($d) > 40000; $frames++; return "data:image/jpeg;base64," . encode_base64($d, ""); }
+while (my $line = <STDIN>) {
+  my $m = eval { $json->decode($line) }; next unless ref $m eq "HASH";
+  if (($m->{type} || "") eq "result") { print $line; next; }
+  next unless ($m->{type} || "") eq "assistant" && ref $m->{message} eq "HASH" && ref $m->{message}{content} eq "ARRAY";
+  for my $b (@{ $m->{message}{content} }) { next unless ref $b eq "HASH";
+    if (($b->{type} || "") eq "text") { my $t = $b->{text}; ev("say", $t) if defined $t && $t =~ /\S/; next; }
+    next unless ($b->{type} || "") eq "tool_use"; my $n = $b->{name} || ""; my $i = ref $b->{input} eq "HASH" ? $b->{input} : {};
+    if ($n eq "Bash") { ev("run", $i->{description} || $i->{command}); }
+    elsif ($n eq "Read") { my $p = $i->{file_path} || ""; if ($p =~ /\.(png|jpe?g|webp)$/i) { my $img = eval { thumb($p) }; ev($img ? "frame" : "look", basename($p), $img); } else { ev("read", basename($p)); } }
+    elsif ($n =~ /^(Write|Edit|MultiEdit|NotebookEdit)$/) { ev("write", basename($i->{file_path} || "a file")); }
+    elsif ($n =~ /^(Glob|Grep)$/) { ev("find", $i->{pattern}); }
+    elsif ($n =~ /job_progress$/) { ev("stage", $i->{message}); }
+    elsif ($n =~ /job_done$/) { ev("stage", "Finishing up"); }
+    elsif ($n =~ /job_failed$/) { ev("stage", "Stopping: " . ($i->{reason} || "it could not be finished")); }
+    elsif ($n =~ /^(TodoWrite|Task|Agent)$/ || $n =~ /(next_job|output_url)$/) { }
+    else { my $short = $n; $short =~ s/^mcp__[^_]+(?:_[^_]+)*__//; ev("tool", $short); }
+  }
+}
+send_buf();
+PL
+chmod 700 "$DIR/feed.pl"
+
 cat > "$DIR/editor.sh" <<'SH'
 #!/bin/bash
 # TheCreatorHub editor: waits for an edit you start in the app, does it on this computer, and goes back to waiting.
@@ -47,7 +80,7 @@ while true; do
       id="${first#JOB }"; folder="$(printf '%s\n' "$resp" | sed -n 2p)"; folder="${folder#FOLDER }"
       work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub"; mkdir -p "$work"
       echo "$(date '+%F %T') start $id in $work" >> "$DIR/editor.log"
-      ( cd "$work" && printf '%s\n' "$resp" | tail -n +3 | claude -p --model claude-sonnet-5-5 --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" >> "$DIR/editor.log" 2>&1 )
+      ( cd "$work" && printf '%s\n' "$resp" | tail -n +3 | claude -p --output-format stream-json --verbose --model claude-sonnet-5-5 --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
