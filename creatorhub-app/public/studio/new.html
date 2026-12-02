@@ -138,6 +138,15 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .pz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"raw raw edit edit r1 r2" "cap ttl pln pln r3 rep";grid-auto-rows:clamp(120px,22vh,210px);gap:12px;max-width:1040px;margin:0 auto;width:100%}
 .pc{position:relative;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line-2);box-shadow:0 30px 60px -30px rgba(0,0,0,.9);will-change:transform;transform:translate(var(--x),var(--y)) rotate(var(--r))}
 .pc img{width:100%;height:100%;object-fit:cover}
+.pc[data-video]{padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;text-align:left}
+.pc .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);color:#0c1018;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);transition:transform .25s var(--ease)}
+.pc .go svg{width:15px;height:15px;margin-left:2px;fill:currentColor;stroke:none}
+.pc[data-video]:hover .go{transform:translate(-50%,-50%) scale(1.08)}
+.pc[data-video]:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pc.raw{background:#0d0d0f}
+.pc .strip{position:absolute;inset:14px 14px 40px;display:flex;gap:6px;align-items:stretch}
+.pc .strip i{flex:1;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pc .strip i:nth-child(odd){opacity:.7}
 .pc .lb{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:7px;background:rgba(9,9,10,.78);backdrop-filter:blur(8px);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--ink);white-space:nowrap}
 .pc .lb i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
 .pc.raw .lb i{background:var(--faint)}
@@ -313,7 +322,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 <body>
 <header class="nav" id="nav"><div class="wrap">
   <a class="wm" href="#top" aria-label="CreatorHub, back to top"><b>Creator</b>Hub</a>
-  <nav aria-label="Sections"><a href="#features">Features</a><a href="#styles">Styles</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a></nav>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a></nav>
   <a class="login" href="app/index.html">Log in</a>
   <button type="button" class="btn glow sm" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></header>
@@ -367,32 +376,18 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 <section class="puzzle" id="puzzle" aria-label="One video in, a week of content out"><div class="pin"><div class="wrap">
   <div class="head"><p class="kicker mono"><i></i>What comes back</p><h2 class="display">One video in.<br>A week of content out.</h2></div>
   <div class="pz" id="pz">
-    <div class="pc raw pz-raw" style="--x:-18vw;--y:-120vh;--r:-16deg"><img src="media/w-james-intro.jpg" width="1280" height="720" alt="" loading="lazy"><span class="lb"><i></i>Raw footage · 12:40</span></div>
-    <div class="pc pz-edit" style="--x:14vw;--y:-130vh;--r:11deg"><img src="media/t-james.jpg" width="320" height="180" alt="" loading="lazy"><span class="lb"><i></i>Finished edit · 9:52</span></div>
-    <div class="pc pz-r1" style="--x:22vw;--y:-100vh;--r:18deg"><img src="media/r-1.jpg" width="180" height="320" alt="" loading="lazy"><span class="lb"><i></i>Reel 1</span></div>
-    <div class="pc pz-r2" style="--x:30vw;--y:-115vh;--r:-9deg"><img src="media/t-reel.jpg" width="180" height="320" alt="" loading="lazy"><span class="lb"><i></i>Reel 2</span></div>
+    <div class="pc raw pz-raw" style="--x:-18vw;--y:-120vh;--r:-16deg"><div class="strip"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="lb"><i></i>Raw footage · 12:40 · one take</span></div>
+    <button type="button" class="pc pz-edit" style="--x:14vw;--y:-130vh;--r:11deg" data-video="https://www.mdgeditor.com/media/opener/film.mp4" data-title="Finished edit"><img src="media/p-launch.jpg" width="1920" height="1080" alt="" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="lb"><i></i>Finished edit</span></button>
+    <button type="button" class="pc pz-r1" style="--x:22vw;--y:-100vh;--r:18deg" data-video="media/w-lennard.mp4" data-title="Reel 1"><img src="media/w-lennard.jpg" width="720" height="1280" alt="" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="lb"><i></i>Reel 1</span></button>
+    <button type="button" class="pc pz-r2" style="--x:30vw;--y:-115vh;--r:-9deg" data-video="https://www.mdgeditor.com/media/projects/bakery.mp4" data-title="Reel 2"><img src="media/p-bakery.jpg" width="540" height="960" alt="" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="lb"><i></i>Reel 2</span></button>
     <div class="pc card pz-cap" style="--x:-28vw;--y:-110vh;--r:14deg"><span class="mono">Captions</span><p class="cap">This is how you <mark>hook</mark> them</p></div>
     <div class="pc card pz-ttl" style="--x:-10vw;--y:-125vh;--r:-20deg"><span class="mono">Motion graphics</span><div class="kf"><i style="left:6%"></i><i style="left:34%"></i><i style="left:62%"></i><i style="left:90%"></i></div><b>Title in · word pop · out</b></div>
     <div class="pc card pz-pln" style="--x:6vw;--y:-105vh;--r:8deg"><span class="mono">Planned</span><div class="days"><i class="on">Mon</i><i>Tue</i><i class="on">Wed</i><i>Thu</i><i class="on">Fri</i><i>Sat</i><i>Sun</i></div></div>
-    <div class="pc pz-r3" style="--x:-32vw;--y:-95vh;--r:-12deg"><img src="media/r-4.jpg" width="180" height="320" alt="" loading="lazy"><span class="lb"><i></i>Reel 3</span></div>
+    <button type="button" class="pc pz-r3" style="--x:-32vw;--y:-95vh;--r:-12deg" data-video="https://www.mdgeditor.com/media/projects/car.mp4" data-title="Reel 3"><img src="media/p-car.jpg" width="540" height="960" alt="" loading="lazy"><span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="lb"><i></i>Reel 3</span></button>
     <div class="pc card pz-rep" style="--x:26vw;--y:-118vh;--r:16deg"><span class="mono">Report</span><div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:85%"></i></div><b>What worked, as a PDF</b></div>
   </div>
   <p class="under">All of it from one raw video. Edited on your own computer, in your style.</p>
 </div></div></section>
-
-<section class="sec center" id="styles"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Styles</p><h2 class="display">Pick a style. Press Run.</h2><p class="lede" style="margin-top:16px">Ten looks ready to use, or describe your own once. Every edit after that comes out the same way.</p></div>
-  <div class="sgrid">
-    <div class="scard rv"><div class="pv bigcaps">Stop <mark>scrolling</mark></div><div class="nm">Big Caps <span>Reels · Shorts</span></div></div>
-    <div class="scard rv d1"><div class="pv glass"><span>Clean, glass, calm</span></div><div class="nm">Apple UI <span>SaaS · Product</span></div></div>
-    <div class="scard rv d2"><div class="pv estate"><span>The view from the terrace</span></div><div class="nm">Real Estate <span>Property tours</span></div></div>
-    <div class="scard rv d3"><div class="pv podcast"><span>"Nobody tells you this part."</span></div><div class="nm">Podcast <span>Clips with speaker name</span></div></div>
-    <div class="scard rv"><div class="pv rating"><span>★★★★★</span></div><div class="nm">Rating <span>Reviews · Tier lists</span></div></div>
-    <div class="scard rv d1"><div class="pv versus"><span>Before <em>vs</em> After</span></div><div class="nm">Comparison <span>Side by side</span></div></div>
-    <div class="scard rv d2"><div class="pv clean"><span>Step 2 of 5</span></div><div class="nm">Tutorial <span>Numbered steps</span></div></div>
-    <div class="scard own rv d3"><div class="pv">+ Describe your own</div><div class="nm">Your style <span>Saved once</span></div></div>
-  </div>
-</div></section>
 
 <section class="dark" id="projects"><div class="wrap">
   <div class="rv"><p class="kicker mono"><i></i>Showcase</p><h2 class="display">The best videos,<br>made with CreatorHub.</h2><p class="lede">SaaS videos, VSLs, reels and ads, all edited in CreatorHub. Tap any one to watch it with sound.</p></div>
@@ -421,7 +416,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 <footer><div class="wrap">
   <div class="fgrid">
     <div><a class="wm" href="#top"><b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
-    <div><h4>Product</h4><a href="#features">Features</a><a href="#styles">Styles</a><a href="#projects">Showcase</a><a href="videos/index.html">All videos</a><a href="#faq">FAQ</a></div>
+    <div><h4>Product</h4><a href="#features">Features</a><a href="#projects">Showcase</a><a href="videos/index.html">All videos</a><a href="#faq">FAQ</a></div>
     <div><h4>Get started</h4><a href="#pricing">Get started</a><a href="#book" data-apply>Book a demo</a><a href="app/index.html">Log in</a></div>
     <div><h4>Contact</h4><a href="mailto:mateo@mdg-growth.com">mateo@mdg-growth.com</a><a href="https://instagram.com/MateoDiGiusto" rel="noopener">Instagram</a><a href="https://www.mdgeditor.com" rel="noopener">mdgeditor.com</a></div>
   </div>
@@ -564,7 +559,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
   // the projects open large, with sound
   var lb = document.getElementById("lb"), lv = lb.querySelector("video"), lp = lb.querySelector("p");
   function shut() { lv.pause(); lv.removeAttribute("src"); lv.load(); if (lb.open) lb.close(); }
-  document.querySelectorAll(".proj").forEach(function (b) {
+  document.querySelectorAll(".proj,.pc[data-video]").forEach(function (b) {
     b.addEventListener("click", function () { lp.hidden = true; lv.src = b.dataset.video; lb.setAttribute("aria-label", b.dataset.title); lb.showModal(); lock(true); var p = lv.play(); if (p && p.catch) p.catch(function () {}); });
   });
   lv.addEventListener("error", function () { if (lv.getAttribute("src")) lp.hidden = false; });
