@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>CreatorHub | The app for creators</title>
-<meta name="description" content="CreatorHub is the app for creators. An AI editor that cuts in your style, with the planner, scripts, styles and numbers around it. One login.">
+<title>The Creator Hub | The app for creators</title>
+<meta name="description" content="The Creator Hub is the app for creators. An AI editor that cuts in your style, with the planner, scripts, styles and numbers around it. One login.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#09090a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1018'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Helvetica Neue,Arial' font-weight='700' font-size='14' letter-spacing='-0.8' fill='%23f3f6fa'%3ECH%3C/text%3E%3C/svg%3E">
 <script>/* an invite link opens the platform directly */ if (/[#&?]invite=/.test(location.hash + location.search)) location.replace("app/index.html" + (location.hash || "#" + location.search.slice(1)));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* near-black page, soft white ink, one blue for live things, mono labels for the software feel */
 :root{--bg:#09090a;--panel:#111113;--panel-2:#161618;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#6e6e73;--line:rgba(255,255,255,.085);--line-2:rgba(255,255,255,.16);--blue:#4c8dff;--ok:#30d158;--ease:cubic-bezier(.23,1,.32,1);--pad:20px;color-scheme:dark}
@@ -27,7 +27,7 @@ svg.fill{fill:currentColor;stroke:none}
 ::selection{background:rgba(255,255,255,.22)}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
-.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.mono{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .display{font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0;text-wrap:balance}
 h1.display{font-size:clamp(44px,7.4vw,96px);letter-spacing:-.05em;line-height:.96}
 h2.display{font-size:clamp(34px,4.8vw,62px)}
@@ -98,7 +98,7 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .with{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}
 .with .wrap{display:flex;align-items:center;gap:14px 34px;flex-wrap:wrap;justify-content:center}
 .with span{color:var(--faint);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:9px}
-.with span i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:600 10px "JetBrains Mono",ui-monospace,monospace;color:var(--muted);font-style:normal}
+.with span i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:600 10px inherit;color:var(--muted);font-style:normal}
 /* the tools: a list that walks through the app as you scroll */
 .tools-track{position:relative}
 .tools{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(20px,4vw,64px);align-items:center}
@@ -106,7 +106,7 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .tlist{display:grid;gap:2px}
 .titem{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:16px;padding:12px 16px;transition:background .3s;border:1px solid transparent}
 .titem .th{display:flex;align-items:center;gap:14px}
-.titem .no{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;color:var(--faint);width:22px}
+.titem .no{font-family:inherit;font-size:12px;color:var(--faint);width:22px}
 .titem .nm{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--muted);transition:color .3s}
 .titem .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
 .titem .more > .in{display:block;overflow:hidden;padding-left:36px}
@@ -157,7 +157,7 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .pc .kf{position:relative;height:2px;background:rgba(255,255,255,.16);margin:6px 2px;border-radius:9px}
 .pc .kf i{position:absolute;top:-4px;width:9px;height:9px;background:var(--blue);transform:rotate(45deg);border-radius:2px}
 .pc .days{display:flex;gap:6px}
-.pc .days i{flex:1;height:26px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:500 10px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);font-style:normal}
+.pc .days i{flex:1;height:26px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:500 10px inherit;color:var(--faint);font-style:normal}
 .pc .days i.on{background:#fff;color:#09090a;box-shadow:none}
 .pc .bars{display:flex;align-items:flex-end;gap:4px;height:34px}
 .pc .bars i{flex:1;border-radius:3px 3px 0 0;background:rgba(255,255,255,.3)}
@@ -165,22 +165,6 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .pz-raw{grid-area:raw}.pz-edit{grid-area:edit}.pz-r1{grid-area:r1}.pz-r2{grid-area:r2}.pz-r3{grid-area:r3}.pz-cap{grid-area:cap}.pz-ttl{grid-area:ttl}.pz-pln{grid-area:pln}.pz-rep{grid-area:rep}
 .puzzle .under{text-align:center;opacity:0;transition:opacity .6s}
 .puzzle.done .under{opacity:1}
-/* styles */
-.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
-.scard{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:border-color .2s,transform .3s var(--ease)}
-.scard:hover{border-color:var(--line-2);transform:translateY(-3px)}
-.scard .pv{flex:1;display:grid;place-items:center;font-weight:800;letter-spacing:-.03em;font-size:clamp(18px,2vw,26px);line-height:1.05;text-align:center;padding:6px}
-.scard .nm{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600;letter-spacing:-.01em}
-.scard .nm span{color:var(--faint);font-weight:400;font-size:12px}
-.pv.bigcaps{text-transform:uppercase;font-size:clamp(22px,2.6vw,34px)}.pv.bigcaps mark{background:#ffd84d;color:#09090a;padding:0 6px;border-radius:5px}
-.pv.glass span{padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);font-weight:600;font-size:15px}
-.pv.estate span{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:0;font-size:clamp(20px,2.2vw,28px)}
-.pv.podcast span{border-left:3px solid var(--blue);padding-left:12px;text-align:left;font-size:17px;font-weight:600}
-.pv.clean span{font-weight:500;letter-spacing:-.01em;font-size:18px}
-.pv.rating span{display:inline-flex;gap:3px;font-size:22px;color:#ffd84d}
-.pv.versus span{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:15px}.pv.versus em{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--faint)}
-.scard.own{border:1.5px dashed var(--line-2);background:transparent}
-.scard.own .pv{color:var(--muted);font-weight:500;font-size:16px}
 /* projects */
 .dark{background:radial-gradient(70% 36% at 50% 0%,rgba(255,255,255,.07),transparent 70%),#050506;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(64px,9vw,120px) 0}
 .dark .lede{margin-top:16px}
@@ -231,6 +215,21 @@ dialog.lb p a{text-decoration:underline;text-underline-offset:4px;color:#fff}
 .book{margin:clamp(28px,4vw,44px) auto 0;max-width:980px;border-radius:26px;padding:clamp(24px,3.4vw,38px);display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left;background:radial-gradient(60% 140% at 6% 50%,rgba(255,255,255,.1),transparent 72%),var(--panel);border:1px solid var(--line)}
 .book h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.035em;margin:0;line-height:1.1}
 .book p{color:var(--muted);font-size:14.5px;margin-top:6px}
+/* connectors: tiles that pop out under the mouse */
+.cxgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
+.cx{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:20px;text-align:left;display:grid;gap:4px;transition:transform .35s var(--ease),border-color .25s,box-shadow .35s var(--ease)}
+.cx i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:600 13px/1 inherit;font-style:normal;color:var(--ink);margin-bottom:12px;transition:transform .35s var(--ease),background .25s}
+.cx b{font-size:15.5px;letter-spacing:-.02em;font-weight:600}
+.cx span{color:var(--muted);font-size:13.5px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;transition:max-height .4s var(--ease),opacity .3s}
+.cx:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(255,255,255,.3);box-shadow:0 30px 60px -30px rgba(255,255,255,.25);z-index:1}
+.cx:hover i{transform:scale(1.1) rotate(-4deg);background:#fff;color:#09090a}
+.cx:hover span{max-height:4em;opacity:1}
+.titem{transition:background .3s,transform .35s var(--ease),border-color .3s}
+.titem:hover:not(.on){background:rgba(255,255,255,.035);transform:translateX(6px)}
+.pc img{transition:transform .5s var(--ease)}
+.pc[data-video]:hover img{transform:scale(1.05)}
+.pc.card:hover{border-color:rgba(255,255,255,.3)}
+@media (max-width:980px){.cxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cx span{max-height:none;opacity:1}}
 /* faq */
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(28px,6vw,88px);align-items:start}
 .faq .left p{color:var(--muted);margin:18px 0 16px}
@@ -321,16 +320,15 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 </head>
 <body>
 <header class="nav" id="nav"><div class="wrap">
-  <a class="wm" href="#top" aria-label="CreatorHub, back to top"><b>Creator</b>Hub</a>
-  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a></nav>
+  <a class="wm" href="#top" aria-label="The Creator Hub, back to top">The <b>Creator</b>Hub</a>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#connectors">Works with</a><a href="#faq">FAQ</a></nav>
   <a class="login" href="app/index.html">Log in</a>
   <button type="button" class="btn glow sm" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></header>
 
 <main>
 <section class="hero" id="top"><div class="wrap">
-  <p class="kicker mono"><i></i>Edit · Plan · Script · Track</p>
-  <h1 class="display"><span class="w" style="animation-delay:.05s">Film it.</span><br><span class="w" style="animation-delay:.18s">CreatorHub</span> <span class="w" style="animation-delay:.26s">does</span> <span class="w" style="animation-delay:.34s">the</span> <span class="w" style="animation-delay:.42s">rest.</span></h1>
+  <h1 class="display"><span class="w" style="animation-delay:.05s">Film it.</span><br><span class="w" style="animation-delay:.18s">The Creator Hub</span> <span class="w" style="animation-delay:.26s">does</span> <span class="w" style="animation-delay:.34s">the</span> <span class="w" style="animation-delay:.42s">rest.</span></h1>
   <p class="sub">The app for creators. An AI editor that cuts in your style, with the planner, scripts, styles and numbers around it. One login.</p>
   <button type="button" class="film" id="film" data-video="https://www.mdgeditor.com/media/vsl.mp4" aria-label="Watch how it works">
     <img src="media/vsl-poster.jpg" width="1920" height="1080" alt="Mateo at a desk beside a laptop showing content numbers">
@@ -340,10 +338,6 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
   <div class="cta hero-cta"><button type="button" class="btn glow" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn line" data-apply>Book a demo</button></div>
   <p class="under">Set up with you on a short call. Already have an account? <a href="app/index.html">Log in</a>.</p>
 </div></section>
-
-<div class="with" aria-label="Works with"><div class="wrap">
-  <span><i>Pr</i>Premiere Pro</span><span><i>Re</i>DaVinci Resolve</span><span><i>FC</i>Final Cut Pro</span><span><i>CC</i>CapCut</span><span><i>HF</i>HyperFrames</span><span><i>IG</i>Instagram</span><span><i>GD</i>Google Drive</span>
-</div></div>
 
 <section class="sec" id="features"><div class="wrap">
   <div class="rv"><p class="kicker mono"><i></i>Features</p><h2 class="display">From the raw file<br>to the post.</h2></div>
@@ -390,7 +384,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 </div></div></section>
 
 <section class="dark" id="projects"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Showcase</p><h2 class="display">The best videos,<br>made with CreatorHub.</h2><p class="lede">SaaS videos, VSLs, reels and ads, all edited in CreatorHub. Tap any one to watch it with sound.</p></div>
+  <div class="rv"><p class="kicker mono"><i></i>Showcase</p><h2 class="display">The best videos,<br>made with The Creator Hub.</h2><p class="lede">SaaS videos, VSLs, reels and ads, all edited in The Creator Hub. Tap any one to watch it with sound.</p></div>
   <div class="railwrap">
     <div class="rail" id="rail" tabindex="0" aria-label="Projects. Scroll sideways."><button type="button" class="proj" data-video="https://www.mdgeditor.com/media/opener/film.mp4" data-title="SaaS product video"><span class="pic"><img src="media/p-launch.jpg" width="1920" height="1080" loading="lazy" alt="SaaS product video, motion graphics"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>SaaS product video</b><span>Motion graphics</span></span></button><button type="button" class="proj tall" data-video="media/w-lennard.mp4" data-title="Reel"><span class="pic"><img src="media/w-lennard.jpg" width="720" height="1280" loading="lazy" alt="Reel, vox collage style"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>Reel</b><span>Vox collage style</span></span></button><button type="button" class="proj" data-video="media/w-james-intro.mp4" data-title="VSL intro"><span class="pic"><img src="media/w-james-intro.jpg" width="1280" height="720" loading="lazy" alt="VSL intro, cinematic titles"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>VSL intro</b><span>Cinematic titles</span></span></button><button type="button" class="proj tall" data-video="https://www.mdgeditor.com/media/projects/bakery.mp4" data-title="Real estate ad"><span class="pic"><img src="media/p-bakery.jpg" width="540" height="960" loading="lazy" alt="Real estate ad, property developer"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>Real estate ad</b><span>Property developer</span></span></button><button type="button" class="proj" data-video="https://www.mdgeditor.com/media/full/serge.mp4" data-title="VSL"><span class="pic"><img src="media/p-serge.jpg" width="1280" height="720" loading="lazy" alt="VSL, AI automation"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>VSL</b><span>AI automation</span></span></button></div>
     <button type="button" class="railbtn prev" id="rail-prev" aria-label="Scroll back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="railbtn next" id="rail-next" aria-label="Scroll to more projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -400,22 +394,27 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 
 <section class="sec center" id="pricing"><div class="wrap">
   <div class="rv"><p class="kicker mono"><i></i>Get started</p><h2 class="display">One plan. Everything in it.</h2></div>
-  <div class="plans rv"><div class="plan"><span class="mono">CreatorHub</span>
+  <div class="plans rv"><div class="plan"><span class="mono">The Creator Hub</span>
     <div class="nm">Everything, one login</div><div class="sm">For creators, personal brands, businesses and teams. We set it up with you on a short call and finish your first edit together.</div>
     <ul><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>The AI editor: long-form, reels, motion graphics, sound</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Styles, planner, scripts, numbers and the Academy</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Your style on every edit</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>1:1 onboarding call</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Every future update</span></li></ul>
     <div class="acts"><button type="button" class="btn glow" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
   <div class="book rv" id="book"><div><h2>See it on your own footage.</h2><p>A few quick questions, then pick a time for a live demo.</p></div><button type="button" class="btn line" data-apply><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg> Book a demo</button></div>
 </div></section>
 
+<section class="sec center" id="connectors"><div class="wrap">
+  <div class="rv"><p class="kicker mono"><i></i>Works with</p><h2 class="display">Plugs into what you already use.</h2><p class="lede" style="margin-top:16px">Nothing to replace. The Creator Hub sits next to your editing app, your drive and your Instagram.</p></div>
+  <div class="cxgrid"><div class="cx rv"><i>Pr</i><b>Premiere Pro</b><span>The edit lands as a real timeline.</span></div><div class="cx rv d1"><i>Re</i><b>DaVinci Resolve</b><span>Same timeline, same cuts, in Resolve.</span></div><div class="cx rv d2"><i>FC</i><b>Final Cut Pro</b><span>Every cut is a clip you can move.</span></div><div class="cx rv d3"><i>CC</i><b>CapCut</b><span>For the phone-first creators.</span></div><div class="cx rv"><i>HF</i><b>HyperFrames</b><span>Edits with no editing app at all.</span></div><div class="cx rv d1"><i>IG</i><b>Instagram</b><span>Your numbers, and what to post next.</span></div><div class="cx rv d2"><i>GD</i><b>Google Drive</b><span>Paste a link, no upload to us.</span></div><div class="cx rv d3"><i>AI</i><b>Your API key</b><span>Scripts, Ask AI and analysis run on it.</span></div></div>
+</div></section>
+
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
   <div class="left rv"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn line" data-apply>Book a demo</button></div>
-  <div class="rv d1"><details><summary>Can I try it first?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Send a link to one raw video and say what you want done. We run it through CreatorHub and send you the finished edit in a couple of days.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You say what you want in plain words, the way you would brief an editor. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>What do I need to run it?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>A Mac or a Windows computer. It works with Premiere Pro, DaVinci Resolve, Final Cut Pro and CapCut, or with no editing app at all. We set it up with you on the onboarding call.</p></details><details><summary>Can it edit in my style?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Your style (fonts, colours, captions and the way you like your cuts) is saved once and used on every video.</p></details><details><summary>Is my footage private?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. CreatorHub edits on your own computer, so your footage is never uploaded to us. If you send a video to try it, only the MDG team opens it.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price on the call, once we know what you make and how much you edit.</p></details><details><summary>How do I log in?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Open your invite link once and you are in. After that, Log in on this page takes you back to your workspace in the same browser.</p></details></div>
+  <div class="rv d1"><details><summary>Can I try it first?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Send a link to one raw video and say what you want done. We run it through The Creator Hub and send you the finished edit in a couple of days.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You say what you want in plain words, the way you would brief an editor. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>What do I need to run it?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>A Mac or a Windows computer. It works with Premiere Pro, DaVinci Resolve, Final Cut Pro and CapCut, or with no editing app at all. We set it up with you on the onboarding call.</p></details><details><summary>Can it edit in my style?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Your style (fonts, colours, captions and the way you like your cuts) is saved once and used on every video.</p></details><details><summary>Is my footage private?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. The Creator Hub edits on your own computer, so your footage is never uploaded to us. If you send a video to try it, only the MDG team opens it.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price on the call, once we know what you make and how much you edit.</p></details><details><summary>How do I log in?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Open your invite link once and you are in. After that, Log in on this page takes you back to your workspace in the same browser.</p></details></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <div class="fgrid">
-    <div><a class="wm" href="#top"><b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
+    <div><a class="wm" href="#top">The <b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
     <div><h4>Product</h4><a href="#features">Features</a><a href="#projects">Showcase</a><a href="videos/index.html">All videos</a><a href="#faq">FAQ</a></div>
     <div><h4>Get started</h4><a href="#pricing">Get started</a><a href="#book" data-apply>Book a demo</a><a href="app/index.html">Log in</a></div>
     <div><h4>Contact</h4><a href="mailto:mateo@mdg-growth.com">mateo@mdg-growth.com</a><a href="https://instagram.com/MateoDiGiusto" rel="noopener">Instagram</a><a href="https://www.mdgeditor.com" rel="noopener">mdgeditor.com</a></div>
@@ -425,10 +424,10 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 
 <dialog class="win-dlg ap" id="apply-dlg" aria-labelledby="ap-t"><div class="dlg-in">
   <button type="button" class="x dlg-x" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">Try CreatorHub on your own footage.</h2><p class="lede">A few quick questions. Send one video if you want an edit back, then pick a time.</p>
+  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">Try The Creator Hub on your own footage.</h2><p class="lede">A few quick questions. Send one video if you want an edit back, then pick a time.</p>
     <div class="cta"><button type="button" class="btn glow" data-go="0">Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn line" data-close>Not now</button></div></div>
   <div class="ap-step" data-step="0" hidden><p class="ap-n">Question 1 of 6</p><h2 class="ap-q">Who is this for?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="who" data-val="Me, a creator or personal brand">Me, a creator or personal brand</button><button type="button" class="ap-o" data-key="who" data-val="My business">My business</button><button type="button" class="ap-o" data-key="who" data-val="A brand or company">A brand or company</button><button type="button" class="ap-o" data-key="who" data-val="My agency or my clients">My agency or my clients</button></div></div><div class="ap-step" data-step="1" hidden><p class="ap-n">Question 2 of 6</p><h2 class="ap-q">What should it edit for you?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="makes" data-val="Reels and short-form">Reels and short-form</button><button type="button" class="ap-o" data-key="makes" data-val="YouTube videos">YouTube videos</button><button type="button" class="ap-o" data-key="makes" data-val="Podcasts">Podcasts</button><button type="button" class="ap-o" data-key="makes" data-val="Ads and VSLs">Ads and VSLs</button><button type="button" class="ap-o" data-key="makes" data-val="A mix of these">A mix of these</button></div><button type="button" class="ap-back" data-go="0">Back</button></div><div class="ap-step" data-step="2" hidden><p class="ap-n">Question 3 of 6</p><h2 class="ap-q">How many videos do you post a week?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="volume" data-val="1 or 2">1 or 2</button><button type="button" class="ap-o" data-key="volume" data-val="3 to 5">3 to 5</button><button type="button" class="ap-o" data-key="volume" data-val="6 to 10">6 to 10</button><button type="button" class="ap-o" data-key="volume" data-val="More than 10">More than 10</button></div><button type="button" class="ap-back" data-go="1">Back</button></div><div class="ap-step" data-step="3" hidden><p class="ap-n">Question 4 of 6</p><h2 class="ap-q">How do they get edited today?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="editor" data-val="I edit them myself">I edit them myself</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an editor">I pay an editor</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an agency">I pay an agency</button><button type="button" class="ap-o" data-key="editor" data-val="They don't get edited yet">They don't get edited yet</button></div><button type="button" class="ap-back" data-go="2">Back</button></div>
-  <form class="ap-step" data-step="4" id="ap-vid" hidden novalidate><p class="ap-n">Question 5 of 6</p><h2 class="ap-q" style="margin-bottom:8px">Want an edit back on one video?</h2><p class="fine" style="margin:0 0 16px;font-size:14px">Paste a link to one raw video. We run it through CreatorHub and send you the finished edit in a couple of days.</p>
+  <form class="ap-step" data-step="4" id="ap-vid" hidden novalidate><p class="ap-n">Question 5 of 6</p><h2 class="ap-q" style="margin-bottom:8px">Want an edit back on one video?</h2><p class="fine" style="margin:0 0 16px;font-size:14px">Paste a link to one raw video. We run it through The Creator Hub and send you the finished edit in a couple of days.</p>
     <label class="ap-f">Link to your video <small>(Google Drive, Dropbox, anything)</small><input name="video_link" type="url" inputmode="url" placeholder="https://drive.google.com/…" maxlength="500" autocapitalize="off" autocomplete="off"></label>
     <label class="ap-f">What should it do? <small>(optional)</small><textarea name="brief" rows="3" maxlength="400" placeholder="Cut the pauses, add captions, make 3 reels"></textarea></label>
     <p class="fine" style="margin:0 0 6px">Set the link so anyone with it can view.</p>
