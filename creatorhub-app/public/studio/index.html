@@ -436,7 +436,7 @@ header.nav{background:rgba(9,9,10,.72)}
 .tog u{width:34px;height:20px;border-radius:99px;background:#30d158;position:relative}
 .tog u::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
 /* one-video trial: prompt box, three steps, link step */
-.ask{max-width:640px;margin:26px auto 0;padding:14px;border-radius:22px;border:1px solid var(--line-2);background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 90px -24px rgba(255,255,255,.22);text-align:left;transition:border-color .2s}
+.ask{max-width:640px;margin:clamp(24px,3.4vw,36px) auto 0;padding:14px;border-radius:22px;border:1px solid var(--line-2);background:rgba(255,255,255,.045);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 90px -24px rgba(255,255,255,.22);text-align:left;transition:border-color .2s}
 .ask:focus-within{border-color:rgba(255,255,255,.42)}
 .ask textarea{display:block;width:100%;box-sizing:border-box;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.45;padding:6px 8px;min-height:58px}
 .ask textarea::placeholder{color:var(--faint)}
@@ -550,16 +550,16 @@ dialog.win-dlg::backdrop{background:rgba(0,0,0,.72)}
 <section class="hero glowbg" id="top"><div class="wrap">
   <h1 class="display"><span class="pre">AI-Powered</span><br><span class="sel">Video Editing</span></h1>
   <p class="sub">The AI editor built for creators. You film, it edits: cut, captioned and in your style.</p>
-  <form class="ask" id="ask" novalidate>
-    <textarea id="ask-t" rows="2" maxlength="400" aria-label="What should CreatorHub do with your video?" placeholder="Say what you want done with your video…"></textarea>
-    <div class="ask-row"><div class="ask-chips"><button type="button" data-say="Cut the pauses and filler words">Cut the pauses</button><button type="button" data-say="Add captions in my style">Add captions</button><button type="button" data-say="Make 3 reels from it">Make reels</button><button type="button" data-say="Add motion graphics and sound">Motion graphics</button></div><button type="submit" class="ask-go">Try it on one video <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
-  </form>
-  <p class="under">Send one raw video. Get the finished edit back.</p>
   <button type="button" class="film" id="film" data-video="https://www.mdgeditor.com/media/vsl.mp4" aria-label="Watch how it works">
     <img src="media/vsl-poster.jpg" width="1920" height="1080" alt="Mateo at a desk beside a laptop showing content numbers">
     <span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M8 5.5v13l11-6.5z"/></svg></i><span>Watch how it works</span></span>
   </button>
   <p class="under" id="film-msg" hidden>This video did not load here. <a href="https://www.mdgeditor.com/#top" rel="noopener">Watch it on mdgeditor.com</a></p>
+  <form class="ask" id="ask" novalidate>
+    <textarea id="ask-t" rows="2" maxlength="400" aria-label="What should CreatorHub do with your video?" placeholder="Say what you want done with your video…"></textarea>
+    <div class="ask-row"><div class="ask-chips"><button type="button" data-say="Cut the pauses and filler words">Cut the pauses</button><button type="button" data-say="Add captions in my style">Add captions</button><button type="button" data-say="Make 3 reels from it">Make reels</button><button type="button" data-say="Add motion graphics and sound">Motion graphics</button></div><button type="submit" class="ask-go">Try it on one video <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </form>
+  <p class="under">Send one raw video. Get the finished edit back.</p>
   <div class="cta"><a class="btn glow" href="#pricing">Try CreatorHub now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button type="button" class="btn line" data-apply><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg> Book a demo</button></div>
   <p class="under">Set up with you on a 1:1 call. Already have an account? <a href="app/index.html">Log in</a></p>
 </div></section>
