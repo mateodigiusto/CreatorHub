@@ -1456,6 +1456,73 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ps-col input{width:34px;height:28px;padding:0;border:1px solid var(--line-2);border-radius:8px;background:none}
 .ps-rng{display:grid;gap:2px;font-size:11.5px;color:var(--ink-3);min-width:120px}
 @media (max-width:640px){.ps-build{flex-direction:column}.ps-prev{width:160px}}
+/* sequences: three-step start, and the editor with the frame on the left and its words on the right */
+.ps-new .ps-newbox{display:grid;place-items:center;aspect-ratio:4/5;border-radius:10px;border:1.5px dashed var(--line-2);color:var(--ink-3)}
+.ps-new .ps-newbox.tall{aspect-ratio:9/16}
+.ps-new .ps-newbox svg{width:28px;height:28px}
+.pw{display:grid;gap:18px;padding:22px}
+.pw-dots{display:flex;gap:18px;flex-wrap:wrap}
+.pw-dot{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3)}
+.pw-dot i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--line-2)}
+.pw-dot.on{color:var(--ink);font-weight:600}.pw-dot.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pw-dot.done i{background:var(--hover)}
+.pw-body{display:grid;gap:12px;justify-items:start;min-height:300px;align-content:start}
+.pw-body h2{font-size:26px;letter-spacing:-.03em;margin:0}
+.pw-body > .meta{margin:0}
+.pw-grid{width:100%}
+.pw-grid .ph-card{position:relative}
+.pw-grid .ph-card.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.pw-n{position:absolute;right:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700}
+.pw-add{place-items:center;justify-items:center;align-content:center;text-align:center;aspect-ratio:1;border-style:dashed;color:var(--ink-2);font-size:13px;font-weight:600}
+.pw-add svg{width:24px;height:24px}
+.pw-add.busy{pointer-events:none;opacity:.7}
+.pw-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;width:100%}
+.pw-style{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;padding:8px;border-radius:16px;border:1px solid var(--line);text-align:center;font-size:13.5px;transition:border-color .2s,transform .25s cubic-bezier(.23,1,.32,1)}
+.pw-style:hover{transform:translateY(-2px);border-color:var(--line-2)}
+.pw-style.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.pw-style:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pw-style canvas{width:100%;height:auto;border-radius:10px;display:block}
+.pw-count{display:flex;align-items:center;gap:18px}
+.pw-count b{font-size:56px;letter-spacing:-.04em;line-height:1;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+.pw-count .btn{width:44px;height:44px;font-size:22px;justify-content:center}
+.pw-foot{border-top:1px solid var(--line);padding-top:16px}
+.pe-top{gap:10px}
+.pe-top .btn.icon:first-child svg{transform:rotate(180deg)}
+.pe-title{all:unset;box-sizing:border-box;font-size:20px;font-weight:700;letter-spacing:-.03em;min-width:120px;flex:1 1 220px;max-width:520px;padding:4px 8px;border-radius:8px}
+.pe-title:hover,.pe-title:focus{background:var(--hover)}
+.pe{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.pe-left{display:grid;gap:12px;min-width:0;position:sticky;top:12px}
+.pe-stage{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:22px;border:1px solid var(--line);background:var(--sunk);padding:18px;min-height:340px}
+.pe-stage canvas{max-height:min(62vh,640px);max-width:calc(100% - 100px);width:auto;height:auto;border-radius:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.pe-nav{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;flex:none}
+.pe-nav:first-child svg{transform:rotate(180deg)}
+.pe-nav[disabled]{opacity:.25;cursor:default}
+.pe-nav svg{width:16px;height:16px}
+.pe-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.pe-th{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:78px;display:grid;gap:4px;justify-items:center;padding:4px;border-radius:10px;border:1.5px solid transparent;font-size:11px;color:var(--ink-3)}
+.pe-th canvas{width:100%;height:auto;border-radius:6px;display:block}
+.pe-th.on{border-color:var(--ink);color:var(--ink)}
+.pe-th:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pe-th.add{place-items:center;align-content:center;align-self:stretch;border:1.5px dashed var(--line-2);min-height:90px}
+.pe-th.add svg{width:20px;height:20px}
+.pe-side{display:grid;gap:12px;min-width:0}
+.pe-photo{display:flex;gap:12px;align-items:center}
+.pe-photo img,.pe-nophoto{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none}
+.pe-nophoto{display:grid;place-items:center;border:1px dashed var(--line-2);color:var(--ink-3)}
+.pe-more > summary{cursor:pointer;font-weight:600;font-size:13.5px;list-style:none}
+.pe-more > summary::-webkit-details-marker{display:none}
+.pe-more > summary::after{content:"+";float:right;color:var(--ink-3);font-weight:400}
+.pe-more[open] > summary::after{content:"−"}
+@media (max-width:1000px){.pe{grid-template-columns:1fr}.pe-left{position:static}}
+/* the account switcher, top right */
+.acct{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;font-weight:600;transition:border-color .2s}
+.acct:hover{border-color:var(--ink-3)}
+.acct:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acct-av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700}
+.acct-n{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct > svg{width:12px;height:12px;transform:rotate(90deg);color:var(--ink-3)}
+.acct .count{font-size:11px;color:var(--ink-3)}
+@media (max-width:640px){.acct-n{display:none}}
 </style>
 </head>
 <body>
@@ -2393,6 +2460,39 @@ const GATE = {prefill:"", msg:""};
 function loginInfo(){ const l = pref("login", null); return l && l.username && BRAIN.code && l.code === BRAIN.code ? l : null; }
 function signedIn(){ return !!loginInfo(); }
 function gated(){ return document.body.classList.contains("gated"); }
+/* Accounts on this browser: someone who runs several (their own, their clients') adds each once and switches from the top right.
+   Each account is its own key and its own workspace. Switching saves what is open, swaps the key and loads the other workspace. */
+function accounts(){ const l = pref("accounts", []); const me = loginInfo(); const out = Array.isArray(l) ? l.filter(a => a && a.username && a.code) : []; if (me && !out.some(a => a.username === me.username)) out.unshift({username:me.username, code:me.code}); return out; }
+function accountKeep(username, code){ const l = accounts().filter(a => a.username !== username); l.unshift({username, code}); setPref("accounts", l.slice(0, 12)); }
+async function accountSwitch(a){
+  const me = loginInfo(); if (me && me.username === a.username) return;
+  toast("Switching to " + a.username + "…");
+  if (SYNC.on && SYNC.dirty.size){ try { await Promise.race([syncQueue(syncPush), new Promise(r => setTimeout(r, 4000))]); } catch (e){} }
+  syncStop(); setInvite(a.code); setPref("login", {username:a.username, code:a.code, at:new Date().toISOString()}); accountKeep(a.username, a.code);
+  try { history.replaceState(null, "", location.pathname); } catch (e){}
+  location.reload();
+}
+function accountAdd(){
+  const user = h("input", {id:"ac-user", class:"in", placeholder:"username", autocapitalize:"off", autocomplete:"off", spellcheck:"false"});
+  const key = h("input", {id:"ac-key", class:"in", type:"password", placeholder:"CH-XXXXX-XXXXX-XXXXX", autocomplete:"off", spellcheck:"false"});
+  const err = h("span", {class:"err grow", "aria-live":"polite"}); let busy = false;
+  const login = async (username, code) => { const r = await fetch(BRAIN.url, {method:"POST", headers:{"content-type":"application/json", "x-studio-code":code}, body:JSON.stringify({skill:"login", vars:{username}})}); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw j; return j.username; };
+  const fail = e => { const c = e && e.code; err.textContent = c === "no_access" ? "That key is not in the system." : c === "invite_off" ? "That key has been switched off." : c === "wrong_user" ? "That username and key do not match." : c === "taken" ? "That username is taken. Pick another one." : c && e.message ? e.message : "Couldn’t reach TheCreatorHub. Try again."; };
+  const add = async () => { if (busy) return; const u = user.value.trim().replace(/^@/, "").toLowerCase(), k = key.value.trim(); if (!u || !k){ err.textContent = "Add the username and the key for that account."; return; } busy = true; err.textContent = "";
+    try { const name = await login(u, k); closeLayer(); await accountSwitch({username:name, code:k}); } catch (e){ fail(e); } finally { busy = false; } };
+  const make = async () => { if (busy) return; const u = user.value.trim().replace(/^@/, "").toLowerCase(); if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)){ err.textContent = "Type a username for the new account first: 3 to 30 letters, numbers, dots or dashes."; return; } busy = true; err.textContent = "";
+    try { const r = await brainPost("admin_approve", {label:u}); const name = await login(u, r.code); closeLayer(); await accountSwitch({username:name, code:r.code}); } catch (e){ if (e && e.code === "no_access") err.textContent = "Only the owner can create accounts. Ask for a key instead."; else fail(e); } finally { busy = false; } };
+  const body = h("div", {class:"stack-s"}, h("p", {class:"prose", text:"Each account has its own workspace: its own Brain, photos, posts and numbers. Add one here and switch between them from the top right."}), fld("Username", user, "ac-user"), fld("Private key", key, "ac-key", "The key that belongs to that account."));
+  const owner = btn("Create a new account", {class:"btn ghost", id:"ac-make", onclick:make}, "plus"); owner.hidden = true;
+  openModal({title:"Add an account", body, actions:[err, owner, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Add account", {class:"btn primary", id:"ac-add", onclick:add})]});
+  brainPost("admin_overview", {}).then(() => { owner.hidden = false; key.closest(".f").querySelector(".help").textContent = "The key that belongs to that account. To start a brand new one, type only a username and press Create a new account."; }).catch(() => {});
+}
+function accountMenu(){
+  const me = loginInfo(); const list = accounts();
+  const items = [...list.map(a => ({label:a.username + (me && a.username === me.username ? "  ·  this one" : ""), icon:me && a.username === me.username ? "check" : "user", onClick:() => accountSwitch(a)})), "sep", {label:"Add an account", icon:"plus", onClick:accountAdd}, {label:"Sign out of " + (me ? me.username : "this account"), icon:"logout", onClick:() => { const l = accounts().filter(a => !me || a.username !== me.username); setPref("accounts", l); signOut(); }}];
+  const anchor = $("#acct"); if (anchor && window.innerWidth > 700) openMenu(anchor, items); else openSheet(items.filter(x => x !== "sep"));
+}
+function accountButton(){ const me = loginInfo(); if (!me) return null; const n = accounts().length; return h("button", {type:"button", class:"acct", id:"acct", title:"Accounts", "aria-label":"Account: " + me.username + ". Switch or add an account.", onclick:accountMenu}, h("span", {class:"acct-av", text:me.username.slice(0, 1).toUpperCase()}), h("span", {class:"acct-n", text:me.username}), n > 1 ? h("span", {class:"count", text:String(n)}) : null, icon("chevR")); }
 async function signOut(msg){
   // Anything not saved to the account yet goes up first; the key is needed for that.
   if (SYNC.on && SYNC.dirty.size){ try { await Promise.race([syncQueue(syncPush), new Promise(r => setTimeout(r, 4000))]); } catch (e){} }
@@ -2435,7 +2535,7 @@ async function signIn(username, key, go, err){
     const r = await fetch(BRAIN.url, {method:"POST", headers:{"content-type":"application/json", "x-studio-code":key}, body:JSON.stringify({skill:"login", vars:{username}}), signal:ctl.signal});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw j;
-    setInvite(key); setPref("login", {username:j.username, code:key, at:new Date().toISOString()});
+    setInvite(key); setPref("login", {username:j.username, code:key, at:new Date().toISOString()}); accountKeep(j.username, key);
     GATE.prefill = ""; GATE.msg = "";
     hideGate(); render(); brainCheck(); pulse(); await syncStart();
     if (j.first) toast("Welcome, " + j.username + ". That is your username from now on.");
@@ -2754,7 +2854,7 @@ function renderCrumbs(){
   const V = Views[S.view]; const sub = (V && V.crumb && V.crumb()) || (m.subs && m.tabKey ? ((m.subs.find(s => s[0] === S.ui[m.tabKey]) || [])[1] || "") : "");
   const q = h("input", {class:"ctl search", type:"search", placeholder:"Search or ask the assistant…", "aria-label":"Search or ask", onkeydown:e => { if (e.key === "Enter" && e.target.value.trim()){ openAssistant(e.target.value.trim()); e.target.value = ""; } }});
   c.replaceChildren(h("div", {class:"path"}, h("a", {class:"home", href:"../index.html", title:"Go to TheCreatorHub website", text:"TheCreatorHub"}), icon("chevR"), sub ? h("button", {type:"button", class:"up", title:"Back to " + m.label, onclick:() => go(S.view, viewSub(S.view))}, m.label) : h("b", {text:m.label}), sub ? icon("chevR") : null, sub ? h("b", {text:sub}) : null),
-    h("span", {class:"grow"}), apiOK() ? btn("Assistant", {class:"btn sm", onclick:() => openAssistant()}, "message") : null);
+    h("span", {class:"grow"}), apiOK() ? btn("Assistant", {class:"btn sm", onclick:() => openAssistant()}, "message") : null, accountButton());
 }
 function renderBanners(){
   const b = $("#banners"); const out = [];
@@ -3643,7 +3743,7 @@ Views.photos = {
 /* ===================== Story sequencing and Carousel maker =====================
    The words come from the script writer (hook, beats, call to action, caption); each beat becomes a frame. Each frame gets the
    best-suited photo from the creator's library and is drawn in a style, in the browser. Nothing is drawn on a blank template. */
-const PS = {form:{topic:"", format:"carousel", goal:"lesson", look:"ink", mode:"variety", how:""}, busy:false, stage:"", err:"", open:null, at:0, saving:false, picking:false, rw:null};
+const PS = {cur:0, form:{topic:"", format:"carousel", goal:"lesson", look:"ink", mode:"variety", how:""}, busy:false, stage:"", err:"", open:null, at:0, saving:false, picking:false, rw:null};
 const PS_FORMATS = {carousel:{name:"Carousel", w:1080, h:1350, type:"Carousel", note:"4:5 feed post, 6 to 8 slides"}, story:{name:"Story sequence", w:1080, h:1920, type:"Story", note:"9:16 stories, 5 to 7 frames"}};
 const PS_VIEW = {carousel:"carousels", story:"stories"};
 const PS_MODES = [["variety", "Prefer variety", "Prefer variety: different subjects and settings from frame to frame."], ["subject", "Keep one subject", "Keep one subject: stay with the same person or product on every frame. Reusing photos from earlier posts is fine."], ["shoot", "Keep one shoot", "Keep one shoot: stay with photos that look like the same day and place."]];
@@ -3676,12 +3776,12 @@ function psSlidesFrom(r){
    and falls back to the least-used photos when the AI is off. Pinned frames are never touched. */
 function psInstruction(sel){ sel = sel || {}; const m = PS_MODES.find(x => x[0] === sel.mode) || PS_MODES[0]; return m[2] + (String(sel.text || "").trim() ? " " + String(sel.text).trim().slice(0, 240) : ""); }
 async function psPick(deck){
-  const lib = photoList().filter(p => !(deck.excluded || []).includes(p.id)).slice(0, 150); const frames = deck.slides.map(f => ({...f}));
+  const pool = deck.pool && deck.pool.length ? new Set(deck.pool) : null; const lib = photoList().filter(p => !(deck.excluded || []).includes(p.id) && (!pool || pool.has(p.id))).slice(0, 150); const frames = deck.slides.map(f => ({...f}));
   if (!lib.length) return frames;
   const used = photoUsed(deck.id); const taken = new Set(frames.filter(f => f.pinned && f.photoId).map(f => f.photoId)); const libIds = new Set(lib.map(p => p.id));
   for (const f of frames) if (!f.pinned){ f.photoId = ""; f.reason = ""; f.next = []; }
   let picks = [];
-  if (apiOK() && lib.some(p => p.analysis || p.note)){
+  if (apiOK() && !deck.plain && lib.some(p => p.analysis || p.note)){
     try {
       const r = await skillJSON("photos_pick", {format:deck.format, instruction:psInstruction(deck.selection),
         frames:frames.map((f, i) => (i + 1) + ". [" + (f.role || (i === 0 ? "hook" : f.cta ? "cta" : "point")) + "] " + f.head + (f.body ? " — " + f.body : "")).join("\n"),
@@ -3701,29 +3801,30 @@ async function psPick(deck){
   });
   return frames;
 }
-async function psGenerate(){
-  const f = PS.form; if (PS.busy) return;
-  if (f.topic.trim().length < 4){ PS.err = "Say what it is about first."; render(); return; }
-  if (!listCol("photos").length){ PS.err = "Add photos to your Photo library first. They are what the frames are built from."; render(); return; }
-  PS.busy = true; PS.err = ""; PS.at = Date.now(); PS.stage = "Writing the frames…"; render();
+/* Starting a new one is three small steps: pick photos, pick a style, say how many frames. Words are optional at the start. */
+const PW = {on:false, step:0, picked:[], look:"ink", count:6, idea:"", format:""};
+function pwStart(format){ Object.assign(PW, {on:true, step:0, picked:[], look:psStyles().some(s => s.id === PS.form.look) ? PS.form.look : "ink", count:format === "story" ? 5 : 6, idea:"", format}); PS.err = ""; render(); }
+function psBlankSlides(n){ const out = [{role:"hook", head:"Your headline", body:""}]; for (let i = 1; i < n - 1; i++) out.push({role:"point", head:"Point " + i, body:""}); if (n > 1) out.push({role:"cta", head:"What to do next", body:"", cta:true}); return out; }
+async function psCreate(format){
+  if (PS.busy) return; const n = Math.max(2, Math.min(10, PW.count)); const st = psStyleById(PW.look); const idea = PW.idea.trim();
+  if (!listCol("photos").length){ PS.err = "Add at least one photo first."; PW.step = 0; render(); return; }
+  PS.busy = true; PS.err = ""; PS.at = Date.now(); PS.stage = ""; render();
   try {
-    const goal = STORY_GOALS.find(g => g.id === f.goal) || STORY_GOALS[1];
-    const top = listCol("posts").filter(p => p.views).sort((a, b) => b.views - a.views).slice(0, 6).map(p => "- " + p.title + " (" + compact(p.views) + " views)").join("\n");
-    const r = await skillJSON("script_write", {profile:profileBlock(), type:PS_FORMATS[f.format].type, topic:f.topic.trim().slice(0, 500), framework:"GOAL OF THIS POST: " + goal.name + ". Shape: " + goal.desc + ". Every beat is one " + (f.format === "story" ? "story frame" : "slide") + ": on-screen text of 12 words or fewer that stands on its own, and one supporting line. The words sit on the creator's own photos.", top}) || {};
-    const slides = psSlidesFrom(r); if (slides.length < 2) throw {code:"invalid_json"};
-    const id = uid("pd"); const st = psStyleById(f.look);
-    const deck = {id, title:String(r.title || f.topic).trim().slice(0, 120), format:f.format, goal:f.goal, look:st.id, style:st, selection:{mode:f.mode, text:f.how.trim().slice(0, 240)}, slides, caption:String(r.caption || "").slice(0, 2200), topic:f.topic.trim().slice(0, 500), excluded:[]};
-    PS.stage = "Choosing your photos…"; scheduleRender();
+    let slides = psBlankSlides(n), title = idea.slice(0, 120) || "Untitled " + PS_FORMATS[format].name.toLowerCase(), caption = "", plain = true;
+    if (idea && claudeOK()){
+      PS.stage = "Writing the frames…"; scheduleRender();
+      const top = listCol("posts").filter(p => p.views).sort((a, b) => b.views - a.views).slice(0, 6).map(p => "- " + p.title + " (" + compact(p.views) + " views)").join("\n");
+      const r = await skillJSON("script_write", {profile:profileBlock(), type:PS_FORMATS[format].type, topic:idea.slice(0, 500), framework:"Write exactly " + n + " " + (format === "story" ? "story frames" : "slides") + " in total: the hook is the first, the call to action is the last, and there are " + Math.max(0, n - 2) + " beats between them. Every one is on-screen text of 12 words or fewer that stands on its own, with one supporting line. The words sit on the creator's own photos.", top}) || {};
+      let got = psSlidesFrom(r);
+      if (got.length >= 2){ if (got.length > n){ const last = got[got.length - 1]; got = [...got.slice(0, n - 1), last]; } slides = got; title = String(r.title || idea).trim().slice(0, 120); caption = String(r.caption || "").slice(0, 2200); plain = false; }
+    }
+    const id = uid("pd");
+    const deck = {id, title, format, goal:"lesson", look:st.id, style:st, selection:{mode:"variety", text:""}, pool:PW.picked.slice(0, 60), plain, slides, caption, topic:idea.slice(0, 500), excluded:[]};
+    PS.stage = "Placing your photos…"; scheduleRender();
     deck.slides = await psPick(deck);
-    const {id:_, ...body} = deck; upsert("queue", id, body); PS.open = id; f.topic = "";
+    const {id:_, ...body} = deck; upsert("queue", id, body); PS.open = id; PS.cur = 0; PW.on = false; PS.form.look = st.id;
   } catch (e){ PS.err = e && e.code === "job_failed" && e.message ? e.message : claudeCopy(e); }
   finally { PS.busy = false; PS.stage = ""; render(); }
-}
-function psBlank(){
-  const f = PS.form; const id = uid("pd"); const st = psStyleById(f.look);
-  upsert("queue", id, {title:f.topic.trim().slice(0, 120) || "Untitled " + PS_FORMATS[f.format].name.toLowerCase(), format:f.format, goal:f.goal, look:st.id, style:st, selection:{mode:f.mode, text:f.how.trim()}, caption:"", topic:f.topic.trim(), excluded:[],
-    slides:[{role:"hook", head:"Your hook goes here", body:"One line that makes them swipe."}, {role:"point", head:"Point one", body:""}, {role:"point", head:"Point two", body:""}, {role:"point", head:"Point three", body:""}, {role:"cta", head:"What to do next", body:"Follow for more.", cta:true}]});
-  PS.open = id; render();
 }
 /* Drawing. Text is wrapped and shrunk until it fits its box, so a long line never runs off the frame. */
 function psWrap(ctx, text, maxW){
@@ -3854,78 +3955,103 @@ async function psRewrite(deck, i, ask){
   catch (e){ toast(claudeCopy(e) || "That didn’t work. Try again."); }
   finally { PS.rw = null; const a = document.activeElement; if (a && a.blur) a.blur(); render(); }
 }
+/* The editor: the frame you are on, large, on the left, with every frame in a row under it and a plus to add one.
+   Everything about that one frame is on the right. Settings for the whole post are tucked away below it. */
 function psEditor(deck){
   const set = patch => upsert("queue", deck.id, patch); const fm = PS_FORMATS[deck.format] || PS_FORMATS.carousel; const st = psStyleOf(deck);
-  const setSlide = (i, patch) => set({slides:deck.slides.map((s, k) => (k === i ? {...s, ...patch} : s))});
-  const title = bindText(h("input", {id:"ps-title", class:"in", value:deck.title || "", "aria-label":"Title"}), v => set({title:v.slice(0, 120)}), 600);
-  const mine = listCol("poststyles").map(s => psStyleClean(s));
-  const look = h("select", {id:"ps-look", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "+"){ e.target.value = st.id; psStyleBuilder(deck, null); return; } const ns = psStyleById(v); const dropped = deck.slides.some(s => s.over); set({look:ns.id, style:ns, slides:deck.slides.map(s => { const {over, ...rest} = s; return rest; })}); if (dropped) toast("Style changed. Layout changes on single frames were reset."); }},
-    mine.length ? h("optgroup", {label:"Your styles"}, mine.map(s => opt(s.id, s.name))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(s => opt(s.id, s.name))), opt("+", "Create a style…")); look.value = psStyles().some(s => s.id === st.id) ? st.id : POST_STYLES[0].id;
+  const n = deck.slides.length; const i = PS.cur = Math.max(0, Math.min(n - 1, PS.cur || 0)); const s = deck.slides[i];
+  const setSlide = (k, patch) => set({slides:deck.slides.map((x, j) => (j === k ? {...x, ...patch} : x))});
+  const goTo = k => { PS.cur = k; const a = document.activeElement; if (a && a.blur) a.blur(); render(); };
+  const addFrame = () => { if (n >= 10) return; const inDeck = new Set(deck.slides.map(x => x.photoId).filter(Boolean)); const pool = (deck.pool && deck.pool.length ? deck.pool.map(id => getDoc("photos", id)).filter(Boolean) : photoList()); const used = photoUsed(deck.id);
+    const free = pool.filter(p => !inDeck.has(p.id) && !(deck.excluded || []).includes(p.id)).sort((a, b) => (used.get(a.id) || 0) - (used.get(b.id) || 0))[0] || photoList().find(p => !inDeck.has(p.id));
+    const sl = deck.slides.slice(); const at = i + 1; sl.splice(at, 0, {role:"point", head:"New frame", body:"", photoId:free ? free.id : (s.photoId || ""), reason:free ? "Not used in this post yet." : "", reused:!free && !!s.photoId}); set({slides:sl}); PS.cur = at; };
+  const photo = s.photoId ? getDoc("photos", s.photoId) : null;
+  const cr = s.crop || {x:photo && photo.analysis ? (photo.analysis.focus.x - 0.5) * 2 : 0, y:photo && photo.analysis ? (photo.analysis.focus.y - 0.5) * 2 : -0.2, zoom:1};
+  const head = bindText(h("textarea", {rows:"3", class:"ps-h", id:"pe-head", "aria-label":"Headline"}), v => setSlide(i, {head:v.slice(0, 220)}), 400); head.value = s.head || "";
+  const body = bindText(h("textarea", {rows:"3", id:"pe-body", "aria-label":"Supporting line", placeholder:"Supporting line (optional)"}), v => setSlide(i, {body:v.slice(0, 420)}), 400); body.value = s.body || "";
+  const key = bindText(h("input", {class:"in", id:"pe-key", value:s.highlight || "", placeholder:"One word to colour"}), v => setSlide(i, {highlight:v.slice(0, 40)}), 400);
+  const rng = (k, min, max, label) => h("label", {class:"ps-rng"}, label, h("input", {type:"range", min:String(min), max:String(max), step:"0.02", value:String(cr[k]), "aria-label":label, oninput:e => { cr[k] = Number(e.target.value); const cv = document.getElementById("pe-big"); if (cv) psDraw(cv, {...deck, slides:deck.slides.map((x, j) => (j === i ? {...x, crop:{...cr}} : x))}, i); }, onchange:() => setSlide(i, {crop:{...cr}})}));
+  const pos = h("select", {id:"pe-pos", onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null}); }}, opt("", "As the style"), opt("top", "Top"), opt("center", "Middle"), opt("bottom", "Bottom")); pos.value = (s.over && s.over.position) || "";
+  const mine = listCol("poststyles").map(x => psStyleClean(x));
+  const look = h("select", {id:"ps-look", onchange:e => { const v = e.target.value; if (v === "+"){ e.target.value = st.id; psStyleBuilder(deck, null); return; } const ns = psStyleById(v); set({look:ns.id, style:ns, slides:deck.slides.map(x => { const {over, ...rest} = x; return rest; })}); }},
+    mine.length ? h("optgroup", {label:"Your styles"}, mine.map(x => opt(x.id, x.name))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(x => opt(x.id, x.name))), opt("+", "Create a style…")); look.value = psStyles().some(x => x.id === st.id) ? st.id : POST_STYLES[0].id;
   const sel = deck.selection || {mode:"variety", text:""};
-  const how = bindText(h("input", {class:"in", id:"ps-how", value:sel.text || "", placeholder:"Optional: only photos with me in them, no screenshots…", "aria-label":"How photos should be chosen"}), v => set({selection:{...sel, text:v.slice(0, 240)}}), 700);
-  const rows = deck.slides.map((s, i) => {
-    const photo = s.photoId ? getDoc("photos", s.photoId) : null; const cr = s.crop || {x:photo && photo.analysis ? (photo.analysis.focus.x - 0.5) * 2 : 0, y:photo && photo.analysis ? (photo.analysis.focus.y - 0.5) * 2 : -0.2, zoom:1};
-    const head = bindText(h("textarea", {rows:"2", class:"ps-h", "aria-label":"Frame " + (i + 1) + " headline"}), v => setSlide(i, {head:v.slice(0, 220)}), 500); head.value = s.head || "";
-    const body = bindText(h("textarea", {rows:"2", "aria-label":"Frame " + (i + 1) + " supporting line", placeholder:"Supporting line (optional)"}), v => setSlide(i, {body:v.slice(0, 420)}), 500); body.value = s.body || "";
-    const key = bindText(h("input", {class:"in", value:s.highlight || "", placeholder:"Key word", "aria-label":"Frame " + (i + 1) + " key word", style:"max-width:150px"}), v => setSlide(i, {highlight:v.slice(0, 40)}), 500);
-    const rng = (k, min, max, label) => h("label", {class:"ps-rng"}, label, h("input", {type:"range", min:String(min), max:String(max), step:"0.02", value:String(cr[k]), "aria-label":label + " for frame " + (i + 1), oninput:e => { const c2 = {...cr, [k]:Number(e.target.value)}; cr[k] = c2[k]; const live = {...deck, slides:deck.slides.map((x, k2) => (k2 === i ? {...x, crop:c2} : x))}; const cv = e.target.closest(".ps-row").querySelector("canvas"); if (cv) psDraw(cv, live, i); }, onchange:() => setSlide(i, {crop:{...cr}})}));
-    const pos = h("select", {"aria-label":"Where the words sit on frame " + (i + 1), onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null}); }}, opt("", "Words: as the style"), opt("top", "Words at the top"), opt("center", "Words in the middle"), opt("bottom", "Words at the bottom")); pos.value = (s.over && s.over.position) || "";
-    return h("div", {class:"ps-row"}, h("div", {class:"ps-thumb"}, psCanvas(deck, i), h("span", {class:"meta", text:String(i + 1).padStart(2, "0") + (s.reused ? " · photo used again" : "")})),
-      h("div", {class:"stack-s", style:"flex:1;min-width:0"}, h("div", {class:"f"}, head), h("div", {class:"f"}, body),
-        s.reason && photo ? h("p", {class:"meta", style:"margin:0", text:(s.pinned ? "Your choice. " : "Why this photo: ") + (s.pinned ? "" : s.reason)}) : null,
-        h("div", {class:"toolbar"}, btn(photo ? "Swap photo" : "Choose a photo", {class:"btn sm", onclick:() => psSwap(deck, i)}, "image"),
-          s.pinned ? btn("Unpin", {class:"btn sm ghost", onclick:() => setSlide(i, {pinned:false})}) : null,
-          btn(PS.rw === i ? "Rewriting…" : "Shorter", {class:"btn sm ghost", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it shorter.")}, "wand"),
-          btn("Punchier", {class:"btn sm ghost", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it punchier and more specific.")}), h("div", {class:"f", style:"flex:none"}, key), h("div", {class:"f", style:"flex:none"}, pos)),
-        photo ? h("details", {class:"more"}, h("summary", {text:"Adjust the photo"}), h("div", {class:"toolbar", style:"margin-top:8px"}, rng("x", -1, 1, "Left and right"), rng("y", -1, 1, "Up and down"), rng("zoom", 1, 3, "Zoom"), s.crop ? btn("Reset", {class:"btn sm ghost", onclick:() => setSlide(i, {crop:null})}) : null)) : null,
-        h("div", {class:"toolbar"}, btn("Save this frame", {class:"btn sm ghost", onclick:() => psSave(deck, i)}, "download"),
-          i > 0 ? btn("Move up", {class:"btn sm ghost", onclick:() => { const sl = deck.slides.slice(); [sl[i - 1], sl[i]] = [sl[i], sl[i - 1]]; set({slides:sl}); }}) : null,
-          btn("Duplicate", {class:"btn sm ghost", onclick:() => { if (deck.slides.length >= 10) return; const sl = deck.slides.slice(); sl.splice(i + 1, 0, {...s, pinned:false}); set({slides:sl}); }}),
-          deck.slides.length > 2 ? btn("Remove", {class:"btn sm ghost", onclick:() => set({slides:deck.slides.filter((_, k) => k !== i)})}, "trash") : null)));
-  });
+  const how = bindText(h("input", {class:"in", id:"ps-how", value:sel.text || "", placeholder:"Only photos with me in them…", "aria-label":"How photos should be chosen"}), v => set({selection:{...sel, text:v.slice(0, 240)}}), 700);
   const cap = bindText(h("textarea", {rows:"5", id:"ps-cap", "aria-label":"Caption", placeholder:"The caption that goes under the post"}), v => set({caption:v.slice(0, 2200)}), 600); cap.value = deck.caption || "";
+  const title = bindText(h("input", {id:"ps-title", class:"pe-title", value:deck.title || "", "aria-label":"Title"}), v => set({title:v.slice(0, 120)}), 600);
+  const strip = h("div", {class:"pe-strip", id:"pe-strip"}, deck.slides.map((x, k) => h("button", {type:"button", class:"pe-th" + (k === i ? " on" : ""), "aria-label":"Frame " + (k + 1), "aria-current":k === i ? "true" : null, onclick:() => goTo(k)}, psCanvas(deck, k), h("span", {text:String(k + 1)}))),
+    n < 10 ? h("button", {type:"button", class:"pe-th add", "aria-label":"Add a frame", title:"Add a frame", onclick:addFrame}, icon("plus")) : null);
+  const stage = h("div", {class:"pe-stage" + (deck.format === "story" ? " tall" : "")}, n > 1 ? h("button", {type:"button", class:"pe-nav", "aria-label":"Previous frame", disabled:i === 0, onclick:() => goTo(i - 1)}, icon("chevR")) : null, (() => { const cv = psCanvas(deck, i); cv.id = "pe-big"; return cv; })(), n > 1 ? h("button", {type:"button", class:"pe-nav next", "aria-label":"Next frame", disabled:i === n - 1, onclick:() => goTo(i + 1)}, icon("chevR")) : null);
+  const side = h("div", {class:"pe-side"},
+    h("div", {class:"card stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Frame " + (i + 1) + " of " + n}), h("span", {class:"grow"}),
+        btn("", {class:"btn ghost icon sm", "aria-label":"Duplicate this frame", title:"Duplicate", disabled:n >= 10, onclick:() => { const sl = deck.slides.slice(); sl.splice(i + 1, 0, {...s, pinned:false}); set({slides:sl}); PS.cur = i + 1; }}, "copy"),
+        btn("", {class:"btn ghost icon sm", "aria-label":"Delete this frame", title:"Delete", disabled:n <= 2, onclick:() => { set({slides:deck.slides.filter((_, k) => k !== i)}); PS.cur = Math.max(0, i - 1); }}, "trash")),
+      h("div", {class:"f"}, h("label", {for:"pe-head", text:"Headline"}), head), h("div", {class:"f"}, h("label", {for:"pe-body", text:"Supporting line"}), body),
+      h("div", {class:"toolbar"}, btn(PS.rw === i ? "Rewriting…" : "Shorter", {class:"btn sm", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it shorter.")}, "wand"), btn("Punchier", {class:"btn sm", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it punchier and more specific.")}),
+        btn("Write it from an idea", {class:"btn sm ghost", disabled:PS.rw != null || !claudeOK(), onclick:() => { const ask = prompt("What should this frame say? A rough idea is enough."); if (ask && ask.trim()) psRewrite(deck, i, "Write this frame from this idea: " + ask.trim().slice(0, 240)); }}))),
+    h("div", {class:"card stack-s"}, h("div", {class:"pe-photo"}, photo ? h("img", {src:photo.thumb, alt:""}) : h("span", {class:"pe-nophoto"}, icon("image")),
+        h("div", {style:"flex:1;min-width:0"}, h("b", {text:"Photo"}), h("div", {class:"meta", text:photo ? (s.pinned ? "You chose this one." : s.reason || "") + (s.reused ? " Used more than once in this post." : "") : "No photo on this frame."})),
+        btn(photo ? "Swap" : "Choose", {class:"btn sm", onclick:() => psSwap(deck, i)}, "image")),
+      photo ? h("details", {class:"more", ontoggle:e => { PS.adj = e.target.open; }, open:PS.adj ? true : null}, h("summary", {text:"Move and zoom"}), h("div", {class:"stack-s", style:"margin-top:8px"}, rng("x", -1, 1, "Left and right"), rng("y", -1, 1, "Up and down"), rng("zoom", 1, 3, "Zoom"), s.crop ? btn("Reset", {class:"btn sm ghost", onclick:() => setSlide(i, {crop:null})}) : null)) : null),
+    h("details", {class:"card pe-more", ontoggle:e => { PS.moreA = e.target.open; }, open:PS.moreA ? true : null}, h("summary", {text:"More for this frame"}),
+      h("div", {class:"stack-s", style:"margin-top:10px"}, h("div", {class:"row2"}, fld("Key word", key, "pe-key"), fld("Where the words sit", pos, "pe-pos")),
+        h("div", {class:"toolbar"}, i > 0 ? btn("Move earlier", {class:"btn sm ghost", onclick:() => { const sl = deck.slides.slice(); [sl[i - 1], sl[i]] = [sl[i], sl[i - 1]]; set({slides:sl}); PS.cur = i - 1; }}) : null, i < n - 1 ? btn("Move later", {class:"btn sm ghost", onclick:() => { const sl = deck.slides.slice(); [sl[i + 1], sl[i]] = [sl[i], sl[i + 1]]; set({slides:sl}); PS.cur = i + 1; }}) : null, btn("Save just this frame", {class:"btn sm ghost", onclick:() => psSave(deck, i)}, "download")))),
+    h("details", {class:"card pe-more", ontoggle:e => { PS.moreB = e.target.open; }, open:PS.moreB ? true : null}, h("summary", {text:"Style and photos for the whole post"}),
+      h("div", {class:"stack-s", style:"margin-top:10px"}, h("div", {class:"f"}, h("label", {for:"ps-look", text:"Style"}), h("div", {class:"toolbar"}, look, listCol("poststyles").some(x => x.id === st.id) ? btn("Change it", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, st)}) : btn("Make it mine", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, null)}, "sliders"))),
+        h("div", {class:"f"}, h("span", {class:"lbl", text:"How photos are chosen"}), h("div", {class:"seg"}, PS_MODES.map(m => h("button", {type:"button", "aria-pressed":String((sel.mode || "variety") === m[0]), onclick:() => set({selection:{...sel, mode:m[0]}})}, m[1]))), how),
+        h("div", {class:"toolbar"}, btn(PS.picking ? "Choosing…" : "Choose photos again", {class:"btn sm", disabled:PS.picking || !listCol("photos").length, onclick:() => psRepick(getDoc("queue", deck.id))}, "refresh"), h("span", {class:"meta", text:"Photos you chose by hand stay."})))),
+    h("details", {class:"card pe-more", ontoggle:e => { PS.moreC = e.target.open; }, open:PS.moreC ? true : null}, h("summary", {text:"Caption"}), h("div", {class:"stack-s", style:"margin-top:10px"}, h("div", {class:"f"}, cap), h("div", {class:"toolbar"}, btn("Copy caption", {class:"btn sm", onclick:async () => { try { await navigator.clipboard.writeText(deck.caption || ""); toast("Caption copied"); } catch (e){ toast("Couldn’t copy. Select the text and copy it."); } }}, "copy")))));
   return h("div", {class:"stack", id:"ps-editor"},
-    h("div", {class:"toolbar"}, btn("Back to the list", {class:"btn sm ghost", onclick:() => { PS.open = null; render(); }}, "chevR"), h("span", {class:"grow"}),
-      btn("Delete", {class:"btn sm ghost", onclick:() => confirmModal("Delete this post", "The frames and the caption are removed. Your photos stay in your library.", "Delete", () => { remove("queue", deck.id); PS.open = null; render(); })}, "trash"),
-      btn(PS.saving ? "Saving…" : "Save all frames", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
-    h("div", {class:"card stack-s"}, fld("Title", title, "ps-title"),
-      h("div", {class:"row2"}, h("div", {class:"f"}, h("label", {for:"ps-look", text:"Style"}), h("div", {class:"toolbar"}, look, listCol("poststyles").some(x => x.id === st.id) ? btn("Change it", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, st)}) : btn("Make it mine", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, null)}, "sliders"))),
-        h("div", {class:"f"}, h("span", {class:"lbl", text:"How photos are chosen"}), h("div", {class:"seg"}, PS_MODES.map(m => h("button", {type:"button", "aria-pressed":String((sel.mode || "variety") === m[0]), onclick:() => set({selection:{...sel, mode:m[0]}})}, m[1]))))),
-      h("div", {class:"toolbar"}, h("div", {class:"f", style:"flex:1;min-width:200px"}, how), btn(PS.picking ? "Choosing…" : "Choose photos again", {class:"btn sm", disabled:PS.picking || !listCol("photos").length, onclick:() => psRepick(getDoc("queue", deck.id))}, "refresh")),
-      h("p", {class:"meta", style:"margin:0", text:fm.name + " · " + deck.slides.length + " frames · " + fm.w + " × " + fm.h + ". Pinned frames keep their photo when you choose again."})),
-    h("div", {class:"card stack"}, rows,
-      deck.slides.length < 10 ? h("div", {class:"toolbar"}, btn("Add a frame", {class:"btn sm", onclick:() => { const sl = deck.slides.slice(); const at = sl.length && sl[sl.length - 1].cta ? sl.length - 1 : sl.length; sl.splice(at, 0, {role:"point", head:"New frame", body:""}); set({slides:sl}); }}, "plus")) : null),
-    h("div", {class:"card stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Caption"})), h("div", {class:"f"}, cap),
-      h("div", {class:"toolbar"}, btn("Copy caption", {class:"btn sm", onclick:async () => { try { await navigator.clipboard.writeText(deck.caption || ""); toast("Caption copied"); } catch (e){ toast("Couldn’t copy. Select the text and copy it."); } }}, "copy"))));
+    h("div", {class:"toolbar pe-top"}, btn("", {class:"btn ghost icon", "aria-label":"Back to the list", onclick:() => { PS.open = null; render(); }}, "chevR"), title, h("span", {class:"meta", text:fm.name + " · " + st.name}), h("span", {class:"grow"}),
+      btn("", {class:"btn ghost icon", "aria-label":"Delete this post", title:"Delete", onclick:() => confirmModal("Delete this post", "The frames and the caption are removed. Your photos stay in your library.", "Delete", () => { remove("queue", deck.id); PS.open = null; render(); })}, "trash"),
+      btn(PS.saving ? "Saving…" : "Download all", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
+    h("div", {class:"pe"}, h("div", {class:"pe-left"}, stage, strip), side));
+}
+function psWizard(format){
+  const lib = photoList(); const name = format === "story" ? "story sequence" : "carousel"; const steps = ["Photos", "Style", "Frames"]; const step = PW.step;
+  const dots = h("div", {class:"pw-dots"}, steps.map((l, k) => h("span", {class:"pw-dot" + (k === step ? " on" : k < step ? " done" : "")}, h("i", {text:String(k + 1)}), l)));
+  let body, next;
+  if (step === 0){
+    const pick = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"pw-pick", onchange:async e => { const fs = [...e.target.files]; e.target.value = ""; const before = new Set(listCol("photos").map(p => p.id)); await photoAdd(fs); for (const p of photoList()) if (!before.has(p.id) && !PW.picked.includes(p.id)) PW.picked.push(p.id); render(); }});
+    const toggle = id => { const k = PW.picked.indexOf(id); if (k >= 0) PW.picked.splice(k, 1); else PW.picked.push(id); render(); };
+    body = [h("h2", {text:lib.length ? "Which photos?" : "Start with your photos"}), h("p", {class:"meta", text:lib.length ? "Tap the ones to use. Or pick none and the best ones are chosen for you." : "Your " + name + " is built from your own photos. Add a few to begin."}),
+      h("div", {class:"ph-grid pw-grid"}, h("label", {class:"ph-card pw-add" + (PH.busy ? " busy" : "")}, icon(PH.busy ? "clock" : "plus"), h("span", {text:PH.busy ? "Adding " + Math.min(PH.done + 1, PH.total) + " of " + PH.total + "…" : "Add photos"}), pick),
+        lib.map(p => { const k = PW.picked.indexOf(p.id); return h("button", {type:"button", class:"ph-card" + (k >= 0 ? " on" : ""), "aria-pressed":String(k >= 0), onclick:() => toggle(p.id)}, h("img", {src:p.thumb, alt:(p.analysis && p.analysis.caption) || p.name || "Photo", loading:"lazy"}), k >= 0 ? h("span", {class:"pw-n", text:String(k + 1)}) : null); })),
+      PH.msg ? h("p", {class:"err", text:PH.msg}) : null];
+    next = btn(PW.picked.length ? "Next: " + PW.picked.length + " chosen" : "Choose for me", {class:"btn primary lg", disabled:!lib.length || PH.busy, onclick:() => { PW.step = 1; render(); }}, "arrowR");
+  } else if (step === 1){
+    const sampleId = PW.picked[0] || (lib[0] && lib[0].id) || "";
+    body = [h("h2", {text:"Pick a style"}), h("p", {class:"meta", text:"This is how every frame looks. You can change it later, or make your own."}),
+      h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, psStyles().map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
+        psCanvas({format, style:st, look:st.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:sampleId}, {head:"", body:""}]}, 0), h("b", {text:st.name}))))];
+    next = btn("Next", {class:"btn primary lg", onclick:() => { PW.step = 2; render(); }}, "arrowR");
+  } else {
+    const idea = bindText(h("textarea", {id:"pw-idea", rows:"3", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { PW.idea = v; }, 0); idea.value = PW.idea;
+    const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0;
+    body = [h("h2", {text:"How many frames?"}),
+      h("div", {class:"pw-count"}, btn("−", {class:"btn icon", "aria-label":"One fewer", disabled:PW.count <= 2 || PS.busy, onclick:() => { PW.count--; render(); }}), h("b", {id:"pw-n", "aria-live":"polite", text:String(PW.count)}), btn("", {class:"btn icon", "aria-label":"One more", disabled:PW.count >= 10 || PS.busy, onclick:() => { PW.count++; render(); }}, "plus")),
+      h("div", {class:"f", style:"max-width:560px;width:100%"}, h("label", {for:"pw-idea", text:"What is it about? (optional)"}), idea, h("span", {class:"help", text:claudeOK() ? "Give an idea and the words are written for you. Leave it empty to type them yourself." : "The AI is off, so you type the words yourself on the next screen."})),
+      PS.err ? h("p", {class:"err", "aria-live":"polite", text:PS.err}) : PS.busy ? h("p", {class:"meta", "aria-live":"polite", text:(PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "")}) : null];
+    next = btn(PS.busy ? "Creating…" : "Create", {class:"btn primary lg", id:"pw-go", disabled:PS.busy, onclick:() => psCreate(format)}, "wand");
+  }
+  return h("div", {class:"card pw", id:"pw"}, h("div", {class:"toolbar"}, dots, h("span", {class:"grow"}), btn("", {class:"btn ghost icon", "aria-label":"Close", disabled:PS.busy, onclick:() => { PW.on = false; render(); }}, "close")),
+    h("div", {class:"pw-body"}, body), h("div", {class:"toolbar pw-foot"}, step > 0 ? btn("Back", {class:"btn ghost", disabled:PS.busy, onclick:() => { PW.step--; render(); }}) : null, h("span", {class:"grow"}), next));
 }
 function psView(format){ return {
   mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
   update(root){
-    PS.form.format = format;
-    const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "range" && !PS.busy){ const open = PS.open && getDoc("queue", PS.open); if (open){ root.querySelectorAll(".ps-row").forEach((row, i) => { const cv = row.querySelector("canvas"); if (cv && open.slides[i]) psDraw(cv, open, i); }); } return; }
+    PS.form.format = format; if (PW.on && PW.format !== format) PW.on = false;
+    const a = document.activeElement; const open0 = PS.open && getDoc("queue", PS.open);
+    if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "range" && a.type !== "file" && !PS.busy){ if (open0){ const cv = document.getElementById("pe-big"); if (cv) psDraw(cv, open0, PS.cur || 0); const th = root.querySelector(".pe-th.on canvas"); if (th) psDraw(th, open0, PS.cur || 0); } return; }
     const open = PS.open ? getDoc("queue", PS.open) : null;
     if (PS.open && (!open || (open.format || "carousel") !== format)) PS.open = null;
-    if (open && open.slides && (open.format || "carousel") === format){ root.replaceChildren(pageHead(open.title || "Post", "Change any line and the frame redraws. Swap or move the photo on any frame. Save the frames and post them from your phone."), psEditor(open)); return; }
-    const f = PS.form; const nPhotos = listCol("photos").length;
-    const topic = bindText(h("textarea", {id:"ps-topic", rows:"2", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { f.topic = v; }, 0); topic.value = f.topic;
-    const seg = (key, list) => h("div", {class:"seg", role:"group"}, list.map(([v, l]) => h("button", {type:"button", "aria-pressed":String(f[key] === v), onclick:() => { f[key] = v; render(); }}, l)));
-    const goal = h("select", {id:"ps-goal", onchange:e => { f.goal = e.target.value; }}, STORY_GOALS.map(g => opt(g.id, g.name))); goal.value = f.goal;
-    const look = h("select", {id:"ps-style", onchange:e => { f.look = e.target.value; }}, listCol("poststyles").length ? h("optgroup", {label:"Your styles"}, listCol("poststyles").map(s => opt(s.id, s.name || "My style"))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(s => opt(s.id, s.name)))); look.value = psStyles().some(s => s.id === f.look) ? f.look : "ink";
-    const how = bindText(h("input", {class:"in", id:"ps-how0", value:f.how, placeholder:"Optional: only photos with me in them, use the event photos…"}), v => { f.how = v; }, 0);
-    const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0;
-    const form = h("div", {class:"card stack sc-form", style:"gap:12px", id:"ps-form"},
-      claudeGate("writing posts"),
-      !nPhotos ? h("div", {class:"banner"}, icon("image"), h("span", {class:"grow", text:"Your frames are built from your own photos. Add some to your Photo library first."}), btn("Add photos", {class:"btn sm primary", onclick:() => go("photos")})) : null,
-      h("div", {class:"f"}, h("label", {for:"ps-topic", class:"big", text:format === "story" ? "What is the story sequence about?" : "What is the carousel about?"}), topic),
-      h("div", {class:"row2"}, fld("What it should do", goal, "ps-goal"), fld("Style", look, "ps-style", "You can change it or make your own after.")),
-      h("div", {class:"f"}, h("span", {class:"lbl", text:"How photos are chosen"}), seg("mode", PS_MODES.map(m => [m[0], m[1]])), how),
-      h("div", {class:"toolbar"}, PS.err ? h("span", {class:"err grow", "aria-live":"polite", text:PS.err}) : h("span", {class:"meta grow", text:PS.busy ? (PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "") : PS_FORMATS[format].note + ". " + nPhotos + " photo" + (nPhotos === 1 ? "" : "s") + " in your library."}),
-        btn("Start blank", {class:"btn ghost", id:"ps-blank", onclick:psBlank}, "pen"), btn(PS.busy ? "Making it…" : "Make it", {class:"btn ai", id:"ps-go", disabled:PS.busy || !claudeOK(), onclick:psGenerate}, "wand")));
+    if (open && open.slides && (open.format || "carousel") === format){ root.replaceChildren(psEditor(open)); const on = root.querySelector(".pe-th.on"); if (on && on.scrollIntoView) on.scrollIntoView({block:"nearest", inline:"nearest"}); return; }
+    const label = VIEW_META[PS_VIEW[format]].label; const one = format === "story" ? "story sequence" : "carousel";
+    if (PW.on){ root.replaceChildren(pageHead("New " + one, ""), psWizard(format)); if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000); return; }
     const decks = psDecks().filter(d => (d.format || "carousel") === format);
-    const grid = decks.length ? h("div", {class:"ps-grid"}, decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; render(); }}, psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:d.slides.length + " frames · " + psStyleOf(d).name}))))
-      : emptyState("Nothing here yet", "Type a topic above. The frames are written, matched to your photos and drawn in your style.");
-    root.replaceChildren(pageHead(VIEW_META[PS_VIEW[format]].label, (format === "story" ? "Story frames" : "Carousels") + " built from your own photos, written from your Brain, in your style."), form, h("div", {class:"card-h", style:"margin-top:6px"}, h("h3", {text:format === "story" ? "Your story sequences" : "Your carousels"})), grid);
-    if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000);
+    const grid = h("div", {class:"ps-grid"}, h("button", {type:"button", class:"ps-deck ps-new", id:"ps-new", onclick:() => pwStart(format)}, h("span", {class:"ps-newbox" + (format === "story" ? " tall" : "")}, icon("plus")), h("b", {text:"New " + one}), h("span", {class:"meta", text:"Photos, style, done"})),
+      decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; PS.cur = 0; render(); }}, psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:d.slides.length + " frames · " + psStyleOf(d).name}))));
+    root.replaceChildren(pageHead(label, (format === "story" ? "Story frames" : "Carousels") + " made from your own photos."), grid);
   },
 }; }
 Views.carousels = psView("carousel"); Views.stories = psView("story");
