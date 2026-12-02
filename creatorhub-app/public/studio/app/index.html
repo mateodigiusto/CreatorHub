@@ -124,6 +124,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tree-item .count.hot{color:var(--bad)}
 .tree-item .beta{font-size:10px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);border-radius:5px;padding:2px 5px;letter-spacing:.02em}
 .tree-g{display:grid;gap:1px}
+.tree-g + .tree-g{margin-top:14px}
+.tree-g .tree-item + .tree-item.gap{margin-top:10px}
 .tree-gl{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .tree-gh{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 6px;border:0;background:none;border-radius:8px;color:var(--ink-2);font-weight:500;font-size:13px;text-align:left;width:100%;transition:background .12s,color .12s}
 .tree-gh:hover{background:var(--hover);color:var(--ink)}
@@ -1405,6 +1407,19 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 .ps-look{display:inline-flex;align-items:center;gap:8px}
 .ps-look i{width:16px;height:16px;border-radius:5px;display:block}
 @media (max-width:640px){.ps-row{flex-direction:column}.ps-thumb{width:120px}}
+/* home: one next step, three things to make, three numbers */
+.hm-next{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:26px}
+.hm-next h2{font-size:24px;letter-spacing:-.03em;margin:6px 0 4px}
+.hm-makes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hm-make{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card-bg);transition:border-color .2s,transform .25s cubic-bezier(.23,1,.32,1)}
+.hm-make:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.hm-make:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hm-make > span:nth-child(2){flex:1;min-width:0;display:grid}
+.hm-make b{font-weight:600}
+.hm-make > svg{width:16px;height:16px;color:var(--ink-3)}
+.hm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hm-stats .stat{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+@media (max-width:760px){.hm-makes,.hm-stats{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1424,14 +1439,16 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 /* ---- 00-core.js ---- */
 /* ===================== Core: vocabulary, state, helpers ===================== */
 const FEATURES = {posts:false};
-const VIEWS = ["home","brain","performance","posts","editor","scripts","tracker","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
+const VIEWS = ["connectors","home","brain","performance","editor","tracker","scripts","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
 const VIEW_META = {
+  connectors:{label:"Connectors", icon:"plug", hint:"Instagram, the AI and Claude Code"},
   home:{label:"Home", icon:"home", hint:"Today at a glance"},
   brain:{label:"Your Brain", icon:"brain", hint:"What the AI knows about you"},
   performance:{label:"Performance", icon:"chart", hint:"Your numbers and what works"},
-  posts:{label:"Posts", icon:"layers", hint:"Carousels and story sequences"},
-  editor:{label:"AI Editor", icon:"film", hint:"Auto-edit your videos"},
-  scripts:{label:"Scripts", icon:"pen", hint:"Scripts with hook options"},
+  stories:{label:"Story sequencing", icon:"phone", hint:"Story frames, written and designed"},
+  carousels:{label:"Carousel maker", icon:"layers", hint:"Carousels, written and designed"},
+  editor:{label:"Auto editor", icon:"film", hint:"Auto-edit your videos"},
+  scripts:{label:"Scriptwriter", icon:"pen", hint:"Scripts with hook options"},
   tracker:{label:"Planner", icon:"columns", hint:"What to make and when"},
   competitors:{label:"Competitors", icon:"users", hint:"What works for others"},
   reports:{label:"Reports", icon:"file", hint:"Your numbers and competitors, to save or send"},
@@ -1439,7 +1456,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["home","brain","performance","posts","editor","scripts","tracker","competitors","reports"].filter(v => VIEWS.includes(v))], ["", ["academy","help"]]];
+const NAV_GROUPS = [["", ["connectors","home","brain","performance"]], ["Create", ["editor","tracker","scripts","stories","carousels"]], ["Learn", ["competitors","reports","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -1606,7 +1623,7 @@ const S = {
   mode:"loading", demoReason:"",
   profile:null, profileLoaded:false, slow:false,
   progress:{done:{}},
-  col:{items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map()},
+  col:{brand:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map()},
   shared:{academy:new Map(), library:new Map()},
   claude:{status:"unknown", why:""},
   ui:{project:null, trackerTab:"board", competitor:null, course:null, lesson:null, post:null, perfTab:"overview", settingsTab:"brand", calMonth:null, lastVisit:null, wizardStep:0, styleEdit:null},
@@ -2655,7 +2672,7 @@ function renderRail(){
     const g = h("div", {class:"tree-g"}, label ? h("div", {class:"tree-gl"}, h("span", {text:label})) : null);
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
-      g.append(h("button", {type:"button", class:"tree-item", title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
+      g.append(h("button", {type:"button", class:"tree-item" + (v === "tracker" ? " gap" : ""), title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
         m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
     }
     tree.append(g);
@@ -2670,7 +2687,7 @@ function renderRail(){
 }
 function renderTopbar(){ $("#topbar").replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
 function renderTabbar(){
-  const tabs = [["home","Home","home"],["performance","Performance","chart"],["editor","AI Editor","film"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
+  const tabs = [["home","Home","home"],["performance","Performance","chart"],["editor","Auto editor","film"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
   const moreViews = ["brain","scripts","tracker","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
   $("#tabbar").replaceChildren(tabs.map(([v, l, ic]) => h("button", {type:"button", "aria-current":(S.view === v || (v === "more" && moreViews.includes(S.view))) ? "page" : null,
     onclick:() => v === "more" ? openSheet([...moreViews.map(mv => ({label:VIEW_META[mv].label, icon:VIEW_META[mv].icon, onClick:() => go(mv, viewSub(mv))})), ...(apiOK() ? [{label:"Assistant", icon:"message", onClick:() => openAssistant()}] : []), {label:getTheme() === "dark" ? "Light mode" : "Dark mode", icon:getTheme() === "dark" ? "sun" : "moon", onClick:() => setTheme(getTheme() === "dark" ? "light" : "dark")}, {label:"TheCreatorHub website", icon:"globe", onClick:() => { location.href = "../index.html"; }}]) : go(v, viewSub(v))},
@@ -3003,7 +3020,7 @@ function recentDocs(n){
   for (const d of listCol("insights")) push("insights", d, d.headline, "Read", () => go("performance", {perfTab:"insights"}));
   return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, n);
 }
-const COL_VIEW = {items:"tracker", scripts:"scripts", projects:"editor", queue:"posts", competitors:"competitors", insights:"performance", posts:"performance", tasks:"tracker"};
+const COL_VIEW = {items:"tracker", scripts:"scripts", projects:"editor", queue:"carousels", competitors:"competitors", insights:"performance", posts:"performance", tasks:"tracker"};
 
 function connectClaude(){
   if (claudeOK() && codeSeen()){ toast("Claude Code is already connected."); return; }
@@ -3054,21 +3071,17 @@ Views.home = {
       h("div", {class:"art"}, folderSvg(view)),
       h("div", null, h("b", {text:name}), h("span", {class:"m", text:meta})),
       h("div", {class:"foot"}, meAvatar(20), h("span", {text:"You"}), h("span", {class:"r", text:last ? "Updated " + ago(last) : "Empty"})));
+    const next = startSteps().find(x => !x.done);
+    const make = (label, text, ic, fn) => h("button", {type:"button", class:"hm-make", onclick:fn}, h("span", {class:"tile"}, icon(ic)), h("span", null, h("b", {text:label}), h("span", {class:"meta", text:text})), icon("chevR"));
     root.replaceChildren(
-      h("div", {class:"head"},
-        h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}),
-          h("div", {class:"sub"}, h("span", {class:"live"}, h("i"), S.ui.lastVisit ? "Last visit " + ago(S.ui.lastVisit) : "First visit"), h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), ig && ig.followers ? h("span", null, h("b", {text:compact(ig.followers)}), " Instagram followers") : null, late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null)),
-        h("div", {class:"toolbar"}, FEATURES.posts ? btn("Make a post", {class:"btn", onclick:() => go("posts", {post:null})}, "layers") : btn("New edit", {class:"btn primary", onclick:() => go("editor", {project:null})}, "film"), apiOK() ? btn("Assistant", {class:"btn", onclick:() => openAssistant()}, "message") : null)),
-      startCard(),
-      h("div", {class:"row4"},
-        h("div", {class:"stat"}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30"), n30 ? sparkline(viewsSeries(30)) : null),
-        h("div", {class:"stat"}, h("span", {class:"l"}, icon("target"), "Average views per post"), h("span", {class:"v", text:n30 ? compact(cur / n30) : "—"}), deltaPill(n30 ? cur / n30 : 0, n30p ? prev / n30p : 0, "")),
-        h("div", {class:"stat"}, h("span", {class:"l"}, icon("bolt"), "Engagement rate"), h("span", {class:"v", text:cur ? eng.toFixed(1) + "%" : "—"}), h("span", {class:"d", text:n30 ? n30 + " posts in 30 days" : "import or connect to see it"})),
-        h("div", {class:"stat"}, h("span", {class:"l"}, icon("columns"), "In production"), h("span", {class:"v", text:String(items.filter(i => ["script","film","edit"].includes(i.stage)).length)}), h("span", {class:"d" + (late.length ? " down" : ""), text:late.length ? late.length + " overdue" : (todays.length ? todays.length + " tasks today" : "nothing overdue")}))),
-      h("div", null, h("div", {class:"card-h"}, h("h2", {text:"Workspace"})),
-        h("div", {class:"folders"},
-          folder("editor", "Editor", (() => { const mine = projects.filter(p => p.jobId); const fin = mine.filter(p => p.status === "done").length; return mine.length + " edit" + (mine.length === 1 ? "" : "s") + " · " + fin + " ready"; })(), {project:null}, lastOf("projects"), "black"),
-          folder("scripts", "Scripts", scripts.length + " script" + (scripts.length === 1 ? "" : "s"), {}, lastOf("scripts")))),
+      h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
+      next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
+        : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
+      h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
+      h("div", {class:"row4 hm-stats"},
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("target"), "Average views per post"), h("span", {class:"v", text:n30 ? compact(cur / n30) : "—"}), h("span", {class:"d", text:n30 ? n30 + " posts in 30 days" : "connect Instagram to see it"})),
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("bolt"), "Engagement rate"), h("span", {class:"v", text:cur ? eng.toFixed(1) + "%" : "—"}), h("span", {class:"d", text:"likes, comments, saves and shares"}))),
     );
   }
 };
@@ -3236,7 +3249,7 @@ Views.editor = {
     const a = document.activeElement; const typing = a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
-      pageHead("AI Editor", "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
+      pageHead("Auto editor", "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
       editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
@@ -3595,7 +3608,7 @@ function psEditor(deck){
   });
   const cap = bindText(h("textarea", {rows:"5", id:"ps-cap", "aria-label":"Caption", placeholder:"The caption that goes under the post"}), v => set({caption:v.slice(0, 2200)}), 600); cap.value = deck.caption || "";
   return h("div", {class:"stack", id:"ps-editor"},
-    h("div", {class:"toolbar"}, btn("All posts", {class:"btn sm ghost", onclick:() => { PS.open = null; render(); }}, "chevR"), h("span", {class:"grow"}),
+    h("div", {class:"toolbar"}, btn("Back to the list", {class:"btn sm ghost", onclick:() => { PS.open = null; render(); }}, "chevR"), h("span", {class:"grow"}),
       btn("Delete", {class:"btn sm ghost", onclick:() => { if (confirm("Delete this post? This cannot be undone.")){ remove("queue", deck.id); PS.open = null; render(); } }}, "trash"),
       btn(PS.saving ? "Saving…" : "Save all slides", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
     h("div", {class:"card stack-s"}, fld("Title", title, "ps-title"), h("div", {class:"f"}, h("span", {class:"lbl", text:"Look"}), looks),
@@ -3605,13 +3618,14 @@ function psEditor(deck){
     h("div", {class:"card stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Caption"})), h("div", {class:"f"}, cap),
       h("div", {class:"toolbar"}, btn("Copy caption", {class:"btn sm", onclick:async () => { try { await navigator.clipboard.writeText(deck.caption || ""); toast("Caption copied"); } catch (e){ toast("Couldn’t copy. Select the text and copy it."); } }}, "copy"))));
 }
-Views.posts = {
-  mount(root){ psFonts().then(() => { if (S.view === "posts") scheduleRender(); }); this.update(root); },
+function psView(format){ return {
+  mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
   update(root){
+    PS.form.format = format;
     const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !PS.busy){ const open = PS.open && getDoc("queue", PS.open); if (open){ root.querySelectorAll(".ps-row").forEach((row, i) => { const cv = row.querySelector("canvas"); if (cv && open.slides[i]) psDraw(cv, open, i); }); } return; }
     const open = PS.open ? getDoc("queue", PS.open) : null;
-    if (PS.open && !open) PS.open = null;
-    if (open && open.slides){ root.replaceChildren(pageHead(open.title || "Post", "Change any line and the slide redraws. Save the slides and post them from your phone."), psEditor(open)); return; }
+    if (PS.open && (!open || (open.format || "carousel") !== format)){ PS.open = null; }
+    if (open && open.slides && (open.format || "carousel") === format){ root.replaceChildren(pageHead(open.title || "Post", "Change any line and the slide redraws. Save the slides and post them from your phone."), psEditor(open)); return; }
     const f = PS.form;
     const topic = bindText(h("textarea", {id:"ps-topic", rows:"2", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { f.topic = v; }, 0); topic.value = f.topic;
     const seg = (key, list) => h("div", {class:"seg", role:"group"}, list.map(([v, l]) => h("button", {type:"button", "aria-pressed":String(f[key] === v), onclick:() => { f[key] = v; render(); }}, l)));
@@ -3619,19 +3633,20 @@ Views.posts = {
     const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0;
     const form = h("div", {class:"card stack sc-form", style:"gap:12px", id:"ps-form"},
       claudeGate("writing posts"),
-      h("div", {class:"f"}, h("label", {for:"ps-topic", class:"big", text:"What is the post about?"}), topic),
-      seg("format", [["carousel", "Carousel"], ["story", "Story sequence"]]),
+      h("div", {class:"f"}, h("label", {for:"ps-topic", class:"big", text:format === "story" ? "What is the story sequence about?" : "What is the carousel about?"}), topic),
       h("div", {class:"row2"}, fld("What it should do", goal, "ps-goal"), h("div", {class:"f"}, h("span", {class:"lbl", text:"Look"}), seg("look", STORY_STYLES.map(l => [l.id, l.name])))),
       h("div", {class:"toolbar"}, PS.err ? h("span", {class:"err grow", "aria-live":"polite", text:PS.err}) : h("span", {class:"meta grow", text:PS.busy ? (apiOK() ? "Writing the slides…" : "Claude Code is writing it on your computer.") + (waited > 4 ? " " + waited + " s" : "") : PS_FORMATS[f.format].note + ". Written in your voice, drawn in your look."}),
         btn("Start blank", {class:"btn ghost", id:"ps-blank", onclick:psBlank}, "pen"), btn(PS.busy ? "Writing…" : "Make the post", {class:"btn ai", id:"ps-go", disabled:PS.busy || !claudeOK(), onclick:psGenerate}, "wand")));
-    const decks = psDecks();
+    const decks = psDecks().filter(d => (d.format || "carousel") === format);
     const grid = decks.length ? h("div", {class:"ps-grid"}, decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; render(); }},
       psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:(PS_FORMATS[d.format] || PS_FORMATS.carousel).name + " · " + d.slides.length + " slides"}))))
-      : emptyState("No posts yet", "Type a topic above. You get the slides written and designed, ready to save and post.");
-    root.replaceChildren(pageHead("Posts", "Carousels and story sequences, written from your Brain and drawn in your look."), form, h("div", {class:"card-h", style:"margin-top:6px"}, h("h3", {text:"Your posts"})), grid);
-    if (PS.busy) setTimeout(() => { if (PS.busy && S.view === "posts") scheduleRender(); }, 1000);
+      : emptyState("Nothing here yet", "Type a topic above. You get the slides written and designed, ready to save and post.");
+    root.replaceChildren(pageHead(VIEW_META[PS_VIEW[format]].label, (format === "story" ? "Story frames" : "Carousels") + ", written from your Brain and your Brand map, and drawn in your look."), form, h("div", {class:"card-h", style:"margin-top:6px"}, h("h3", {text:format === "story" ? "Your story sequences" : "Your carousels"})), grid);
+    if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000);
   },
-};
+}; }
+const PS_VIEW = {carousel:"carousels", story:"stories"};
+Views.carousels = psView("carousel"); Views.stories = psView("story");
 
 
 /* ---- 50-scripts.js ---- */
@@ -4446,13 +4461,51 @@ function brainValue(n){ const p = S.profile || {}; if (n.brain) return String((p
 function brainFilled(){ return BR_NODES.filter(n => brainValue(n).trim().length >= 12 || (n.list && brainValue(n).trim())).length; }
 function brainStrength(){ return Math.round(brainFilled() / BR_NODES.length * 100); }
 function brainWord(pct){ return pct >= 100 ? "Complete" : pct >= 67 ? "Strong" : pct >= 34 ? "Getting sharper" : "Just getting started"; }
+/* Brand map: documents, examples and notes the creator saves once. Their text goes to every AI feature with the profile. */
+const BM_KINDS = [["voice", "Tone and voice"], ["offer", "Offer and product"], ["example", "Examples of your content"], ["facts", "Facts, numbers and proof"], ["other", "Anything else"]];
+function brandDocs(){ return listCol("brand").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))); }
+function brandContext(){
+  let room = 3200; const out = [];
+  for (const d of brandDocs()){ const t = String(d.text || "").trim(); if (!t || room < 200) continue; const cut = t.slice(0, Math.min(room, 1400)); room -= cut.length; out.push("From their brand map, " + ((BM_KINDS.find(k => k[0] === d.kind) || [])[1] || "notes").toLowerCase() + " (" + String(d.name || "note").slice(0, 60) + "): " + cut); }
+  return out;
+}
+async function brandAddFiles(files){
+  let added = 0, skipped = [];
+  for (const f of [...files].slice(0, 8)){
+    const name = String(f.name || "file").slice(0, 80);
+    if (/^image\//.test(f.type)){ const b = await shotBlob(f); if (!b){ skipped.push(name); continue; } const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(""); r.readAsDataURL(b); }); if (!url || url.length > 260000){ skipped.push(name); continue; } upsert("brand", uid("bm"), {name, kind:"example", image:url, text:""}); added++; continue; }
+    if (/\.(txt|md|markdown|csv|json|srt|vtt|html?)$/i.test(name) || /^text\//.test(f.type)){ const t = (await f.text()).replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ").trim(); if (!t){ skipped.push(name); continue; } upsert("brand", uid("bm"), {name, kind:"other", text:t.slice(0, 20000)}); added++; continue; }
+    skipped.push(name);
+  }
+  toast(added ? added + " saved to your brand map" + (skipped.length ? ". Skipped: " + skipped.join(", ") : "") : "That kind of file can’t be read here. Paste the text as a note instead.");
+}
+function brandEdit(id){
+  const d = id ? getDoc("brand", id) : null;
+  const name = h("input", {id:"bm-name", class:"in", value:d ? d.name || "" : "", placeholder:"Tone of voice guide"});
+  const kind = h("select", {id:"bm-kind"}, BM_KINDS.map(k => opt(k[0], k[1]))); kind.value = d ? d.kind || "other" : "voice";
+  const ta = h("textarea", {id:"bm-text", class:"in", rows:"9", placeholder:d && d.image ? "Say what this image shows and what the AI should take from it." : "Paste it here: how you talk, what you sell, a caption that sounds like you, numbers you can stand behind."}); ta.value = d ? d.text || "" : "";
+  const err = h("span", {class:"err grow"});
+  const save = () => { const t = ta.value.trim(); if (!t && !(d && d.image)){ err.textContent = "Add some text first."; return; } upsert("brand", id || uid("bm"), {name:name.value.trim().slice(0, 80) || "Note", kind:kind.value, text:t.slice(0, 20000)}); closeLayer(); toast("Saved to your brand map"); };
+  openModal({title:d ? "Change this" : "Add a note", body:h("div", {class:"stack-s"}, d && d.image ? h("img", {src:d.image, alt:"", style:"max-height:180px;border-radius:12px;justify-self:start"}) : null, h("div", {class:"row2"}, fld("Name", name, "bm-name"), fld("What it is", kind, "bm-kind")), h("div", {class:"f"}, ta), h("p", {class:"meta", style:"margin:0", text:"Saved with your account. Every script, post, answer and edit brief reads it."})),
+    actions:[err, d ? btn("Delete", {class:"btn ghost danger", onclick:() => { remove("brand", id); closeLayer(); toast("Deleted"); }}, "trash") : null, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Save", {class:"btn primary", id:"bm-save", onclick:save})]});
+}
+function brandMapCard(){
+  const docs = brandDocs();
+  const files = h("input", {type:"file", multiple:true, class:"sr", id:"bm-files", accept:".txt,.md,.markdown,.csv,.json,.srt,.vtt,.html,text/*,image/*", onchange:async e => { const fs = [...e.target.files]; e.target.value = ""; await brandAddFiles(fs); }});
+  return h("div", {class:"card stack-s", id:"bm"}, h("div", {class:"card-h"}, h("h2", {text:"Brand map"}), h("span", {class:"muted small", text:docs.length ? docs.length + " saved" : "Upload once, used everywhere"})),
+    h("p", {class:"meta", style:"margin:0", text:"Your tone guide, offer, best captions, numbers. Saved once, and every AI feature reads it with your style, so you never add it again."}),
+    h("div", {class:"toolbar"}, h("label", {class:"btn sm primary"}, icon("upload"), "Upload files", files), btn("Add a note", {class:"btn sm", id:"bm-add", onclick:() => brandEdit(null)}, "plus"), h("span", {class:"meta", text:"Text files and images. For a PDF or a Word file, paste the text as a note."})),
+    docs.length ? h("div", {class:"list"}, docs.map(d => h("div", {class:"lrow"}, d.image ? h("img", {src:d.image, alt:"", style:"width:38px;height:38px;object-fit:cover;border-radius:8px;flex:none"}) : icon("file"),
+      h("span", {class:"grow", style:"min-width:0"}, h("b", {style:"font-weight:600;display:block", text:d.name || "Note"}), h("span", {class:"meta", text:((BM_KINDS.find(k => k[0] === d.kind) || [])[1] || "Note") + (d.text ? " · " + trunc(String(d.text).replace(/\s+/g, " "), 90) : d.image ? " · add a line so the AI knows what it shows" : "")})),
+      btn(d.image && !d.text ? "Describe" : "Change", {class:"btn sm ghost", onclick:() => brandEdit(d.id)}), btn("", {class:"btn sm ghost icon", "aria-label":"Delete " + (d.name || "note"), onclick:() => { remove("brand", d.id); toast("Deleted"); }}, "trash")))) : null);
+}
 function brainContext(){
   const b = (S.profile && S.profile.brain) || {}; const cut = (s, n) => String(s || "").trim().slice(0, n);
   return [b.voice ? "How they talk (phrases they use, words they never say): " + cut(b.voice, 700) : "",
     b.stories ? "Their own stories (use these when they fit; never invent a story): " + cut(b.stories, 1200) : "",
     b.proof ? "Results and numbers they can stand behind (use only these): " + cut(b.proof, 700) : "",
     b.beliefs ? "What they believe and argue for: " + cut(b.beliefs, 700) : "",
-    b.examples ? "Writing that sounds like them (match the rhythm, never copy a line): " + cut(b.examples, 1200) : ""].filter(Boolean);
+    b.examples ? "Writing that sounds like them (match the rhythm, never copy a line): " + cut(b.examples, 1200) : "", ...brandContext()].filter(Boolean);
 }
 function brainEdit(n){
   const ta = h("textarea", {id:"br-text", class:"in", rows:n.list ? "5" : "7", placeholder:n.ph}); ta.value = brainValue(n);
@@ -4503,6 +4556,7 @@ Views.brain = {
       h("div", {class:"card br-hero"}, brainMap(),
         h("div", {class:"br-meter"}, h("div", null, h("b", {id:"br-pct", text:pct + "% · " + brainWord(pct)}), h("div", {class:"meta", text:brainFilled() + " of " + BR_NODES.length + " filled in. Tap anything to add or change it."})), h("span", {class:"bar"}, h("i", {style:"width:" + pct + "%"})))),
       h("div", {class:"br-grid"}, BR_NODES.map(n => { const v = brainValue(n).trim(); return h("button", {type:"button", class:"br-card" + (v ? " on" : ""), "data-node":n.id, onclick:() => brainEdit(n)}, h("span", {class:"hd"}, h("span", {class:"dot"}), h("b", {text:n.label}), h("span", {class:"act", text:v ? "Change" : "Add"})), h("span", {class:"tx", text:v ? trunc(v.replace(/\n/g, " · "), 150) : n.ask})); })),
+      brandMapCard(),
       h("div", null, h("div", {class:"card-h"}, h("h2", {text:"Picked up by itself"}), h("span", {class:"muted small", text:"from what you do in TheCreatorHub"})),
         h("div", {class:"br-auto"}, auto.map(([l, c, v]) => h("button", {type:"button", class:"stat", onclick:() => go(v)}, h("span", {class:"l", text:l}), h("span", {class:"v", text:String(c)}))))));
   }
@@ -4721,6 +4775,22 @@ function lessonDrawer(courseId, lessonId){
 /* ---- 95-settings.js ---- */
 /* ===================== Settings: one page, four sections ===================== */
 const SET = {shown:null};
+Views.connectors = {
+  mount(root){ this.update(root); },
+  update(root){
+    const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    const p = S.profile || {}; const n = listCol("posts").length;
+    const ig = h("div", {class:"card stack-s", id:"cx-ig"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram")),
+        h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Instagram" + (igHandle() ? " · @" + igHandle() : "")}),
+          h("div", {class:"meta", text:!igHandle() ? "Add your handle and your posts and numbers load by themselves." : p.igSyncedAt ? n + " post" + (n === 1 ? "" : "s") + " loaded. Updated " + ago(p.igSyncedAt) + "." : "Connected. Press Update now to load your numbers."})),
+        igHandle() ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
+      syncNote(),
+      h("div", {class:"toolbar"}, syncButton(igHandle() ? "Update now" : "Connect Instagram", "btn sm primary", "cx-sync"), igHandle() ? btn("Change handle", {class:"btn sm ghost", onclick:askHandle}) : null,
+        S.profile ? h("label", {class:"check small"}, h("input", {type:"checkbox", checked:!!p.igAuto, onchange:e => setProfile({igAuto:e.target.checked})}), " Update by itself every week") : null),
+      h("p", {class:"meta", style:"margin:0", text:BRAIN.apify ? SYNC_HOW_SERVER : SYNC_HOW}));
+    root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."), ig, connectionsSection());
+  },
+};
 Views.settings = {
   crumb(){ return ""; },
   mount(root){ SET.shown = null; this.update(root); },
