@@ -1436,6 +1436,26 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cx-tx b{font-weight:600;font-size:14.5px}
 .pb-where{align-items:center;margin-top:10px}
 .edit-video{width:100%;max-height:70vh;border-radius:14px;background:#000}
+/* photo library, and the photo tools in the sequence builder */
+.ph-drop{display:grid;justify-items:center;gap:8px;padding:28px 20px;border-radius:22px;border:1.5px dashed var(--line-2);text-align:center;transition:border-color .2s,background .2s}
+.ph-drop.over{border-color:var(--ink);background:var(--hover)}
+.ph-drop > svg{width:22px;height:22px;color:var(--ink-3)}
+.ph-drop .meta{max-width:52ch}
+.ph-drop label.disabled{opacity:.6;pointer-events:none}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph-card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;align-content:start;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color .2s,transform .25s cubic-bezier(.23,1,.32,1)}
+.ph-card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.ph-card.on{border-color:var(--ink)}
+.ph-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ph-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;display:block}
+.ph-card .meta{font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ph-card .pill{justify-self:start}
+.ps-build{display:flex;gap:18px;align-items:flex-start}
+.ps-prev{width:240px;height:auto;border-radius:12px;border:1px solid var(--line);flex:none}
+.ps-col{display:inline-flex;align-items:center;gap:8px;font-size:13px}
+.ps-col input{width:34px;height:28px;padding:0;border:1px solid var(--line-2);border-radius:8px;background:none}
+.ps-rng{display:grid;gap:2px;font-size:11.5px;color:var(--ink-3);min-width:120px}
+@media (max-width:640px){.ps-build{flex-direction:column}.ps-prev{width:160px}}
 </style>
 </head>
 <body>
@@ -1455,12 +1475,13 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* ---- 00-core.js ---- */
 /* ===================== Core: vocabulary, state, helpers ===================== */
 const FEATURES = {posts:false};
-const VIEWS = ["connectors","home","brain","performance","editor","tracker","scripts","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
+const VIEWS = ["connectors","home","brain","performance","editor","tracker","scripts","photos","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
 const VIEW_META = {
   connectors:{label:"Connectors", icon:"plug", hint:"Instagram, the AI and Claude Code"},
   home:{label:"Home", icon:"home", hint:"Today at a glance"},
   brain:{label:"Your Brain", icon:"brain", hint:"What the AI knows about you"},
   performance:{label:"Performance", icon:"chart", hint:"Your numbers and what works"},
+  photos:{label:"Photo library", icon:"image", hint:"Your photos, for stories and carousels"},
   stories:{label:"Story sequencing", icon:"phone", hint:"Story frames, written and designed"},
   carousels:{label:"Carousel maker", icon:"layers", hint:"Carousels, written and designed"},
   editor:{label:"Auto editor", icon:"film", hint:"Auto-edit your videos"},
@@ -1472,7 +1493,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["connectors","home","brain","performance"]], ["Create", ["editor","tracker","scripts","stories","carousels"]], ["Learn", ["competitors","reports","academy","help"]]];
+const NAV_GROUPS = [["", ["connectors","home","brain","performance"]], ["Create", ["editor","tracker","scripts","photos","stories","carousels"]], ["Learn", ["competitors","reports","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -1639,7 +1660,7 @@ const S = {
   mode:"loading", demoReason:"",
   profile:null, profileLoaded:false, slow:false,
   progress:{done:{}},
-  col:{brand:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map()},
+  col:{brand:new Map(), photos:new Map(), poststyles:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map()},
   shared:{academy:new Map(), library:new Map()},
   claude:{status:"unknown", why:""},
   ui:{project:null, trackerTab:"board", competitor:null, course:null, lesson:null, post:null, perfTab:"overview", settingsTab:"brand", calMonth:null, lastVisit:null, wizardStep:0, styleEdit:null},
@@ -1978,7 +1999,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -3538,132 +3559,342 @@ const PO = {}; const POST_FORMATS = [];
 function autopilot(){ return {on:false, auto:false}; }
 function fillQueue(){} function newPostModal(){} function plannedDates(){ return []; } function postsTools(){ return []; } function queueFor(){ return null; }
 
-/* ===================== Posts: carousels and story sequences =====================
-   The words come from the same script writer (hook, beats, call to action, caption); here each beat becomes a slide.
-   The slides are drawn in the browser, in one of five looks, and saved as PNG files. Nothing is uploaded. */
-const PS = {form:{topic:"", format:"carousel", goal:"lesson", look:"ink"}, busy:false, err:"", open:null, at:0, saving:false};
+/* ===================== Photo library =====================
+   The creator's own photos: what story sequences and carousels are built from. A resized copy of each photo is kept in
+   private storage under the creator's key; a small preview and what the photo shows are kept with the workspace. */
+const PH = {busy:false, done:0, total:0, msg:"", links:{}, linksAt:0, imgs:new Map(), loading:new Set()};
+function photoList(){ return listCol("photos").sort((a, b) => String(b.addedAt || "").localeCompare(String(a.addedAt || ""))); }
+async function photoResize(file, max, q){
+  const bmp = await createImageBitmap(file); const r = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(res => c.toBlob(res, "image/jpeg", q)); return {blob, w:c.width, h:c.height, canvas:c};
+}
+function photoClean(a){
+  a = a && typeof a === "object" ? a : {}; const s = (v, n) => String(v == null ? "" : v).trim().slice(0, n); const f = a.focus && typeof a.focus === "object" ? a.focus : {};
+  const n01 = v => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0.5; };
+  return {caption:s(a.caption, 200), subjects:(Array.isArray(a.subjects) ? a.subjects : []).map(x => s(x, 24).toLowerCase()).filter(Boolean).slice(0, 5), setting:s(a.setting, 40), mood:s(a.mood, 20), hasFace:a.hasFace === true, focus:{x:n01(f.x), y:n01(f.y)}, textSpace:["top","bottom","left","right","none"].includes(a.textSpace) ? a.textSpace : "bottom", quality:n01(a.quality)};
+}
+async function photoDescribe(id, blob){
+  if (!apiOK()) return false; const p = getDoc("photos", id); if (!p) return false;
+  try { const r = await brainPost("photo_describe", {note:p.note || ""}, {images:[blob], small:true}); if (getDoc("photos", id)) upsert("photos", id, {analysis:photoClean(r.json)}); return true; } catch (e){ return false; }
+}
+async function photoAdd(files){
+  if (PH.busy) return; const list = [...(files || [])].filter(f => f && /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|heic)$/i.test((f && f.name) || "")).slice(0, 40);
+  if (!list.length){ toast("Choose photos: JPEG, PNG or WebP."); return; }
+  const room = 300 - listCol("photos").length; if (room <= 0){ toast("Your library is full at 300 photos. Remove some first."); return; }
+  PH.busy = true; PH.done = 0; PH.total = Math.min(list.length, room); PH.msg = ""; render(); const skipped = [];
+  for (const f of list.slice(0, room)){
+    try {
+      const big = await photoResize(f, 2160, 0.86); const small = await photoResize(f, 360, 0.72);
+      const thumb = small.canvas.toDataURL("image/jpeg", 0.72);
+      const r = await brainPost("photo_url", {size:big.blob.size});
+      await putFile(r.url, new File([big.blob], "photo.jpg", {type:"image/jpeg"}), () => {});
+      const id = uid("ph"); upsert("photos", id, {name:String(f.name || "photo").slice(0, 80), path:r.path, w:big.w, h:big.h, thumb, note:"", tags:[], analysis:null, addedAt:new Date().toISOString()});
+      await photoDescribe(id, big.blob);
+    } catch (e){ skipped.push(String(f.name || "photo").slice(0, 30)); if (e && (e.code === "no_access" || e.code === "network")){ PH.msg = claudeCopy(e); break; } }
+    PH.done++; scheduleRender();
+  }
+  PH.busy = false; if (skipped.length) PH.msg = (PH.msg ? PH.msg + " " : "") + "Not added: " + skipped.slice(0, 4).join(", ") + (skipped.length > 4 ? " and " + (skipped.length - 4) + " more" : "") + ". iPhone HEIC photos need Safari, or export them as JPEG first.";
+  toast(PH.done - skipped.length > 0 ? (PH.done - skipped.length) + " photo" + (PH.done - skipped.length === 1 ? "" : "s") + " added" : "No photos were added."); render();
+}
+/* Short-lived links to the stored photos, fetched in batches and kept for the session. */
+async function photoLinks(ids){
+  if (Date.now() - PH.linksAt > 18 * 3600000){ PH.links = {}; PH.imgs.forEach((v, k) => { if (k.endsWith(":full")) PH.imgs.delete(k); }); }
+  const need = ids.map(id => getDoc("photos", id)).filter(p => p && p.path && !PH.links[p.path]).map(p => p.path); if (!need.length) return;
+  try { const r = await brainPost("photo_links", {paths:need.slice(0, 120)}); Object.assign(PH.links, r.links || {}); PH.linksAt = PH.linksAt || Date.now(); } catch (e){}
+}
+function photoLoad(key, src, cross){ return new Promise(res => { const im = new Image(); if (cross) im.crossOrigin = "anonymous"; im.onload = () => { PH.imgs.set(key, im); res(im); }; im.onerror = () => res(null); im.src = src; }); }
+/* The picture to draw for a photo right now: the full one when it is loaded, else the preview; loading is started quietly. */
+function photoImage(id){
+  const p = id ? getDoc("photos", id) : null; if (!p) return null;
+  const full = PH.imgs.get(id + ":full"); if (full) return full;
+  if (!PH.loading.has(id)){ PH.loading.add(id); (async () => { if (!PH.imgs.get(id + ":thumb") && p.thumb){ await photoLoad(id + ":thumb", p.thumb, false); scheduleRender(); } await photoLinks([id]); const u = PH.links[p.path]; if (u){ await photoLoad(id + ":full", u, true); scheduleRender(); } PH.loading.delete(id); })(); }
+  return PH.imgs.get(id + ":thumb") || null;
+}
+async function photoFullAll(ids){ await photoLinks(ids); await Promise.all(ids.map(id => { const p = getDoc("photos", id); const u = p && PH.links[p.path]; return !u || PH.imgs.get(id + ":full") ? null : photoLoad(id + ":full", u, true); })); }
+function photoUsed(skipDeck){ const m = new Map(); for (const d of psDecks().filter(d => d.id !== skipDeck).slice(0, 10)) for (const f of d.slides || []) if (f.photoId) m.set(f.photoId, (m.get(f.photoId) || 0) + 1); return m; }
+function photoEdit(id){
+  const p = getDoc("photos", id); if (!p) return; const a = p.analysis;
+  const note = h("textarea", {id:"ph-note", class:"in", rows:"2", placeholder:"Anything the AI should know: who this is, where, what it proves"}); note.value = p.note || "";
+  const tags = h("input", {id:"ph-tags", class:"in", value:(p.tags || []).join(", "), placeholder:"me, client, event, product"});
+  const save = () => { upsert("photos", id, {note:note.value.trim().slice(0, 300), tags:tags.value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean).slice(0, 8)}); closeLayer(); toast("Saved"); };
+  openModal({title:p.name || "Photo", body:h("div", {class:"stack-s"}, h("img", {src:p.thumb, alt:"", style:"max-height:260px;border-radius:14px;justify-self:start"}),
+      a ? h("p", {class:"meta", style:"margin:0", text:"What the AI sees: " + a.caption + (a.subjects.length ? " (" + a.subjects.join(", ") + ")" : "")}) : h("p", {class:"meta", style:"margin:0", text:apiOK() ? "Not described yet. Add a note so it can still be matched." : "Turn on the AI and new photos are described for you."}),
+      fld("Your note", note, "ph-note"), fld("Tags", tags, "ph-tags", "Separate with commas. “me” helps when you ask to keep one subject.")),
+    actions:[btn("Delete", {class:"btn ghost danger", onclick:() => { brainPost("photo_delete", {paths:[p.path]}).catch(() => {}); remove("photos", id); PH.imgs.delete(id + ":full"); PH.imgs.delete(id + ":thumb"); closeLayer(); toast("Photo deleted"); }}, "trash"), h("span", {class:"grow"}), btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Save", {class:"btn primary", onclick:save})]});
+}
+Views.photos = {
+  mount(root){ this.update(root); },
+  update(root){
+    const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return;
+    const list = photoList(); const used = photoUsed();
+    const pick = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"ph-pick", onchange:e => { const fs = [...e.target.files]; e.target.value = ""; photoAdd(fs); }});
+    const drop = h("div", {class:"ph-drop", id:"ph-drop"}, icon("upload"), h("b", {text:PH.busy ? "Adding " + Math.min(PH.done + 1, PH.total) + " of " + PH.total + "…" : "Drop photos here"}), h("span", {class:"meta", text:"Photos of you, your work, your clients, your results. They are what your story sequences and carousels are built from."}),
+      h("label", {class:"btn primary" + (PH.busy ? " disabled" : "")}, icon("image"), PH.busy ? "Adding…" : "Choose photos", pick));
+    drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); photoAdd(e.dataTransfer.files); });
+    root.replaceChildren(pageHead("Photo library", list.length ? list.length + " of 300 photos. Stored privately with your account." : "Upload once. Every story sequence and carousel picks from here."), drop,
+      PH.msg ? h("p", {class:"err", id:"ph-msg", text:PH.msg}) : null,
+      list.length ? h("div", {class:"ph-grid"}, list.map(p => h("button", {type:"button", class:"ph-card", onclick:() => photoEdit(p.id)}, h("img", {src:p.thumb, alt:(p.analysis && p.analysis.caption) || p.name || "Photo", loading:"lazy"}),
+        h("span", {class:"meta", text:(p.analysis && p.analysis.caption) || p.note || (apiOK() ? "Describing…" : p.name || "")}), used.get(p.id) ? h("span", {class:"pill neutral", text:"Used " + used.get(p.id) + "×"}) : null))) : null);
+  },
+};
+
+/* ===================== Story sequencing and Carousel maker =====================
+   The words come from the script writer (hook, beats, call to action, caption); each beat becomes a frame. Each frame gets the
+   best-suited photo from the creator's library and is drawn in a style, in the browser. Nothing is drawn on a blank template. */
+const PS = {form:{topic:"", format:"carousel", goal:"lesson", look:"ink", mode:"variety", how:""}, busy:false, stage:"", err:"", open:null, at:0, saving:false, picking:false, rw:null};
 const PS_FORMATS = {carousel:{name:"Carousel", w:1080, h:1350, type:"Carousel", note:"4:5 feed post, 6 to 8 slides"}, story:{name:"Story sequence", w:1080, h:1920, type:"Story", note:"9:16 stories, 5 to 7 frames"}};
+const PS_VIEW = {carousel:"carousels", story:"stories"};
+const PS_MODES = [["variety", "Prefer variety", "Prefer variety: different subjects and settings from frame to frame."], ["subject", "Keep one subject", "Keep one subject: stay with the same person or product on every frame. Reusing photos from earlier posts is fine."], ["shoot", "Keep one shoot", "Keep one shoot: stay with photos that look like the same day and place."]];
+const POST_STYLES = [
+  {id:"ink", name:"Ink", text:"#FFFFFF", accent:"#5B9BFF", panel:"#0B0D11", treatment:"full", overlay:0.6, position:"bottom", align:"left", box:"none", case:"sentence", weight:"heavy", grade:"none"},
+  {id:"paper", name:"Paper", text:"#141414", accent:"#1D4ED8", panel:"#F5F1E8", treatment:"inset", overlay:0, position:"bottom", align:"left", box:"none", case:"sentence", weight:"heavy", grade:"none"},
+  {id:"signal", name:"Signal", text:"#F2FFF7", accent:"#3FCF8E", panel:"#06110C", treatment:"full", overlay:0.55, position:"center", align:"center", box:"none", case:"sentence", weight:"heavy", grade:"cool"},
+  {id:"dusk", name:"Dusk", text:"#FFFFFF", accent:"#C4B5FD", panel:"#1E1030", treatment:"split", overlay:0, position:"bottom", align:"left", box:"none", case:"sentence", weight:"heavy", grade:"none"},
+  {id:"studio", name:"Studio", text:"#FFFFFF", accent:"#FFD84D", panel:"#000000", treatment:"full", overlay:0.12, position:"bottom", align:"left", box:"highlight", case:"upper", weight:"heavy", grade:"none"},
+];
+function psStyleClean(x, base){
+  const b = base || POST_STYLES[0]; x = x && typeof x === "object" ? x : {}; const hex = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? String(v) : d); const one = (v, list, d) => (list.includes(v) ? v : d);
+  const ov = Number(x.overlay);
+  return {id:String(x.id || b.id), name:String(x.name || b.name).slice(0, 40), text:hex(x.text, b.text), accent:hex(x.accent, b.accent), panel:hex(x.panel, b.panel), treatment:one(x.treatment, ["full","split","inset"], b.treatment), overlay:Number.isFinite(ov) ? Math.max(0, Math.min(0.9, ov)) : b.overlay,
+    position:one(x.position, ["bottom","center","top"], b.position), align:one(x.align, ["left","center"], b.align), box:one(x.box, ["none","panel","highlight"], b.box), case:one(x.case, ["upper","sentence"], b.case), weight:one(x.weight, ["heavy","medium"], b.weight), grade:one(x.grade, ["none","warm","cool","mono"], b.grade)};
+}
+function psStyles(){ return [...listCol("poststyles").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(s => psStyleClean(s)), ...POST_STYLES]; }
+function psStyleById(id){ return psStyles().find(s => s.id === id) || POST_STYLES[0]; }
+function psStyleOf(deck){ return deck.style ? psStyleClean(deck.style) : psStyleById(deck.look); }
 function psDecks(){ return listCol("queue").filter(d => d.slides).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))); }
-function psLook(id){ return STORY_STYLES.find(x => x.id === id) || STORY_STYLES[0]; }
 function psSlidesFrom(r){
   const out = []; const s = v => (typeof v === "string" ? v.trim() : "");
   const hk = Array.isArray(r.hooks) && r.hooks[0] ? r.hooks[0] : null;
-  if (hk) out.push({head:s(hk.onScreen) || s(hk.spoken), body:s(hk.onScreen) ? s(hk.spoken) : ""});
-  for (const b of Array.isArray(r.beats) ? r.beats.slice(0, 9) : []){ const head = s(b.onScreen) || s(b.line); if (head) out.push({head, body:s(b.onScreen) ? s(b.line) : ""}); }
-  if (r.cta && (s(r.cta.onScreen) || s(r.cta.spoken))) out.push({head:s(r.cta.onScreen) || s(r.cta.spoken), body:s(r.cta.onScreen) ? s(r.cta.spoken) : "", cta:true});
+  if (hk) out.push({role:"hook", head:s(hk.onScreen) || s(hk.spoken), body:s(hk.onScreen) ? s(hk.spoken) : ""});
+  for (const b of Array.isArray(r.beats) ? r.beats.slice(0, 9) : []){ const head = s(b.onScreen) || s(b.line); if (head) out.push({role:"point", head, body:s(b.onScreen) ? s(b.line) : ""}); }
+  if (r.cta && (s(r.cta.onScreen) || s(r.cta.spoken))) out.push({role:"cta", head:s(r.cta.onScreen) || s(r.cta.spoken), body:s(r.cta.onScreen) ? s(r.cta.spoken) : "", cta:true});
   return out.slice(0, 10);
+}
+/* Choosing photos. The AI ranks from what each photo shows; the app then makes sure a photo is not repeated when another fits,
+   and falls back to the least-used photos when the AI is off. Pinned frames are never touched. */
+function psInstruction(sel){ sel = sel || {}; const m = PS_MODES.find(x => x[0] === sel.mode) || PS_MODES[0]; return m[2] + (String(sel.text || "").trim() ? " " + String(sel.text).trim().slice(0, 240) : ""); }
+async function psPick(deck){
+  const lib = photoList().filter(p => !(deck.excluded || []).includes(p.id)).slice(0, 150); const frames = deck.slides.map(f => ({...f}));
+  if (!lib.length) return frames;
+  const used = photoUsed(deck.id); const taken = new Set(frames.filter(f => f.pinned && f.photoId).map(f => f.photoId)); const libIds = new Set(lib.map(p => p.id));
+  for (const f of frames) if (!f.pinned){ f.photoId = ""; f.reason = ""; f.next = []; }
+  let picks = [];
+  if (apiOK() && lib.some(p => p.analysis || p.note)){
+    try {
+      const r = await skillJSON("photos_pick", {format:deck.format, instruction:psInstruction(deck.selection),
+        frames:frames.map((f, i) => (i + 1) + ". [" + (f.role || (i === 0 ? "hook" : f.cta ? "cta" : "point")) + "] " + f.head + (f.body ? " — " + f.body : "")).join("\n"),
+        library:lib.map(p => { const a = p.analysis || {}; return p.id + " | used " + (used.get(p.id) || 0) + " | " + [a.caption, (a.subjects || []).join(", "), a.setting, a.mood, p.note, (p.tags || []).join(", "), a.textSpace ? "space for words: " + a.textSpace : ""].filter(Boolean).join("; "); }).join("\n"),
+        pinned:frames.map((f, i) => (f.pinned && f.photoId ? "frame " + (i + 1) + ": " + f.photoId : "")).filter(Boolean).join("\n")}) || {};
+      picks = Array.isArray(r.picks) ? r.picks : [];
+    } catch (e){ picks = []; }
+  }
+  const spare = () => lib.filter(p => !taken.has(p.id)).sort((a, b) => (used.get(a.id) || 0) - (used.get(b.id) || 0) || ((b.analysis && b.analysis.quality) || 0) - ((a.analysis && a.analysis.quality) || 0))[0];
+  frames.forEach((f, i) => {
+    if (f.pinned && f.photoId) return;
+    const pk = picks.find(x => Number(x && x.frame) === i + 1) || {}; const order = [pk.photo, ...(Array.isArray(pk.next) ? pk.next : [])].map(String).filter(id => libIds.has(id));
+    let id = order.find(x => !taken.has(x)); let why = id === order[0] ? String(pk.why || "").slice(0, 120) : id ? "Next best fit, so no photo repeats." : "";
+    if (!id){ const sp = spare(); if (sp){ id = sp.id; why = order.length ? "Next best fit, so no photo repeats." : "Least used in your recent posts."; } else if (order[0]){ id = order[0]; why = "Used again: there are fewer photos than frames."; f.reused = true; } else { const any = lib[i % lib.length]; id = any.id; why = "Used again: there are fewer photos than frames."; f.reused = true; } }
+    if (!f.reused) delete f.reused;
+    f.photoId = id; f.reason = why; f.next = order.filter(x => x !== id).slice(0, 2); f.crop = null; taken.add(id);
+  });
+  return frames;
 }
 async function psGenerate(){
   const f = PS.form; if (PS.busy) return;
-  if (f.topic.trim().length < 4){ PS.err = "Say what the post is about first."; render(); return; }
-  PS.busy = true; PS.err = ""; PS.at = Date.now(); render();
+  if (f.topic.trim().length < 4){ PS.err = "Say what it is about first."; render(); return; }
+  if (!listCol("photos").length){ PS.err = "Add photos to your Photo library first. They are what the frames are built from."; render(); return; }
+  PS.busy = true; PS.err = ""; PS.at = Date.now(); PS.stage = "Writing the frames…"; render();
   try {
     const goal = STORY_GOALS.find(g => g.id === f.goal) || STORY_GOALS[1];
     const top = listCol("posts").filter(p => p.views).sort((a, b) => b.views - a.views).slice(0, 6).map(p => "- " + p.title + " (" + compact(p.views) + " views)").join("\n");
-    const r = await skillJSON("script_write", {profile:profileBlock(), type:PS_FORMATS[f.format].type, topic:f.topic.trim().slice(0, 500), framework:"GOAL OF THIS POST: " + goal.name + ". Shape: " + goal.desc + ". Every beat is one " + (f.format === "story" ? "story frame" : "slide") + ": on-screen text of 12 words or fewer that stands on its own, and one supporting line.", top}) || {};
-    const slides = psSlidesFrom(r);
-    if (slides.length < 2) throw {code:"invalid_json"};
-    const id = uid("pd");
-    upsert("queue", id, {title:String(r.title || f.topic).trim().slice(0, 120), format:f.format, goal:f.goal, look:f.look, slides, caption:String(r.caption || "").slice(0, 2200), topic:f.topic.trim().slice(0, 500)});
-    PS.open = id; f.topic = "";
+    const r = await skillJSON("script_write", {profile:profileBlock(), type:PS_FORMATS[f.format].type, topic:f.topic.trim().slice(0, 500), framework:"GOAL OF THIS POST: " + goal.name + ". Shape: " + goal.desc + ". Every beat is one " + (f.format === "story" ? "story frame" : "slide") + ": on-screen text of 12 words or fewer that stands on its own, and one supporting line. The words sit on the creator's own photos.", top}) || {};
+    const slides = psSlidesFrom(r); if (slides.length < 2) throw {code:"invalid_json"};
+    const id = uid("pd"); const st = psStyleById(f.look);
+    const deck = {id, title:String(r.title || f.topic).trim().slice(0, 120), format:f.format, goal:f.goal, look:st.id, style:st, selection:{mode:f.mode, text:f.how.trim().slice(0, 240)}, slides, caption:String(r.caption || "").slice(0, 2200), topic:f.topic.trim().slice(0, 500), excluded:[]};
+    PS.stage = "Choosing your photos…"; scheduleRender();
+    deck.slides = await psPick(deck);
+    const {id:_, ...body} = deck; upsert("queue", id, body); PS.open = id; f.topic = "";
   } catch (e){ PS.err = e && e.code === "job_failed" && e.message ? e.message : claudeCopy(e); }
-  finally { PS.busy = false; render(); }
+  finally { PS.busy = false; PS.stage = ""; render(); }
 }
 function psBlank(){
-  const f = PS.form; const id = uid("pd");
-  upsert("queue", id, {title:f.topic.trim().slice(0, 120) || "Untitled " + PS_FORMATS[f.format].name.toLowerCase(), format:f.format, goal:f.goal, look:f.look, caption:"", topic:f.topic.trim(),
-    slides:[{head:"Your hook goes here", body:"One line that makes them swipe."}, {head:"Point one", body:""}, {head:"Point two", body:""}, {head:"Point three", body:""}, {head:"What to do next", body:"Follow for more.", cta:true}]});
+  const f = PS.form; const id = uid("pd"); const st = psStyleById(f.look);
+  upsert("queue", id, {title:f.topic.trim().slice(0, 120) || "Untitled " + PS_FORMATS[f.format].name.toLowerCase(), format:f.format, goal:f.goal, look:st.id, style:st, selection:{mode:f.mode, text:f.how.trim()}, caption:"", topic:f.topic.trim(), excluded:[],
+    slides:[{role:"hook", head:"Your hook goes here", body:"One line that makes them swipe."}, {role:"point", head:"Point one", body:""}, {role:"point", head:"Point two", body:""}, {role:"point", head:"Point three", body:""}, {role:"cta", head:"What to do next", body:"Follow for more.", cta:true}]});
   PS.open = id; render();
 }
-/* Drawing. Text is wrapped and shrunk until it fits its box, so a long line never runs off the slide. */
+/* Drawing. Text is wrapped and shrunk until it fits its box, so a long line never runs off the frame. */
 function psWrap(ctx, text, maxW){
   const lines = [];
-  for (const para of String(text || "").split(/\n/)){
-    let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)){
-      const tryLine = line ? line + " " + word : word;
-      if (ctx.measureText(tryLine).width <= maxW || !line) line = tryLine; else { lines.push(line); line = word; }
-    }
-    if (line) lines.push(line);
-  }
+  for (const para of String(text || "").split(/\n/)){ let line = ""; for (const word of para.split(/\s+/).filter(Boolean)){ const t = line ? line + " " + word : word; if (ctx.measureText(t).width <= maxW || !line) line = t; else { lines.push(line); line = word; } } if (line) lines.push(line); }
   return lines;
 }
 function psFit(ctx, text, font, maxW, maxH, start, min, lh){
-  let size = start, lines = [];
-  for (; size >= min; size -= 4){ ctx.font = font(size); lines = psWrap(ctx, text, maxW); if (lines.length * size * lh <= maxH && lines.every(l => ctx.measureText(l).width <= maxW)) break; }
-  size = Math.max(size, min); ctx.font = font(size);
-  return {size, lines:psWrap(ctx, text, maxW)};
+  let size = start; for (; size >= min; size -= 4){ ctx.font = font(size); const l = psWrap(ctx, text, maxW); if (l.length * size * lh <= maxH && l.every(x => ctx.measureText(x).width <= maxW)) break; }
+  size = Math.max(size, min); ctx.font = font(size); return {size, lines:psWrap(ctx, text, maxW)};
+}
+function psRGBA(hex, a){ const n = parseInt(String(hex).slice(1), 16); return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; }
+function psRound(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function psPhoto(c, im, photo, crop, x, y, w, h, grade){
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih) return;
+  const fo = (photo && photo.analysis && photo.analysis.focus) || {x:0.5, y:0.4}; const cr = crop || {x:(fo.x - 0.5) * 2, y:(fo.y - 0.5) * 2, zoom:1};
+  const sc = Math.max(w / iw, h / ih) * Math.max(1, Math.min(3, Number(cr.zoom) || 1)); const dw = iw * sc, dh = ih * sc;
+  const dx = x - (dw - w) * (0.5 + Math.max(-1, Math.min(1, Number(cr.x) || 0)) * 0.5), dy = y - (dh - h) * (0.5 + Math.max(-1, Math.min(1, Number(cr.y) || 0)) * 0.5);
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  if ("filter" in c) c.filter = grade === "mono" ? "grayscale(1) contrast(1.05)" : grade === "warm" ? "sepia(.22) saturate(1.12)" : grade === "cool" ? "saturate(.9) hue-rotate(-8deg) contrast(1.04)" : "none";
+  c.drawImage(im, dx, dy, dw, dh); c.restore();
 }
 function psDraw(canvas, deck, i){
-  const fm = PS_FORMATS[deck.format] || PS_FORMATS.carousel, lk = psLook(deck.look), sl = deck.slides[i] || {head:"", body:""}, n = deck.slides.length;
-  const W = fm.w, H = fm.h; canvas.width = W; canvas.height = H;
-  const c = canvas.getContext("2d"); const pad = 96; const story = deck.format === "story";
-  const g = c.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, lk.bg[0]); g.addColorStop(1, lk.bg[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const glow = c.createRadialGradient(W * .85, H * .08, 0, W * .85, H * .08, W * .9); glow.addColorStop(0, lk.accent + "33"); glow.addColorStop(1, lk.accent + "00"); c.fillStyle = glow; c.fillRect(0, 0, W, H);
-  const fam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif';
-  const headFont = s => (lk.font === "display" ? "800 " : "700 ") + s + "px " + fam, bodyFont = s => "500 " + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
-  const top = story ? 250 : pad;
-  c.textBaseline = "alphabetic"; c.textAlign = "left";
-  c.fillStyle = lk.accent; c.font = smallFont(30); c.fillText(String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"), pad, top + 30);
-  const barY = top + 62; c.fillStyle = lk.fg + "22"; c.fillRect(pad, barY, W - pad * 2, 4); c.fillStyle = lk.accent; c.fillRect(pad, barY, (W - pad * 2) * (i + 1) / n, 4);
-  const bottom = H - (story ? 300 : pad) - 60; const boxTop = barY + 90, boxH = bottom - boxTop;
-  const first = i === 0, hasBody = !!String(sl.body || "").trim();
-  const head = psFit(c, sl.head, headFont, W - pad * 2, boxH * (hasBody ? .62 : .9), first ? 132 : 104, 52, 1.06);
-  const headH = head.lines.length * head.size * 1.06;
-  let body = null, bodyH = 0;
-  if (hasBody){ body = psFit(c, sl.body, bodyFont, W - pad * 2, boxH - headH - 48, 46, 30, 1.38); bodyH = body.lines.length * body.size * 1.38 + 48; }
-  let y = boxTop + Math.max(0, (boxH - headH - bodyH) * (first ? .5 : .38));
-  c.fillStyle = lk.fg; c.font = headFont(head.size);
-  if (lk.font === "display" && "letterSpacing" in c) c.letterSpacing = (-head.size * .03).toFixed(1) + "px";
-  for (const l of head.lines){ y += head.size; c.fillText(l, pad, y); y += head.size * .06; }
-  if ("letterSpacing" in c) c.letterSpacing = "0px";
-  if (body){ y += 48; c.fillStyle = lk.fg + "c8"; c.font = bodyFont(body.size); for (const l of body.lines){ y += body.size; c.fillText(l, pad, y); y += body.size * .38; } }
-  const handle = String((S.profile && S.profile.handle) || "").trim();
-  const fy = H - (story ? 300 : pad);
-  c.font = smallFont(30); c.fillStyle = lk.fg + "99"; if (handle) c.fillText(handle.startsWith("@") ? handle : "@" + handle, pad, fy);
-  if (sl.cta){ c.fillStyle = lk.accent; c.textAlign = "right"; c.fillText(story ? "Reply to this story" : "Save this post", W - pad, fy); }
-  else if (i < n - 1 && !story){ c.fillStyle = lk.accent; c.textAlign = "right"; c.fillText("Swipe →", W - pad, fy); }
-  c.textAlign = "left";
+  const fm = PS_FORMATS[deck.format] || PS_FORMATS.carousel, sl = deck.slides[i] || {head:"", body:""}, n = deck.slides.length; const st = {...psStyleOf(deck), ...(sl.over || {})};
+  const W = fm.w, H = fm.h; canvas.width = W; canvas.height = H; const c = canvas.getContext("2d"); const story = deck.format === "story";
+  const pad = 84, topSafe = story ? 230 : pad, botSafe = story ? 290 : pad;
+  const photo = sl.photoId ? getDoc("photos", sl.photoId) : null; const im = photo ? photoImage(sl.photoId) : null;
+  const dark = (() => { const k = parseInt(st.panel.slice(1), 16); return ((k >> 16) & 255) * 0.299 + ((k >> 8) & 255) * 0.587 + (k & 255) * 0.114 < 140; })();
+  c.fillStyle = st.panel; c.fillRect(0, 0, W, H);
+  let tx = pad, ty = topSafe + 110, tw = W - pad * 2, th = H - topSafe - botSafe - 170, onPhoto = false;
+  if (photo && st.treatment === "split"){
+    const ph = Math.round(H * (story ? 0.54 : 0.56)); if (im) psPhoto(c, im, photo, sl.crop, 0, 0, W, ph, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(0, 0, W, ph); }
+    ty = ph + 56; th = H - botSafe - 70 - ty;
+  } else if (photo && st.treatment === "inset"){
+    const py = topSafe + 96, ph = Math.round(H * (story ? 0.42 : 0.46)); c.save(); psRound(c, pad, py, W - pad * 2, ph, 36); c.clip(); if (im) psPhoto(c, im, photo, sl.crop, pad, py, W - pad * 2, ph, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(pad, py, W - pad * 2, ph); } c.restore();
+    ty = py + ph + 48; th = H - botSafe - 70 - ty;
+  } else if (photo){
+    onPhoto = true; if (im) psPhoto(c, im, photo, sl.crop, 0, 0, W, H, st.grade);
+    const o = st.overlay; if (o > 0){ c.fillStyle = "rgba(0,0,0," + (o * 0.3).toFixed(3) + ")"; c.fillRect(0, 0, W, H);
+      const g = st.position === "top" ? c.createLinearGradient(0, 0, 0, H * 0.7) : st.position === "center" ? c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, H * 0.62) : c.createLinearGradient(0, H, 0, H * 0.25);
+      g.addColorStop(0, "rgba(0,0,0," + Math.min(0.92, o * 1.25).toFixed(3) + ")"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    th = H - topSafe - botSafe - 170;
+  } else { const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, st.panel); g.addColorStop(1, dark ? "#1A2030" : "#E8E1D3"); c.fillStyle = g; c.fillRect(0, 0, W, H); const gl = c.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9); gl.addColorStop(0, psRGBA(st.accent, 0.2)); gl.addColorStop(1, psRGBA(st.accent, 0)); c.fillStyle = gl; c.fillRect(0, 0, W, H); }
+  const fam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const headFont = s => (st.weight === "medium" ? "600 " : "800 ") + s + "px " + fam, bodyFont = s => "500 " + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
+  const ink = onPhoto && st.box !== "panel" ? "#FFFFFF" : st.text; const shadow = on => { c.shadowColor = on && onPhoto && st.box === "none" ? "rgba(0,0,0,.55)" : "transparent"; c.shadowBlur = on && onPhoto && st.box === "none" ? 22 : 0; c.shadowOffsetY = on && onPhoto && st.box === "none" ? 3 : 0; };
+  c.textBaseline = "alphabetic"; c.textAlign = "left"; shadow(true);
+  const topInk = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.text;
+  c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.font = smallFont(30); c.fillText(String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"), pad, topSafe + 30);
+  shadow(false); c.fillStyle = psRGBA(topInk, 0.28); c.fillRect(pad, topSafe + 58, W - pad * 2, 4); c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.fillRect(pad, topSafe + 58, (W - pad * 2) * (i + 1) / n, 4);
+  const headText = st.case === "upper" ? String(sl.head || "").toUpperCase() : String(sl.head || ""); const hasBody = !!String(sl.body || "").trim(); const first = i === 0;
+  const boxPad = st.box === "panel" ? 44 : 0; const aw = tw - boxPad * 2;
+  const head = psFit(c, headText, headFont, aw, th * (hasBody ? 0.62 : 0.9), first ? 124 : 100, 46, 1.08); const headH = head.lines.length * head.size * 1.08;
+  let body = null, bodyH = 0; if (hasBody){ body = psFit(c, sl.body, bodyFont, aw, Math.max(60, th - headH - 40), 44, 28, 1.38); bodyH = body.lines.length * body.size * 1.38 + 36; }
+  const blockH = headH + bodyH + boxPad * 2; let y0 = st.position === "top" ? ty : st.position === "center" ? ty + Math.max(0, (th - blockH) / 2) : ty + Math.max(0, th - blockH);
+  if (!photo || st.treatment !== "full") y0 = ty + Math.max(0, (th - blockH) * (photo ? 0.12 : first ? 0.5 : 0.38));
+  if (st.box === "panel"){ c.fillStyle = psRGBA(st.panel, 0.84); psRound(c, tx, y0, tw, blockH, 34); c.fill(); }
+  const center = st.align === "center"; const key = String(sl.highlight || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  let y = y0 + boxPad; c.font = headFont(head.size);
+  for (const line of head.lines){
+    const lw = c.measureText(line).width; let x = center ? tx + (tw - lw) / 2 : tx + boxPad; y += head.size;
+    if (st.box === "highlight"){ shadow(false); c.fillStyle = st.panel; c.fillRect(x - 16, y - head.size * 0.88, lw + 32, head.size * 1.14); }
+    shadow(true);
+    for (const word of line.split(" ")){ const hit = key.length && key.includes(word.toLowerCase().replace(/[^a-z0-9]+/g, "")); c.fillStyle = hit ? st.accent : (st.box === "highlight" || st.box === "panel" ? st.text : ink); c.fillText(word, x, y); x += c.measureText(word + " ").width; }
+    y += head.size * 0.08;
+  }
+  if (body){ y += 36; c.font = bodyFont(body.size); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.9); if (onPhoto && st.box === "highlight"){ c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 18; c.shadowOffsetY = 2; } for (const line of body.lines){ const lw = c.measureText(line).width; y += body.size; c.fillText(line, center ? tx + (tw - lw) / 2 : tx + boxPad, y); y += body.size * 0.38; } }
+  const handle = String((S.profile && S.profile.handle) || "").trim(); const fy = H - botSafe; const low = onPhoto ? "#FFFFFF" : st.text;
+  c.font = smallFont(30); c.fillStyle = psRGBA(low, 0.75); if (handle) c.fillText(handle.startsWith("@") ? handle : "@" + handle, pad, fy);
+  c.textAlign = "right"; c.fillStyle = onPhoto ? "#FFFFFF" : st.accent; if (sl.cta) c.fillText(story ? "Reply to this story" : "Save this post", W - pad, fy); else if (i < n - 1 && !story) c.fillText("Swipe →", W - pad, fy);
+  c.textAlign = "left"; shadow(false);
 }
-async function psFonts(){ try { await Promise.all([document.fonts.load('800 80px "Inter"'), document.fonts.load('700 80px "Inter"'), document.fonts.load('500 40px "Inter"'), document.fonts.load('600 30px "Inter"')]); } catch (e){} }
-function psCanvas(deck, i, cls){ const cv = h("canvas", {class:cls || "", "aria-label":"Slide " + (i + 1) + ": " + ((deck.slides[i] || {}).head || "")}); psDraw(cv, deck, i); return cv; }
-function psBlob(deck, i){ const cv = document.createElement("canvas"); psDraw(cv, deck, i); return new Promise(res => cv.toBlob(res, "image/png")); }
+async function psFonts(){ try { await Promise.all([document.fonts.load('800 80px "Inter"'), document.fonts.load('600 80px "Inter"'), document.fonts.load('500 40px "Inter"')]); } catch (e){} }
+function psCanvas(deck, i, cls){ const cv = h("canvas", {class:cls || "", "aria-label":"Frame " + (i + 1) + ": " + ((deck.slides[i] || {}).head || "")}); psDraw(cv, deck, i); return cv; }
+function psBlob(deck, i){ const cv = document.createElement("canvas"); psDraw(cv, deck, i); return new Promise((res, rej) => { try { cv.toBlob(b => (b ? res(b) : rej(new Error("blob"))), "image/png"); } catch (e){ rej(e); } }); }
 async function psSave(deck, only){
   if (PS.saving) return; PS.saving = true; render();
   try {
-    await psFonts();
+    await psFonts(); await photoFullAll(deck.slides.map(f => f.photoId).filter(Boolean));
     const safe = String(deck.title || "post").replace(/[^A-Za-z0-9 _-]+/g, "").trim().slice(0, 50) || "post";
     if (only != null){ await saveFile(safe + " " + String(only + 1).padStart(2, "0") + ".png", await psBlob(deck, only)); return; }
-    const files = [];
-    for (let i = 0; i < deck.slides.length; i++){ const b = await psBlob(deck, i); files.push({name:String(i + 1).padStart(2, "0") + ".png", data:new Uint8Array(await b.arrayBuffer())}); }
+    const files = []; for (let i = 0; i < deck.slides.length; i++){ const b = await psBlob(deck, i); files.push({name:String(i + 1).padStart(2, "0") + ".png", data:new Uint8Array(await b.arrayBuffer())}); }
     if (deck.caption) files.push({name:"caption.txt", data:new TextEncoder().encode(deck.caption)});
     await saveFile(safe + ".zip", makeZip(files));
-  } catch (e){ toast("Couldn’t save the slides. Try again."); }
+  } catch (e){ toast("Couldn’t save the frames. Reload the page and try again."); }
   finally { PS.saving = false; render(); }
 }
+/* A style of the creator's own: start from a look, change it by hand, or describe it and let the AI set it up. */
+function psStyleBuilder(deck, from){
+  const base = psStyleClean(from || psStyleOf(deck)); const d = {...base, id:from && listCol("poststyles").some(s => s.id === from.id) ? from.id : "", name:from && listCol("poststyles").some(s => s.id === from.id) ? base.name : "My style", describe:""};
+  const body = h("div", {class:"stack-s"}); const prev = h("canvas", {class:"ps-prev"}); let busy = false, msg = "";
+  const draw = () => {
+    const sample = {...deck, style:psStyleClean(d, base)}; psDraw(prev, sample, 0);
+    const seg = (key, list) => h("div", {class:"seg"}, list.map(([v, l]) => h("button", {type:"button", "aria-pressed":String(d[key] === v), onclick:() => { d[key] = v; draw(); }}, l)));
+    const col = (key, label) => h("label", {class:"ps-col"}, h("input", {type:"color", value:d[key], oninput:e => { d[key] = e.target.value; psDraw(prev, {...deck, style:psStyleClean(d, base)}, 0); }}), label);
+    const name = h("input", {class:"in", id:"pst-name", value:d.name, oninput:e => { d.name = e.target.value; }});
+    const desc = h("textarea", {class:"in", rows:"2", id:"pst-desc", placeholder:"Minimal, cream background, black headlines, small rounded photos", oninput:e => { d.describe = e.target.value; }}); desc.value = d.describe;
+    const ov = h("input", {type:"range", min:"0", max:"0.9", step:"0.05", value:String(d.overlay), "aria-label":"How much the photo is darkened", oninput:e => { d.overlay = Number(e.target.value); psDraw(prev, {...deck, style:psStyleClean(d, base)}, 0); }});
+    body.replaceChildren(h("div", {class:"ps-build"}, prev, h("div", {class:"stack-s", style:"flex:1;min-width:0"},
+      fld("Name", name, "pst-name"),
+      h("div", {class:"f"}, h("label", {for:"pst-desc", text:"Describe the look (optional)"}), desc, h("div", {class:"toolbar"}, btn(busy ? "Building…" : "Build it from my description", {class:"btn sm ai", disabled:busy || !claudeOK(), onclick:async () => { if (!d.describe.trim()){ msg = "Describe the look first."; draw(); return; } busy = true; msg = ""; draw(); try { const r = await skillJSON("style_from_text", {description:d.describe.trim(), base:JSON.stringify(psStyleClean(d, base))}); Object.assign(d, psStyleClean({...r, id:d.id}, base), {name:d.name === "My style" && r && r.name ? String(r.name).slice(0, 40) : d.name}); } catch (e){ msg = claudeCopy(e); } finally { busy = false; draw(); } }}, "wand"), msg ? h("span", {class:"err", text:msg}) : null)),
+      h("div", {class:"f"}, h("span", {class:"lbl", text:"Photo"}), seg("treatment", [["full", "Edge to edge"], ["split", "Photo on top"], ["inset", "Framed"]])),
+      h("div", {class:"f"}, h("span", {class:"lbl", text:"Words"}), seg("position", [["bottom", "Bottom"], ["center", "Middle"], ["top", "Top"]]), seg("align", [["left", "Left"], ["center", "Centred"]]), seg("box", [["none", "Plain"], ["panel", "On a panel"], ["highlight", "Highlighted"]]), seg("case", [["sentence", "Sentence case"], ["upper", "ALL CAPS"]])),
+      h("div", {class:"toolbar"}, col("text", "Words"), col("accent", "Key word"), col("panel", "Background")),
+      d.treatment === "full" ? h("div", {class:"f"}, h("span", {class:"lbl", text:"Darken the photo"}), ov) : null,
+      h("div", {class:"f"}, h("span", {class:"lbl", text:"Photo colour"}), seg("grade", [["none", "As shot"], ["warm", "Warm"], ["cool", "Cool"], ["mono", "Black and white"]])))));
+  };
+  draw();
+  openModal({title:d.id ? "Change this style" : "Create a style", wide:true, body,
+    actions:[d.id ? btn("Delete", {class:"btn ghost danger", onclick:() => { remove("poststyles", d.id); closeLayer(); toast("Style deleted. Posts already made keep their look."); }}, "trash") : null, h("span", {class:"grow"}), btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}),
+      btn("Save and use", {class:"btn primary", onclick:() => { const id = d.id || uid("pst"); const st = psStyleClean({...d, id, name:d.name.trim() || "My style"}, base); upsert("poststyles", id, st); upsert("queue", deck.id, {look:id, style:st}); PS.form.look = id; closeLayer(); toast("Style saved"); }})]});
+}
+function psSwap(deck, i){
+  const f = deck.slides[i]; const used = new Set(deck.slides.map((x, k) => (k !== i ? x.photoId : "")).filter(Boolean)); const next = (f.next || []).map(id => getDoc("photos", id)).filter(Boolean);
+  const all = photoList().filter(p => !(deck.excluded || []).includes(p.id));
+  const set = id => { const slides = deck.slides.map((s, k) => (k === i ? {...s, photoId:id, pinned:true, reason:"You chose this one.", crop:null, reused:false} : s)); upsert("queue", deck.id, {slides}); closeLayer(); };
+  const tile = p => h("button", {type:"button", class:"ph-card" + (p.id === f.photoId ? " on" : ""), onclick:() => set(p.id)}, h("img", {src:p.thumb, alt:(p.analysis && p.analysis.caption) || p.name || "", loading:"lazy"}), h("span", {class:"meta", text:(used.has(p.id) ? "In this post already · " : "") + ((p.analysis && p.analysis.caption) || p.note || p.name || "")}));
+  openModal({title:"Photo for frame " + (i + 1), wide:true, body:h("div", {class:"stack-s"},
+      f.reason ? h("p", {class:"meta", style:"margin:0", text:"Why this one: " + f.reason}) : null,
+      next.length ? h("div", null, h("div", {class:"eyebrow", style:"margin-bottom:8px", text:"Next best"}), h("div", {class:"ph-grid"}, next.map(tile))) : null,
+      h("div", null, h("div", {class:"eyebrow", style:"margin:6px 0 8px", text:"Your library"}), all.length ? h("div", {class:"ph-grid"}, all.map(tile)) : h("p", {class:"meta", text:"No photos yet."}))),
+    actions:[f.photoId ? btn("Never use this photo here", {class:"btn ghost", onclick:() => { const slides = deck.slides.map((s, k) => (k === i ? {...s, photoId:"", pinned:false, reason:""} : s)); upsert("queue", deck.id, {slides, excluded:[...(deck.excluded || []), f.photoId].slice(-60)}); closeLayer(); psRepick(getDoc("queue", deck.id)); }}) : null, h("span", {class:"grow"}), btn("Open Photo library", {class:"btn ghost", onclick:() => { closeLayer(); go("photos"); }}, "image"), btn("Close", {class:"btn", onclick:() => closeLayer()})]});
+}
+async function psRepick(deck){ if (PS.picking || !deck) return; PS.picking = true; render(); try { const slides = await psPick(deck); if (getDoc("queue", deck.id)) upsert("queue", deck.id, {slides}); } finally { PS.picking = false; render(); } }
+async function psRewrite(deck, i, ask){
+  if (PS.rw != null) return; PS.rw = i; render();
+  try { const f = deck.slides[i]; const r = await skillJSON("frame_rewrite", {profile:profileBlock(), head:f.head, body:f.body || "", ask, others:deck.slides.map((s, k) => (k === i ? "" : (k + 1) + ". " + s.head)).filter(Boolean).join("\n")}) || {};
+    if (String(r.head || "").trim()){ const slides = deck.slides.map((s, k) => (k === i ? {...s, head:String(r.head).trim().slice(0, 220), body:String(r.body || "").trim().slice(0, 420)} : s)); upsert("queue", deck.id, {slides}); } }
+  catch (e){ toast(claudeCopy(e) || "That didn’t work. Try again."); }
+  finally { PS.rw = null; const a = document.activeElement; if (a && a.blur) a.blur(); render(); }
+}
 function psEditor(deck){
-  const set = patch => upsert("queue", deck.id, patch);
-  const setSlide = (i, patch) => { const slides = deck.slides.map((s, k) => (k === i ? {...s, ...patch} : s)); set({slides}); };
+  const set = patch => upsert("queue", deck.id, patch); const fm = PS_FORMATS[deck.format] || PS_FORMATS.carousel; const st = psStyleOf(deck);
+  const setSlide = (i, patch) => set({slides:deck.slides.map((s, k) => (k === i ? {...s, ...patch} : s))});
   const title = bindText(h("input", {id:"ps-title", class:"in", value:deck.title || "", "aria-label":"Title"}), v => set({title:v.slice(0, 120)}), 600);
-  const looks = h("div", {class:"seg", role:"group", "aria-label":"Look"}, STORY_STYLES.map(l => h("button", {type:"button", class:"ps-look", "aria-pressed":String(deck.look === l.id), onclick:() => set({look:l.id})}, h("i", {style:"background:linear-gradient(135deg," + l.bg[0] + "," + l.bg[1] + ");box-shadow:inset 0 0 0 2px " + l.accent}), l.name)));
+  const mine = listCol("poststyles").map(s => psStyleClean(s));
+  const look = h("select", {id:"ps-look", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "+"){ e.target.value = st.id; psStyleBuilder(deck, null); return; } const ns = psStyleById(v); const dropped = deck.slides.some(s => s.over); set({look:ns.id, style:ns, slides:deck.slides.map(s => { const {over, ...rest} = s; return rest; })}); if (dropped) toast("Style changed. Layout changes on single frames were reset."); }},
+    mine.length ? h("optgroup", {label:"Your styles"}, mine.map(s => opt(s.id, s.name))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(s => opt(s.id, s.name))), opt("+", "Create a style…")); look.value = psStyles().some(s => s.id === st.id) ? st.id : POST_STYLES[0].id;
+  const sel = deck.selection || {mode:"variety", text:""};
+  const how = bindText(h("input", {class:"in", id:"ps-how", value:sel.text || "", placeholder:"Optional: only photos with me in them, no screenshots…", "aria-label":"How photos should be chosen"}), v => set({selection:{...sel, text:v.slice(0, 240)}}), 700);
   const rows = deck.slides.map((s, i) => {
-    const head = bindText(h("textarea", {rows:"2", class:"ps-h", "aria-label":"Slide " + (i + 1) + " headline"}), v => setSlide(i, {head:v.slice(0, 220)}), 500); head.value = s.head || "";
-    const body = bindText(h("textarea", {rows:"2", "aria-label":"Slide " + (i + 1) + " supporting line", placeholder:"Supporting line (optional)"}), v => setSlide(i, {body:v.slice(0, 420)}), 500); body.value = s.body || "";
-    return h("div", {class:"ps-row"}, h("div", {class:"ps-thumb"}, psCanvas(deck, i), h("span", {class:"meta", text:String(i + 1).padStart(2, "0")})),
+    const photo = s.photoId ? getDoc("photos", s.photoId) : null; const cr = s.crop || {x:photo && photo.analysis ? (photo.analysis.focus.x - 0.5) * 2 : 0, y:photo && photo.analysis ? (photo.analysis.focus.y - 0.5) * 2 : -0.2, zoom:1};
+    const head = bindText(h("textarea", {rows:"2", class:"ps-h", "aria-label":"Frame " + (i + 1) + " headline"}), v => setSlide(i, {head:v.slice(0, 220)}), 500); head.value = s.head || "";
+    const body = bindText(h("textarea", {rows:"2", "aria-label":"Frame " + (i + 1) + " supporting line", placeholder:"Supporting line (optional)"}), v => setSlide(i, {body:v.slice(0, 420)}), 500); body.value = s.body || "";
+    const key = bindText(h("input", {class:"in", value:s.highlight || "", placeholder:"Key word", "aria-label":"Frame " + (i + 1) + " key word", style:"max-width:150px"}), v => setSlide(i, {highlight:v.slice(0, 40)}), 500);
+    const rng = (k, min, max, label) => h("label", {class:"ps-rng"}, label, h("input", {type:"range", min:String(min), max:String(max), step:"0.02", value:String(cr[k]), "aria-label":label + " for frame " + (i + 1), oninput:e => { const c2 = {...cr, [k]:Number(e.target.value)}; cr[k] = c2[k]; const live = {...deck, slides:deck.slides.map((x, k2) => (k2 === i ? {...x, crop:c2} : x))}; const cv = e.target.closest(".ps-row").querySelector("canvas"); if (cv) psDraw(cv, live, i); }, onchange:() => setSlide(i, {crop:{...cr}})}));
+    const pos = h("select", {"aria-label":"Where the words sit on frame " + (i + 1), onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null}); }}, opt("", "Words: as the style"), opt("top", "Words at the top"), opt("center", "Words in the middle"), opt("bottom", "Words at the bottom")); pos.value = (s.over && s.over.position) || "";
+    return h("div", {class:"ps-row"}, h("div", {class:"ps-thumb"}, psCanvas(deck, i), h("span", {class:"meta", text:String(i + 1).padStart(2, "0") + (s.reused ? " · photo used again" : "")})),
       h("div", {class:"stack-s", style:"flex:1;min-width:0"}, h("div", {class:"f"}, head), h("div", {class:"f"}, body),
-        h("div", {class:"toolbar"}, btn("Save this slide", {class:"btn sm ghost", onclick:() => psSave(deck, i)}, "download"),
+        s.reason && photo ? h("p", {class:"meta", style:"margin:0", text:(s.pinned ? "Your choice. " : "Why this photo: ") + (s.pinned ? "" : s.reason)}) : null,
+        h("div", {class:"toolbar"}, btn(photo ? "Swap photo" : "Choose a photo", {class:"btn sm", onclick:() => psSwap(deck, i)}, "image"),
+          s.pinned ? btn("Unpin", {class:"btn sm ghost", onclick:() => setSlide(i, {pinned:false})}) : null,
+          btn(PS.rw === i ? "Rewriting…" : "Shorter", {class:"btn sm ghost", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it shorter.")}, "wand"),
+          btn("Punchier", {class:"btn sm ghost", disabled:PS.rw != null || !claudeOK(), onclick:() => psRewrite(deck, i, "Make it punchier and more specific.")}), h("div", {class:"f", style:"flex:none"}, key), h("div", {class:"f", style:"flex:none"}, pos)),
+        photo ? h("details", {class:"more"}, h("summary", {text:"Adjust the photo"}), h("div", {class:"toolbar", style:"margin-top:8px"}, rng("x", -1, 1, "Left and right"), rng("y", -1, 1, "Up and down"), rng("zoom", 1, 3, "Zoom"), s.crop ? btn("Reset", {class:"btn sm ghost", onclick:() => setSlide(i, {crop:null})}) : null)) : null,
+        h("div", {class:"toolbar"}, btn("Save this frame", {class:"btn sm ghost", onclick:() => psSave(deck, i)}, "download"),
           i > 0 ? btn("Move up", {class:"btn sm ghost", onclick:() => { const sl = deck.slides.slice(); [sl[i - 1], sl[i]] = [sl[i], sl[i - 1]]; set({slides:sl}); }}) : null,
+          btn("Duplicate", {class:"btn sm ghost", onclick:() => { if (deck.slides.length >= 10) return; const sl = deck.slides.slice(); sl.splice(i + 1, 0, {...s, pinned:false}); set({slides:sl}); }}),
           deck.slides.length > 2 ? btn("Remove", {class:"btn sm ghost", onclick:() => set({slides:deck.slides.filter((_, k) => k !== i)})}, "trash") : null)));
   });
   const cap = bindText(h("textarea", {rows:"5", id:"ps-cap", "aria-label":"Caption", placeholder:"The caption that goes under the post"}), v => set({caption:v.slice(0, 2200)}), 600); cap.value = deck.caption || "";
   return h("div", {class:"stack", id:"ps-editor"},
     h("div", {class:"toolbar"}, btn("Back to the list", {class:"btn sm ghost", onclick:() => { PS.open = null; render(); }}, "chevR"), h("span", {class:"grow"}),
-      btn("Delete", {class:"btn sm ghost", onclick:() => { if (confirm("Delete this post? This cannot be undone.")){ remove("queue", deck.id); PS.open = null; render(); } }}, "trash"),
-      btn(PS.saving ? "Saving…" : "Save all slides", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
-    h("div", {class:"card stack-s"}, fld("Title", title, "ps-title"), h("div", {class:"f"}, h("span", {class:"lbl", text:"Look"}), looks),
-      h("p", {class:"meta", style:"margin:0", text:(PS_FORMATS[deck.format] || PS_FORMATS.carousel).name + " · " + deck.slides.length + " slides · saved as PNG files, " + (PS_FORMATS[deck.format] || PS_FORMATS.carousel).w + " × " + (PS_FORMATS[deck.format] || PS_FORMATS.carousel).h})),
+      btn("Delete", {class:"btn sm ghost", onclick:() => confirmModal("Delete this post", "The frames and the caption are removed. Your photos stay in your library.", "Delete", () => { remove("queue", deck.id); PS.open = null; render(); })}, "trash"),
+      btn(PS.saving ? "Saving…" : "Save all frames", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
+    h("div", {class:"card stack-s"}, fld("Title", title, "ps-title"),
+      h("div", {class:"row2"}, h("div", {class:"f"}, h("label", {for:"ps-look", text:"Style"}), h("div", {class:"toolbar"}, look, listCol("poststyles").some(x => x.id === st.id) ? btn("Change it", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, st)}) : btn("Make it mine", {class:"btn sm ghost", onclick:() => psStyleBuilder(deck, null)}, "sliders"))),
+        h("div", {class:"f"}, h("span", {class:"lbl", text:"How photos are chosen"}), h("div", {class:"seg"}, PS_MODES.map(m => h("button", {type:"button", "aria-pressed":String((sel.mode || "variety") === m[0]), onclick:() => set({selection:{...sel, mode:m[0]}})}, m[1]))))),
+      h("div", {class:"toolbar"}, h("div", {class:"f", style:"flex:1;min-width:200px"}, how), btn(PS.picking ? "Choosing…" : "Choose photos again", {class:"btn sm", disabled:PS.picking || !listCol("photos").length, onclick:() => psRepick(getDoc("queue", deck.id))}, "refresh")),
+      h("p", {class:"meta", style:"margin:0", text:fm.name + " · " + deck.slides.length + " frames · " + fm.w + " × " + fm.h + ". Pinned frames keep their photo when you choose again."})),
     h("div", {class:"card stack"}, rows,
-      deck.slides.length < 10 ? h("div", {class:"toolbar"}, btn("Add a slide", {class:"btn sm", onclick:() => { const sl = deck.slides.slice(); const at = sl.length && sl[sl.length - 1].cta ? sl.length - 1 : sl.length; sl.splice(at, 0, {head:"New slide", body:""}); set({slides:sl}); }}, "plus")) : null),
+      deck.slides.length < 10 ? h("div", {class:"toolbar"}, btn("Add a frame", {class:"btn sm", onclick:() => { const sl = deck.slides.slice(); const at = sl.length && sl[sl.length - 1].cta ? sl.length - 1 : sl.length; sl.splice(at, 0, {role:"point", head:"New frame", body:""}); set({slides:sl}); }}, "plus")) : null),
     h("div", {class:"card stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Caption"})), h("div", {class:"f"}, cap),
       h("div", {class:"toolbar"}, btn("Copy caption", {class:"btn sm", onclick:async () => { try { await navigator.clipboard.writeText(deck.caption || ""); toast("Caption copied"); } catch (e){ toast("Couldn’t copy. Select the text and copy it."); } }}, "copy"))));
 }
@@ -3671,31 +3902,34 @@ function psView(format){ return {
   mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
   update(root){
     PS.form.format = format;
-    const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !PS.busy){ const open = PS.open && getDoc("queue", PS.open); if (open){ root.querySelectorAll(".ps-row").forEach((row, i) => { const cv = row.querySelector("canvas"); if (cv && open.slides[i]) psDraw(cv, open, i); }); } return; }
+    const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== "range" && !PS.busy){ const open = PS.open && getDoc("queue", PS.open); if (open){ root.querySelectorAll(".ps-row").forEach((row, i) => { const cv = row.querySelector("canvas"); if (cv && open.slides[i]) psDraw(cv, open, i); }); } return; }
     const open = PS.open ? getDoc("queue", PS.open) : null;
-    if (PS.open && (!open || (open.format || "carousel") !== format)){ PS.open = null; }
-    if (open && open.slides && (open.format || "carousel") === format){ root.replaceChildren(pageHead(open.title || "Post", "Change any line and the slide redraws. Save the slides and post them from your phone."), psEditor(open)); return; }
-    const f = PS.form;
+    if (PS.open && (!open || (open.format || "carousel") !== format)) PS.open = null;
+    if (open && open.slides && (open.format || "carousel") === format){ root.replaceChildren(pageHead(open.title || "Post", "Change any line and the frame redraws. Swap or move the photo on any frame. Save the frames and post them from your phone."), psEditor(open)); return; }
+    const f = PS.form; const nPhotos = listCol("photos").length;
     const topic = bindText(h("textarea", {id:"ps-topic", rows:"2", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { f.topic = v; }, 0); topic.value = f.topic;
     const seg = (key, list) => h("div", {class:"seg", role:"group"}, list.map(([v, l]) => h("button", {type:"button", "aria-pressed":String(f[key] === v), onclick:() => { f[key] = v; render(); }}, l)));
     const goal = h("select", {id:"ps-goal", onchange:e => { f.goal = e.target.value; }}, STORY_GOALS.map(g => opt(g.id, g.name))); goal.value = f.goal;
+    const look = h("select", {id:"ps-style", onchange:e => { f.look = e.target.value; }}, listCol("poststyles").length ? h("optgroup", {label:"Your styles"}, listCol("poststyles").map(s => opt(s.id, s.name || "My style"))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(s => opt(s.id, s.name)))); look.value = psStyles().some(s => s.id === f.look) ? f.look : "ink";
+    const how = bindText(h("input", {class:"in", id:"ps-how0", value:f.how, placeholder:"Optional: only photos with me in them, use the event photos…"}), v => { f.how = v; }, 0);
     const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0;
     const form = h("div", {class:"card stack sc-form", style:"gap:12px", id:"ps-form"},
       claudeGate("writing posts"),
+      !nPhotos ? h("div", {class:"banner"}, icon("image"), h("span", {class:"grow", text:"Your frames are built from your own photos. Add some to your Photo library first."}), btn("Add photos", {class:"btn sm primary", onclick:() => go("photos")})) : null,
       h("div", {class:"f"}, h("label", {for:"ps-topic", class:"big", text:format === "story" ? "What is the story sequence about?" : "What is the carousel about?"}), topic),
-      h("div", {class:"row2"}, fld("What it should do", goal, "ps-goal"), h("div", {class:"f"}, h("span", {class:"lbl", text:"Look"}), seg("look", STORY_STYLES.map(l => [l.id, l.name])))),
-      h("div", {class:"toolbar"}, PS.err ? h("span", {class:"err grow", "aria-live":"polite", text:PS.err}) : h("span", {class:"meta grow", text:PS.busy ? (apiOK() ? "Writing the slides…" : "Claude Code is writing it on your computer.") + (waited > 4 ? " " + waited + " s" : "") : PS_FORMATS[f.format].note + ". Written in your voice, drawn in your look."}),
-        btn("Start blank", {class:"btn ghost", id:"ps-blank", onclick:psBlank}, "pen"), btn(PS.busy ? "Writing…" : "Make the post", {class:"btn ai", id:"ps-go", disabled:PS.busy || !claudeOK(), onclick:psGenerate}, "wand")));
+      h("div", {class:"row2"}, fld("What it should do", goal, "ps-goal"), fld("Style", look, "ps-style", "You can change it or make your own after.")),
+      h("div", {class:"f"}, h("span", {class:"lbl", text:"How photos are chosen"}), seg("mode", PS_MODES.map(m => [m[0], m[1]])), how),
+      h("div", {class:"toolbar"}, PS.err ? h("span", {class:"err grow", "aria-live":"polite", text:PS.err}) : h("span", {class:"meta grow", text:PS.busy ? (PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "") : PS_FORMATS[format].note + ". " + nPhotos + " photo" + (nPhotos === 1 ? "" : "s") + " in your library."}),
+        btn("Start blank", {class:"btn ghost", id:"ps-blank", onclick:psBlank}, "pen"), btn(PS.busy ? "Making it…" : "Make it", {class:"btn ai", id:"ps-go", disabled:PS.busy || !claudeOK(), onclick:psGenerate}, "wand")));
     const decks = psDecks().filter(d => (d.format || "carousel") === format);
-    const grid = decks.length ? h("div", {class:"ps-grid"}, decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; render(); }},
-      psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:(PS_FORMATS[d.format] || PS_FORMATS.carousel).name + " · " + d.slides.length + " slides"}))))
-      : emptyState("Nothing here yet", "Type a topic above. You get the slides written and designed, ready to save and post.");
-    root.replaceChildren(pageHead(VIEW_META[PS_VIEW[format]].label, (format === "story" ? "Story frames" : "Carousels") + ", written from your Brain and your Brand map, and drawn in your look."), form, h("div", {class:"card-h", style:"margin-top:6px"}, h("h3", {text:format === "story" ? "Your story sequences" : "Your carousels"})), grid);
+    const grid = decks.length ? h("div", {class:"ps-grid"}, decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; render(); }}, psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:d.slides.length + " frames · " + psStyleOf(d).name}))))
+      : emptyState("Nothing here yet", "Type a topic above. The frames are written, matched to your photos and drawn in your style.");
+    root.replaceChildren(pageHead(VIEW_META[PS_VIEW[format]].label, (format === "story" ? "Story frames" : "Carousels") + " built from your own photos, written from your Brain, in your style."), form, h("div", {class:"card-h", style:"margin-top:6px"}, h("h3", {text:format === "story" ? "Your story sequences" : "Your carousels"})), grid);
     if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000);
   },
 }; }
-const PS_VIEW = {carousel:"carousels", story:"stories"};
 Views.carousels = psView("carousel"); Views.stories = psView("story");
+
 
 
 /* ---- 50-scripts.js ---- */
