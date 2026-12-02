@@ -3621,8 +3621,8 @@ function editCard(p){
     body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}),
       h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "queued"){
-    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : codeSeen() ? "Your editor picks this up as soon as your computer is on and awake." : "Install the editor on your computer first. It takes a minute, once."}),
-      h("div", {class:"toolbar"}, codeSeen() ? null : btn("Install the editor", {class:"btn primary", onclick:connectModal}, "plug"),
+    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : "The editor on your computer is not running, so this is waiting. Install it once (it takes a minute), or turn that computer on."}),
+      h("div", {class:"toolbar"}, codeActive() ? null : btn("Install the editor", {class:"btn primary", onclick:() => { CN.open = true; connectModal(); }}, "plug"),
         h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
     body = [h("p", {class:"prose", "data-progress":"1", text:p.progress || "Working"}), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
