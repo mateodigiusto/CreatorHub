@@ -2001,6 +2001,7 @@ function inviteFromUrl(){
   return true;
 }
 function mcpUrl(){ return BRAIN.url + "/mcp"; }
+function installLine(){ return "curl -fsSL " + new URL("install.sh", location.href).href + " | bash -s -- " + BRAIN.code; }
 function connectLine(){ return 'claude mcp add --transport http creatorhub --scope user ' + mcpUrl() + ' --header "Authorization: Bearer ' + BRAIN.code + '"'; }
 /* A link that opens Claude Code with the line already typed. The creator still presses Enter. */
 function claudeLink(folder){ return "claude-cli://open?" + (folder ? "cwd=" + encodeURIComponent(folder) + "&" : "") + "q=" + encodeURIComponent("Run my TheCreatorHub queue"); }
@@ -2196,21 +2197,21 @@ function connectPanel(onChange){
   }
   if (st === "soon"){ wrap.append(h("p", {class:"meta", id:"cn-soon", text:"Your invite is good. The connection for Claude Code is being switched on; this page turns on by itself when it is ready."})); return wrap; }
   const seen = codeSeen(), live = codeActive();
-  wrap.append(h("div", {class:"toolbar"}, live ? h("span", {class:"pill good", id:"cn-state"}, icon("check"), "Claude Code is connected") : seen ? h("span", {class:"pill neutral", id:"cn-state"}, icon("check"), "Claude Code is set up") : h("span", {class:"pill warn", id:"cn-state"}, h("span", {class:"spin"}), "Waiting for Claude Code"),
-    seen && !live ? h("span", {class:"meta", text:"Open it and say “run TheCreatorHub” when you have work waiting."}) : null));
+  wrap.append(h("div", {class:"toolbar"}, live ? h("span", {class:"pill good", id:"cn-state"}, icon("check"), "Your editor is connected") : seen ? h("span", {class:"pill neutral", id:"cn-state"}, icon("check"), "Your editor is set up") : h("span", {class:"pill warn", id:"cn-state"}, h("span", {class:"spin"}), "Waiting for your editor"),
+    seen && !live ? h("span", {class:"meta", text:"It starts by itself when your computer is on."}) : null));
   if (!seen || CN.open){
     wrap.append(h("ol", {class:"cn-steps"},
-      h("li", null, h("b", {text:"Get Claude Code."}), " It is part of the Claude desktop app and runs on your Claude plan. ", h("a", {href:"https://claude.com/download", target:"_blank", rel:"noopener", text:"Download Claude"}), "."),
-      h("li", null, h("b", {text:"Paste this line into Terminal once."}), " It links Claude Code to your TheCreatorHub.", copyBox("line", "Your connect line", connectLine(), "It contains your invite code. Don’t share it.")),
-      h("li", null, h("b", {text:"Open Claude Code and say “run TheCreatorHub”."}), " This page turns green by itself."),
-      h("li", {class:"alt"}, h("details", null, h("summary", {text:"Using the Claude desktop app without Terminal?"}), h("p", {class:"meta", text:"In Claude, open Customize, then Connectors, then Add custom connector. Name it TheCreatorHub and paste these two values."}), copyBox("url", "Server URL", mcpUrl()), copyBox("hdr", "Request header: Authorization", "Bearer " + BRAIN.code)))));
+      h("li", null, h("b", {text:"Open Terminal on your Mac."}), " Press Cmd and Space, type Terminal, press Enter."),
+      h("li", null, h("b", {text:"Paste this line and press Enter."}), " It installs TheCreatorHub editor. It takes about a minute, once.", copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
+      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. From then on you only use this app: the editor runs quietly on your computer and your footage never leaves it."),
+      h("li", {class:"alt"}, h("details", null, h("summary", {text:"Already use Claude Code? Connect that instead"}), h("p", {class:"meta", text:"Paste this line into Terminal, then open Claude Code and say “run TheCreatorHub”. Edits then run on your own Claude plan."}), copyBox("old", "Connect line", connectLine()), h("p", {class:"meta", text:"Or in the Claude desktop app: Customize, Connectors, Add custom connector, with these two values."}), copyBox("url", "Server URL", mcpUrl()), copyBox("hdr", "Request header: Authorization", "Bearer " + BRAIN.code)))));
   } else wrap.append(h("div", {class:"toolbar"}, btn("Show the connect steps", {class:"btn sm ghost", onclick:() => { CN.open = true; again(); }})));
   if (msg) wrap.append(msg);
   return wrap;
 }
 function connectModal(){
   const body = h("div", {class:"stack-s"}); let closed = false;
-  const draw = () => { if (closed) return; const a = document.activeElement; if (a && body.contains(a) && a.tagName === "INPUT" && body.firstChild) return; body.replaceChildren(aiKeyCard(draw), h("div", {class:"card stack-s"}, h("div", null, h("b", {text:"Claude Code, for editing your videos"}), h("div", {class:"meta", text:"Edits and reading Instagram run on your own computer, so your footage never leaves it."})), connectPanel(draw))); };
+  const draw = () => { if (closed) return; const a = document.activeElement; if (a && body.contains(a) && a.tagName === "INPUT" && body.firstChild) return; body.replaceChildren(aiKeyCard(draw), h("div", {class:"card stack-s"}, h("div", null, h("b", {text:"The editor on your computer"}), h("div", {class:"meta", text:"Edits run on your own computer, so your footage never leaves it and nothing is uploaded."})), connectPanel(draw))); };
   draw(); const un = onRender(draw); openModal({title:"Turn on the AI", body, onClose:() => { closed = true; un(); }});
 }
 /* The creator's own Claude API key: with it, scripts, Ask AI and analysis answer right here in the app.
@@ -3276,7 +3277,7 @@ function editorGate(){
   if (st === "soon") return h("div", {class:"banner", id:"ed-soon"}, icon("info"), h("span", {class:"grow", text:"The AI editor is being switched on. Set up your edit now; the Run button turns on by itself."}));
   if (st === "offline") return claudeGate("the editor");
   if (cloudReady()) return null;
-  if (st === "waiting" || (claudeOK() && !codeSeen())) return h("div", {class:"banner ai", id:"ed-connect"}, icon("info"), h("span", {class:"grow", text:"Edits run on your computer through Claude Code. Connect it once; it takes two minutes."}), btn("Connect Claude Code", {class:"btn sm primary", onclick:connectModal}));
+  if (st === "waiting" || (claudeOK() && !codeSeen())) return h("div", {class:"banner ai", id:"ed-connect"}, icon("info"), h("span", {class:"grow", text:"Edits run on your own computer, so nothing is uploaded. Install the editor once; it takes a minute."}), btn("Install the editor", {class:"btn sm primary", onclick:connectModal}));
   if (st === "nocode" || st === "denied") return claudeGate("the editor");
   return null;
 }
@@ -3499,9 +3500,9 @@ function editCard(p){
     body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}),
       h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "queued"){
-    body = [h("p", {class:"prose", text:codeActive() ? "Claude Code is connected and will pick this up in a moment." : codeSeen() ? "Open Claude Code and say “run TheCreatorHub”. It picks this up and starts editing." : "Connect Claude Code first, then say “run TheCreatorHub” in it."}),
-      h("div", {class:"toolbar"}, codeSeen() ? h("a", {class:"btn primary", href:claudeLink(p.folder), "data-open":"claude"}, icon("external"), "Open Claude Code") : btn("Connect Claude Code", {class:"btn primary", onclick:connectModal}, "plug"),
-        h("span", {class:"meta", text:"or type: run TheCreatorHub"}), h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
+    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : codeSeen() ? "Your editor picks this up as soon as your computer is on and awake." : "Install the editor on your computer first. It takes a minute, once."}),
+      h("div", {class:"toolbar"}, codeSeen() ? null : btn("Install the editor", {class:"btn primary", onclick:connectModal}, "plug"),
+        h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
     body = [h("p", {class:"prose", "data-progress":"1", text:p.progress || "Working"}), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
@@ -4917,7 +4918,7 @@ function connectionsSection(){
   const line = st === "connected" ? "Connected. Edits and scripts run through it." : st === "ready" ? "Set up. Open Claude Code when you have work for it." : st === "waiting" ? "Three steps, once. After that it just works." : st === "soon" ? "Your invite is good." : st === "nocode" ? "TheCreatorHub is invite only. Paste the code from your invite." : st === "denied" ? (why === "off" ? "This invite has been switched off." : "That invite isn’t valid.") : st === "absent" ? "Claude isn’t set up on this copy of TheCreatorHub." : st === "offline" ? "Couldn’t reach TheCreatorHub server." : "Checking…";
   return h("div", {class:"stack"},
     st === "absent" || st === "nocode" || st === "denied" ? null : aiKeyCard(() => render()),
-    h("div", {class:"card stack-s"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile", style:"--hue:var(--h-settings)"}, icon("terminal")), h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Claude Code, for editing your videos"}), h("div", {class:"meta", text:line}))), connectPanel(() => render())),
+    h("div", {class:"card stack-s"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile", style:"--hue:var(--h-settings)"}, icon("terminal")), h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"The editor on your computer"}), h("div", {class:"meta", text:line}))), connectPanel(() => render())),
     h("div", {class:"prose small"}, h("p", {text:"Scripts, Ask AI and analysis run on your Claude API key, right in the app. Video edits and reading Instagram run in Claude Code on your computer. What goes to TheCreatorHub’s server: your briefs, your style, your profile, the words you add and the numbers you load, so the AI gets the right instructions. Your API key is saved with your account, encrypted, and only ever passed on to Claude. Your video files never leave your computer."})));
 }
 function dataSection(){
