@@ -38,3 +38,6 @@ yarn-error.log*
 
 # Claude Code (planning/scratch outside the repo, but ignore if any leak in)
 .claude/
+
+# the live server function holds the private prompts and playbooks; this repo is public, so its source stays out of git
+creatorhub-app/supabase/functions/
