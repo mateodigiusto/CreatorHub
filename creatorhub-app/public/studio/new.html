@@ -99,39 +99,23 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .with .wrap{display:flex;align-items:center;gap:14px 34px;flex-wrap:wrap;justify-content:center}
 .with span{color:var(--faint);font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:9px}
 .with span i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:600 10px inherit;color:var(--muted);font-style:normal}
-/* the tools: a list that walks through the app as you scroll */
-.tools-track{position:relative}
-.tools{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:clamp(20px,4vw,64px);align-items:center}
-.tools-track.on .tools{position:sticky}
-.tlist{display:grid;gap:2px}
-.titem{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:16px;padding:12px 16px;transition:background .3s;border:1px solid transparent}
-.titem .th{display:flex;align-items:center;gap:14px}
-.titem .no{font-family:inherit;font-size:12px;color:var(--faint);width:22px}
-.titem .nm{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--muted);transition:color .3s}
-.titem .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
-.titem .more > .in{display:block;overflow:hidden;padding-left:36px}
-.titem .t{display:block;font-size:clamp(20px,2vw,26px);font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-top:8px;color:var(--ink)}
-.titem .p{display:block;color:var(--muted);font-size:15px;line-height:1.5;margin-top:10px;max-width:40ch}
-.titem .tag{display:block;margin-top:12px;padding-bottom:6px}
-.titem.on{background:rgba(255,255,255,.045);border-color:var(--line)}
-.titem.on .nm{color:var(--ink)}
-.titem.on .more{grid-template-rows:1fr}
-.titem:hover:not(.on) .nm{color:var(--ink)}
-.stage{position:relative}
-.win{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);background:var(--panel);box-shadow:0 0 0 6px rgba(255,255,255,.03),0 60px 140px -50px rgba(255,255,255,.16)}
-.win .bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 14px;background:var(--panel-2);border-bottom:1px solid var(--line)}
-.win .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.win .bar i:nth-child(2){background:#febc2e}.win .bar i:nth-child(3){background:#28c840}
-.win .bar span{margin:0 auto;transform:translateX(-25px)}
-.win .shots{position:relative;aspect-ratio:1440/900}
-.win .shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transform:scale(1.02);transition:opacity .55s var(--ease),transform .9s var(--ease)}
-.win .shots img.on{opacity:1;transform:none}
-.tchips{display:none;gap:6px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
-.tchips::-webkit-scrollbar{display:none}
-.tchips button{all:unset;flex:none;cursor:pointer;font-size:13.5px;padding:9px 14px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
-.tchips button.on{background:#fff;color:#09090a;border-color:#fff}
-.tnote{display:none;color:var(--muted);font-size:15px;line-height:1.5;margin-top:14px;min-height:3em}
+/* features: one compact grid, the editor card carries the only app screen */
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px);text-align:left}
+.feat{--pad:clamp(18px,2.4vw,28px);position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));padding:var(--pad);overflow:hidden;transition:transform .35s var(--ease),border-color .3s,box-shadow .35s var(--ease)}
+.feat:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28);box-shadow:0 30px 60px -36px rgba(255,255,255,.3)}
+.feat.big{grid-column:span 2;grid-row:span 2;padding-bottom:0}
+.feat.wide{grid-column:span 2}
+.feat-t h3{font-size:14px;color:var(--muted);font-weight:500;margin-top:8px}
+.feat-t .t{font-size:clamp(19px,1.8vw,24px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:6px;text-wrap:balance}
+.feat.big .feat-t .t{font-size:clamp(24px,2.6vw,34px)}
+.feat-t .p{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:10px;max-width:44ch}
+.feat-shot{margin:auto calc(-1 * var(--pad)) 0 0;padding-top:22px;align-self:stretch}
+.feat-shot img{width:100%;margin-left:12%;border-radius:12px 0 0 0;border:1px solid var(--line-2);border-right:0;border-bottom:0;box-shadow:0 40px 90px -40px rgba(255,255,255,.18);transition:transform .6s var(--ease)}
+.feat.big:hover .feat-shot img{transform:translate(-6px,-6px)}
+@media (max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.feat.big{grid-row:auto}}
+@media (max-width:560px){.feats{grid-template-columns:1fr}.feat.big,.feat.wide{grid-column:auto}}
 /* one video in, a week of content out: the pieces fall into place */
-.puzzle{position:relative;height:280vh}
+.puzzle{position:relative;height:220vh}
 .puzzle .pin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .puzzle .head{text-align:center;margin-bottom:clamp(18px,3vh,36px)}
 .puzzle h2{font-size:clamp(30px,4.4vw,56px)}
@@ -173,7 +157,9 @@ header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 .proj{all:unset;display:block;cursor:pointer;flex:none;scroll-snap-align:start}
 .proj .pic{display:block;position:relative;border-radius:18px;overflow:hidden;background:#0c1018;height:clamp(260px,38vw,400px);aspect-ratio:16/9;border:1px solid var(--line)}
 .proj.tall .pic{aspect-ratio:9/16}
-.proj img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.proj img,.proj video{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.proj video{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.proj video.on{opacity:1}
 .proj:hover img{transform:scale(1.03)}
 .proj .pl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:#fff;color:#0c1018;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
 .proj .pl svg{width:18px;height:18px;margin-left:2px;fill:currentColor;stroke:none}
@@ -215,21 +201,9 @@ dialog.lb p a{text-decoration:underline;text-underline-offset:4px;color:#fff}
 .book{margin:clamp(28px,4vw,44px) auto 0;max-width:980px;border-radius:26px;padding:clamp(24px,3.4vw,38px);display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;text-align:left;background:radial-gradient(60% 140% at 6% 50%,rgba(255,255,255,.1),transparent 72%),var(--panel);border:1px solid var(--line)}
 .book h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;letter-spacing:-.035em;margin:0;line-height:1.1}
 .book p{color:var(--muted);font-size:14.5px;margin-top:6px}
-/* connectors: tiles that pop out under the mouse */
-.cxgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,48px)}
-.cx{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:20px;text-align:left;display:grid;gap:4px;transition:transform .35s var(--ease),border-color .25s,box-shadow .35s var(--ease)}
-.cx i{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;font:600 13px/1 inherit;font-style:normal;color:var(--ink);margin-bottom:12px;transition:transform .35s var(--ease),background .25s}
-.cx b{font-size:15.5px;letter-spacing:-.02em;font-weight:600}
-.cx span{color:var(--muted);font-size:13.5px;line-height:1.45;max-height:0;opacity:0;overflow:hidden;transition:max-height .4s var(--ease),opacity .3s}
-.cx:hover{transform:translateY(-6px) scale(1.03);border-color:rgba(255,255,255,.3);box-shadow:0 30px 60px -30px rgba(255,255,255,.25);z-index:1}
-.cx:hover i{transform:scale(1.1) rotate(-4deg);background:#fff;color:#09090a}
-.cx:hover span{max-height:4em;opacity:1}
-.titem{transition:background .3s,transform .35s var(--ease),border-color .3s}
-.titem:hover:not(.on){background:rgba(255,255,255,.035);transform:translateX(6px)}
 .pc img{transition:transform .5s var(--ease)}
 .pc[data-video]:hover img{transform:scale(1.05)}
 .pc.card:hover{border-color:rgba(255,255,255,.3)}
-@media (max-width:980px){.cxgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.cx span{max-height:none;opacity:1}}
 /* faq */
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(28px,6vw,88px);align-items:start}
 .faq .left p{color:var(--muted);margin:18px 0 16px}
@@ -280,18 +254,53 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 .ap-row .ap-back{margin-top:0}
 .ap-acts{display:flex;align-items:center;gap:16px}.ap-acts .ap-back{white-space:nowrap}
 .fine{margin-top:18px;color:var(--faint);font-size:12.5px}
-.ap-cal{height:min(680px,calc(100dvh - 200px));border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line)}
-.ap-cal iframe{width:100%;height:100%;border:0}
+/* the booking calendar: three panes, our own look, static hours */
+dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
+.cal{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.8fr);border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.02);overflow:hidden}
+.cal > div{padding:clamp(18px,2.6vw,30px);min-width:0}
+.cal > div + div{border-left:1px solid var(--line)}
+.cal-brand{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+.cal-info .ap-q{margin-bottom:16px}
+.cal-meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin-top:8px}
+.cal-meta svg{width:18px;height:18px;flex:none}
+.cal-p{color:var(--muted);font-size:15px;line-height:1.5;margin-top:18px}
+.cal-h{display:block;margin-top:22px;font-size:15px}
+.cal-list{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.45;display:grid;gap:8px}
+.cal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.cal-top b{font-size:18px;letter-spacing:-.02em}
+.cal-nav{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;color:var(--muted)}
+.cal-nav:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.cal-nav[disabled]{opacity:.3;cursor:default}
+.cal-nav svg{width:16px;height:16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 2px;text-align:center}
+.cal-grid .wd{font-size:13px;color:var(--muted);padding:6px 0 10px}
+.cal-grid button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;height:52px;display:grid;place-items:center;font-weight:600;font-size:15px;border-radius:50%;width:48px;margin:0 auto;color:var(--ink)}
+.cal-grid button::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.cal-grid button:hover{background:rgba(255,255,255,.08)}
+.cal-grid button[disabled]{cursor:default;color:var(--faint);font-weight:400}
+.cal-grid button[disabled]::after{display:none}
+.cal-grid button.today{box-shadow:inset 0 0 0 1px var(--line-2)}
+.cal-grid button.on{background:var(--ink);color:#09090a}
+.cal-grid button.on::after{display:none}
+.cal-tz{display:flex;align-items:center;gap:10px;margin-top:18px;color:var(--muted)}
+.cal-tz svg{width:18px;height:18px;flex:none}
+.cal-tz select{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:12px;padding:11px 14px;color-scheme:dark}
+.cal-day b{display:block;font-size:17px;letter-spacing:-.02em;margin-bottom:14px}
+.cal-slots{display:grid;gap:8px;max-height:420px;overflow:auto;padding-right:2px;scrollbar-width:thin}
+.cal-slots button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:14px;border:1px solid var(--line-2);border-radius:14px;font-weight:600;font-size:15.5px;transition:border-color .15s,background .15s,transform .2s var(--ease)}
+.cal-slots button:hover{border-color:var(--ink);transform:translateY(-1px)}
+.cal-slots button.on{background:var(--ink);color:#09090a;border-color:var(--ink)}
+.cal-slots .go{display:block;margin-top:4px;padding:14px;border-radius:14px;background:#fff;color:#09090a;font-weight:700;text-align:center;text-decoration:none}
+.cal-slots p{color:var(--muted);font-size:14.5px}
+@media (max-width:900px){.cal{grid-template-columns:1fr}.cal > div + div{border-left:0;border-top:1px solid var(--line)}.cal-slots{max-height:none;grid-template-columns:repeat(3,1fr)}.cal-slots .go,.cal-slots p{grid-column:1 / -1}.cal-info{display:none}}
 @media (max-width:980px){
   header.nav nav{display:none}header.nav .login{margin-left:auto}
-  .tools{grid-template-columns:1fr;gap:18px}
-  .tlist{display:none}.tchips{display:flex}.tnote{display:block}
   .sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .faq{grid-template-columns:1fr}
   .fgrid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:760px){
-  .puzzle{height:240vh}
+  .puzzle{height:200vh}
   .pz{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"raw raw" "edit edit" "r1 r2" "cap ttl" "pln pln";grid-auto-rows:clamp(74px,11vh,110px);gap:8px;max-width:420px}
   .pz .pz-r3,.pz .pz-rep{display:none}
   .pc .lb{font-size:11px;padding:4px 8px}
@@ -321,9 +330,9 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 <body>
 <header class="nav" id="nav"><div class="wrap">
   <a class="wm" href="#top" aria-label="The Creator Hub, back to top">The <b>Creator</b>Hub</a>
-  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#connectors">Works with</a><a href="#faq">FAQ</a></nav>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a></nav>
   <a class="login" href="app/index.html">Log in</a>
-  <button type="button" class="btn glow sm" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button type="button" class="btn glow sm" data-apply>Book a 20-min call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></header>
 
 <main>
@@ -335,36 +344,21 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
     <span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i><span>Watch how it works</span></span>
   </button>
   <p class="under" id="film-msg" hidden>This video did not load here. <a href="https://www.mdgeditor.com/#top" rel="noopener">Watch it on mdgeditor.com</a></p>
-  <div class="cta hero-cta"><button type="button" class="btn glow" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn line" data-apply>Book a demo</button></div>
-  <p class="under">Set up with you on a short call. Already have an account? <a href="app/index.html">Log in</a>.</p>
+  <div class="cta hero-cta"><button type="button" class="btn glow" data-apply>Book a 20-min call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn line" href="#features">See what it does</a></div>
+  <p class="under">A 20-minute call on how this works for you. Works with Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut and HyperFrames.</p>
 </div></section>
 
 <section class="sec" id="features"><div class="wrap">
   <div class="rv"><p class="kicker mono"><i></i>Features</p><h2 class="display">From the raw file<br>to the post.</h2></div>
-  <div class="tools-track" id="tools-track"><div class="tools" id="tools-box">
-    <div class="tlist" role="tablist" aria-label="Features" id="tlist">
-      <button type="button" class="titem" role="tab" data-shot="editor"><span class="th"><span class="no">01</span><span class="nm">AI auto editing</span></span><span class="more"><span class="in"><span class="t">Say it. It edits.</span><span class="p">Add clips or paste a link, pick a style, choose what you want: cut the pauses, captions, reels, motion graphics. Press Run. It lands as a real timeline in your editing app.</span><span class="tag mono">Premiere · Resolve · Final Cut · CapCut</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="edits"><span class="th"><span class="no">02</span><span class="nm">Clipping</span></span><span class="more"><span class="in"><span class="t">One video. Many reels.</span><span class="p">It finds the strongest moments in a long video and cuts each one into a vertical reel with its own hook, ready to post. Ask for changes in plain words.</span><span class="tag mono">9:16 · hooks · ready to post</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="brief"><span class="th"><span class="no">03</span><span class="nm">Captions, graphics &amp; sound</span></span><span class="more"><span class="in"><span class="t">Built for the feed.</span><span class="p">Captions on every line, titles and word pops built around what you say, and sound effects and music that land on every cut.</span><span class="tag mono">Captions · Titles · SFX · Music</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="styles"><span class="th"><span class="no">04</span><span class="nm">Styles</span></span><span class="more"><span class="in"><span class="t">Your look, saved once.</span><span class="p">Ten ready looks, from Big Caps to Apple UI, Real Estate and Podcast. Or describe your own. Every edit after that follows it.</span><span class="tag mono">10 styles · yours on top</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="planner"><span class="th"><span class="no">05</span><span class="nm">Planner &amp; scripts</span></span><span class="more"><span class="in"><span class="t">Idea to posted, on one board.</span><span class="p">Type an idea and get three hooks and every beat. Drag the card to the day it goes out and the week is planned.</span><span class="tag mono">Ideas · Scripts · Scheduled</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="performance"><span class="th"><span class="no">06</span><span class="nm">Analytics</span></span><span class="more"><span class="in"><span class="t">Know what worked. Do more of it.</span><span class="p">Your Instagram numbers as charts, a plain read of what to post next, and a report you can save as a PDF.</span><span class="tag mono">Instagram · PDF reports</span></span></span></button>
-      <button type="button" class="titem" role="tab" data-shot="academy"><span class="th"><span class="no">07</span><span class="nm">Academy &amp; Ask AI</span></span><span class="more"><span class="in"><span class="t">From first login to finished video.</span><span class="p">22 short lessons, and an assistant that answers questions about your footage, your grade or the app on the spot.</span><span class="tag mono">22 lessons · answers on the spot</span></span></span></button>
-    </div>
-    <div class="stage">
-      <div class="tchips" id="tchips" role="tablist" aria-label="Tools"></div>
-      <figure class="win rv" style="margin:0"><div class="bar"><i></i><i></i><i></i><span class="mono">app.thecreatorhub.app</span></div><div class="shots" id="shots">
-        <img src="img/app-editor.jpg" width="1440" height="900" alt="The AI Editor: your clips, what you want, a style" data-shot="editor" class="on">
-        <img src="img/app-edits.jpg" width="1440" height="900" alt="Your edits: reels cut from one video" data-shot="edits" loading="lazy">
-        <img src="img/app-brief.jpg" width="1440" height="900" alt="The brief: captions, graphics and sound" data-shot="brief" loading="lazy">
-        <img src="img/app-styles.jpg" width="1440" height="900" alt="Styles" data-shot="styles" loading="lazy">
-        <img src="img/app-planner.jpg" width="1440" height="900" alt="Planner" data-shot="planner" loading="lazy">
-        <img src="img/app-performance.jpg" width="1440" height="900" alt="Analytics" data-shot="performance" loading="lazy">
-        <img src="img/app-academy.jpg" width="1440" height="900" alt="Academy" data-shot="academy" loading="lazy">
-      </div></figure>
-      <p class="tnote" id="tnote"></p>
-    </div>
-  </div></div>
+  <div class="feats">
+    <article class="feat big rv"><div class="feat-t"><span class="mono">01</span><h3>AI auto editing</h3><p class="t">Say it. It edits.</p><p class="p">Add clips or paste a link, pick a style, choose what you want: cut the pauses, captions, reels, motion graphics. Press Run. It lands as a real timeline in your editing app.</p></div><figure class="feat-shot"><img src="img/app-editor.jpg" width="1440" height="900" alt="The AI Editor: your clips, what you want, a style" loading="lazy"></figure></article>
+    <article class="feat  rv"><div class="feat-t"><span class="mono">02</span><h3>Clipping</h3><p class="t">One video. Many reels.</p><p class="p">It finds the strongest moments in a long video and cuts each one into a vertical reel with its own hook, ready to post. Ask for changes in plain words.</p></div></article>
+    <article class="feat  rv"><div class="feat-t"><span class="mono">03</span><h3>Captions, graphics &amp; sound</h3><p class="t">Built for the feed.</p><p class="p">Captions on every line, titles and word pops built around what you say, and sound effects and music that land on every cut.</p></div></article>
+    <article class="feat  rv"><div class="feat-t"><span class="mono">04</span><h3>Styles</h3><p class="t">Your look, saved once.</p><p class="p">Ten ready looks, from Big Caps to Apple UI, Real Estate and Podcast. Or describe your own. Every edit after that follows it.</p></div></article>
+    <article class="feat  rv"><div class="feat-t"><span class="mono">05</span><h3>Planner &amp; scripts</h3><p class="t">Idea to posted, on one board.</p><p class="p">Type an idea and get three hooks and every beat. Drag the card to the day it goes out and the week is planned.</p></div></article>
+    <article class="feat wide rv"><div class="feat-t"><span class="mono">06</span><h3>Analytics</h3><p class="t">Know what worked. Do more of it.</p><p class="p">Your Instagram numbers as charts, a plain read of what to post next, and a report you can save as a PDF.</p></div></article>
+    <article class="feat wide rv"><div class="feat-t"><span class="mono">07</span><h3>Academy &amp; Ask AI</h3><p class="t">From first login to finished video.</p><p class="p">22 short lessons, and an assistant that answers questions about your footage, your grade or the app on the spot.</p></div></article>
+  </div>
 </div></section>
 
 <section class="puzzle" id="puzzle" aria-label="One video in, a week of content out"><div class="pin"><div class="wrap">
@@ -384,7 +378,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 </div></div></section>
 
 <section class="dark" id="projects"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Showcase</p><h2 class="display">The best videos,<br>made with The Creator Hub.</h2><p class="lede">SaaS videos, VSLs, reels and ads, all edited in The Creator Hub. Tap any one to watch it with sound.</p></div>
+  <div class="rv"><p class="kicker mono"><i></i>Showcase</p><h2 class="display">Videos made with<br>The Creator Hub.</h2><p class="lede">SaaS videos, VSLs, reels and ads. They play as you scroll by. Hover to pause, tap to watch with sound.</p></div>
   <div class="railwrap">
     <div class="rail" id="rail" tabindex="0" aria-label="Projects. Scroll sideways."><button type="button" class="proj" data-video="https://www.mdgeditor.com/media/opener/film.mp4" data-title="SaaS product video"><span class="pic"><img src="media/p-launch.jpg" width="1920" height="1080" loading="lazy" alt="SaaS product video, motion graphics"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>SaaS product video</b><span>Motion graphics</span></span></button><button type="button" class="proj tall" data-video="media/w-lennard.mp4" data-title="Reel"><span class="pic"><img src="media/w-lennard.jpg" width="720" height="1280" loading="lazy" alt="Reel, vox collage style"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>Reel</b><span>Vox collage style</span></span></button><button type="button" class="proj" data-video="media/w-james-intro.mp4" data-title="VSL intro"><span class="pic"><img src="media/w-james-intro.jpg" width="1280" height="720" loading="lazy" alt="VSL intro, cinematic titles"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>VSL intro</b><span>Cinematic titles</span></span></button><button type="button" class="proj tall" data-video="https://www.mdgeditor.com/media/projects/bakery.mp4" data-title="Real estate ad"><span class="pic"><img src="media/p-bakery.jpg" width="540" height="960" loading="lazy" alt="Real estate ad, property developer"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>Real estate ad</b><span>Property developer</span></span></button><button type="button" class="proj" data-video="https://www.mdgeditor.com/media/full/serge.mp4" data-title="VSL"><span class="pic"><img src="media/p-serge.jpg" width="1280" height="720" loading="lazy" alt="VSL, AI automation"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span><span class="cap"><b>VSL</b><span>AI automation</span></span></button></div>
     <button type="button" class="railbtn prev" id="rail-prev" aria-label="Scroll back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="railbtn next" id="rail-next" aria-label="Scroll to more projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -393,22 +387,16 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 </div></section>
 
 <section class="sec center" id="pricing"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Get started</p><h2 class="display">One plan. Everything in it.</h2></div>
+  <div class="rv"><p class="kicker mono"><i></i>Get started</p><h2 class="display">One plan. Everything in it.</h2><p class="lede" style="margin-top:16px">It starts with a 20-minute call on how this works for you.</p></div>
   <div class="plans rv"><div class="plan"><span class="mono">The Creator Hub</span>
     <div class="nm">Everything, one login</div><div class="sm">For creators, personal brands, businesses and teams. We set it up with you on a short call and finish your first edit together.</div>
     <ul><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>The AI editor: long-form, reels, motion graphics, sound</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Styles, planner, scripts, numbers and the Academy</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Your style on every edit</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>1:1 onboarding call</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Every future update</span></li></ul>
-    <div class="acts"><button type="button" class="btn glow" data-apply>Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
-  <div class="book rv" id="book"><div><h2>See it on your own footage.</h2><p>A few quick questions, then pick a time for a live demo.</p></div><button type="button" class="btn line" data-apply><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg> Book a demo</button></div>
-</div></section>
-
-<section class="sec center" id="connectors"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Works with</p><h2 class="display">Plugs into what you already use.</h2><p class="lede" style="margin-top:16px">Nothing to replace. The Creator Hub sits next to your editing app, your drive and your Instagram.</p></div>
-  <div class="cxgrid"><div class="cx rv"><i>Pr</i><b>Premiere Pro</b><span>The edit lands as a real timeline.</span></div><div class="cx rv d1"><i>Re</i><b>DaVinci Resolve</b><span>Same timeline, same cuts, in Resolve.</span></div><div class="cx rv d2"><i>FC</i><b>Final Cut Pro</b><span>Every cut is a clip you can move.</span></div><div class="cx rv d3"><i>CC</i><b>CapCut</b><span>For the phone-first creators.</span></div><div class="cx rv"><i>HF</i><b>HyperFrames</b><span>Edits with no editing app at all.</span></div><div class="cx rv d1"><i>IG</i><b>Instagram</b><span>Your numbers, and what to post next.</span></div><div class="cx rv d2"><i>GD</i><b>Google Drive</b><span>Paste a link, no upload to us.</span></div><div class="cx rv d3"><i>AI</i><b>Your API key</b><span>Scripts, Ask AI and analysis run on it.</span></div></div>
+    <div class="acts"><button type="button" class="btn glow" data-apply>Book a 20-min call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="fine" style="margin:4px 0 0;text-align:center">Or send one raw video first and we go through the edit on the call.</p></div></div></div>
 </div></section>
 
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
-  <div class="left rv"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn line" data-apply>Book a demo</button></div>
-  <div class="rv d1"><details><summary>Can I try it first?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Send a link to one raw video and say what you want done. We run it through The Creator Hub and send you the finished edit in a couple of days.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You say what you want in plain words, the way you would brief an editor. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>What do I need to run it?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>A Mac or a Windows computer. It works with Premiere Pro, DaVinci Resolve, Final Cut Pro and CapCut, or with no editing app at all. We set it up with you on the onboarding call.</p></details><details><summary>Can it edit in my style?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Your style (fonts, colours, captions and the way you like your cuts) is saved once and used on every video.</p></details><details><summary>Is my footage private?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. The Creator Hub edits on your own computer, so your footage is never uploaded to us. If you send a video to try it, only the MDG team opens it.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price on the call, once we know what you make and how much you edit.</p></details><details><summary>How do I log in?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Open your invite link once and you are in. After that, Log in on this page takes you back to your workspace in the same browser.</p></details></div>
+  <div class="left rv"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn line" data-apply>Book a 20-min call</button></div>
+  <div class="rv d1"><details><summary>Can I try it first?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Send a link to one raw video and say what you want done. We run it through The Creator Hub and send you the finished edit in a couple of days.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You say what you want in plain words, the way you would brief an editor. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>Is my footage private?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. The Creator Hub edits on your own computer, so your footage is never uploaded to us. If you send a video to try it, only the MDG team opens it.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price on the call, once we know what you make and how much you edit.</p></details></div>
 </div></section>
 </main>
 
@@ -416,7 +404,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
   <div class="fgrid">
     <div><a class="wm" href="#top">The <b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
     <div><h4>Product</h4><a href="#features">Features</a><a href="#projects">Showcase</a><a href="videos/index.html">All videos</a><a href="#faq">FAQ</a></div>
-    <div><h4>Get started</h4><a href="#pricing">Get started</a><a href="#book" data-apply>Book a demo</a><a href="app/index.html">Log in</a></div>
+    <div><h4>Get started</h4><a href="#pricing" data-apply>Book a 20-min call</a><a href="app/index.html">Log in</a></div>
     <div><h4>Contact</h4><a href="mailto:mateo@mdg-growth.com">mateo@mdg-growth.com</a><a href="https://instagram.com/MateoDiGiusto" rel="noopener">Instagram</a><a href="https://www.mdgeditor.com" rel="noopener">mdgeditor.com</a></div>
   </div>
   <div class="legal"><span>© 2026 MDG Growth LLC.</span><span>Plan · Create · Analyze · Grow</span></div>
@@ -424,7 +412,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 
 <dialog class="win-dlg ap" id="apply-dlg" aria-labelledby="ap-t"><div class="dlg-in">
   <button type="button" class="x dlg-x" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">Try The Creator Hub on your own footage.</h2><p class="lede">A few quick questions. Send one video if you want an edit back, then pick a time.</p>
+  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">A 20-minute call on how this works for you.</h2><p class="lede">A few quick questions, one video if you want an edit back, then pick a time.</p>
     <div class="cta"><button type="button" class="btn glow" data-go="0">Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn line" data-close>Not now</button></div></div>
   <div class="ap-step" data-step="0" hidden><p class="ap-n">Question 1 of 6</p><h2 class="ap-q">Who is this for?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="who" data-val="Me, a creator or personal brand">Me, a creator or personal brand</button><button type="button" class="ap-o" data-key="who" data-val="My business">My business</button><button type="button" class="ap-o" data-key="who" data-val="A brand or company">A brand or company</button><button type="button" class="ap-o" data-key="who" data-val="My agency or my clients">My agency or my clients</button></div></div><div class="ap-step" data-step="1" hidden><p class="ap-n">Question 2 of 6</p><h2 class="ap-q">What should it edit for you?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="makes" data-val="Reels and short-form">Reels and short-form</button><button type="button" class="ap-o" data-key="makes" data-val="YouTube videos">YouTube videos</button><button type="button" class="ap-o" data-key="makes" data-val="Podcasts">Podcasts</button><button type="button" class="ap-o" data-key="makes" data-val="Ads and VSLs">Ads and VSLs</button><button type="button" class="ap-o" data-key="makes" data-val="A mix of these">A mix of these</button></div><button type="button" class="ap-back" data-go="0">Back</button></div><div class="ap-step" data-step="2" hidden><p class="ap-n">Question 3 of 6</p><h2 class="ap-q">How many videos do you post a week?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="volume" data-val="1 or 2">1 or 2</button><button type="button" class="ap-o" data-key="volume" data-val="3 to 5">3 to 5</button><button type="button" class="ap-o" data-key="volume" data-val="6 to 10">6 to 10</button><button type="button" class="ap-o" data-key="volume" data-val="More than 10">More than 10</button></div><button type="button" class="ap-back" data-go="1">Back</button></div><div class="ap-step" data-step="3" hidden><p class="ap-n">Question 4 of 6</p><h2 class="ap-q">How do they get edited today?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="editor" data-val="I edit them myself">I edit them myself</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an editor">I pay an editor</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an agency">I pay an agency</button><button type="button" class="ap-o" data-key="editor" data-val="They don't get edited yet">They don't get edited yet</button></div><button type="button" class="ap-back" data-go="2">Back</button></div>
   <form class="ap-step" data-step="4" id="ap-vid" hidden novalidate><p class="ap-n">Question 5 of 6</p><h2 class="ap-q" style="margin-bottom:8px">Want an edit back on one video?</h2><p class="fine" style="margin:0 0 16px;font-size:14px">Paste a link to one raw video. We run it through The Creator Hub and send you the finished edit in a couple of days.</p>
@@ -441,7 +429,24 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
     <p class="ap-err" id="ap-err" role="alert"></p>
     <div class="ap-row"><button type="button" class="ap-back" data-go="4">Back</button><button type="submit" class="btn glow" id="ap-send">See the times <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
     <p class="fine" style="margin-top:12px">Your answers go to the MDG team only.</p></form>
-  <div class="ap-step" data-step="cal" hidden><h2 class="ap-q" id="ap-cal-t" style="margin-bottom:4px">Pick a time to get set up.</h2><p class="fine" style="margin:0 0 12px">You start with a short call where we set it up with you. Your name and email are filled in. <a id="ap-cal-link" href="https://calendly.com/mateo-digiusto1/30min" target="_blank" rel="noopener">Open the calendar in a new tab</a></p><div class="ap-cal" id="ap-cal"></div></div>
+  <div class="ap-step cal-step" data-step="cal" hidden>
+    <div class="cal">
+      <div class="cal-info"><span class="cal-brand">The Creator Hub</span><h2 class="ap-q" id="ap-cal-t">How this works for you</h2>
+        <p class="cal-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>20 minutes</p>
+        <p class="cal-meta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg>Google Meet, link in your confirmation</p>
+        <p class="cal-p" id="ap-cal-p">We set The Creator Hub up with you and finish your first edit together.</p>
+        <b class="cal-h">What we go through</b>
+        <ol class="cal-list"><li>You: what you make, how it gets edited today, where you want it (7 min)</li><li>Me: the app on screen, on your kind of video (8 min)</li><li>Your questions and next steps (5 min)</li></ol>
+      </div>
+      <div class="cal-month">
+        <div class="cal-top"><b id="cal-title"></b><span><button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="cal-nav" id="cal-next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></span></div>
+        <div class="cal-grid" id="cal-grid" role="grid" aria-label="Pick a day"></div>
+        <label class="cal-tz"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="cal-tz" aria-label="Time zone"></select></label>
+      </div>
+      <div class="cal-day"><b id="cal-dayt">Pick a day</b><div class="cal-slots" id="cal-slots"></div></div>
+    </div>
+    <p class="fine" style="margin:14px 0 0">Pick a time and confirm it on the next screen. Your name and email are already filled in. <a id="ap-cal-link" href="https://calendly.com/mateo-digiusto1/30min" target="_blank" rel="noopener">Or open the calendar in a new tab</a>.</p>
+  </div>
 </div></dialog>
 
 <dialog class="lb" id="lb" aria-label="Video"><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><video controls playsinline preload="none"></video><p hidden>This video did not load here. <a href="https://www.mdgeditor.com/#projects" rel="noopener">Watch it on mdgeditor.com</a></p></dialog>
@@ -477,34 +482,6 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
   var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }); }, { rootMargin: "0px 0px -10% 0px" });
   document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
 
-  // the tools: the block stays put while the page scrolls and the scroll walks through the tools, one after the other.
-  // A click scrolls to that tool's place. Phones get a row of chips above the screen instead.
-  var track = document.getElementById("tools-track"), box = document.getElementById("tools-box"), items = [].slice.call(document.querySelectorAll(".titem")), shots = [].slice.call(document.querySelectorAll("#shots img")), chips = document.getElementById("tchips"), tnote = document.getElementById("tnote");
-  var wide = matchMedia("(min-width: 981px)"), cur = -1, top = 0;
-  var step = function () { return Math.round(vh() * 0.42); };
-  items.forEach(function (it, i) {
-    var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "tab"); b.textContent = it.querySelector(".nm").textContent; b.addEventListener("click", function () { pick(i); }); chips.appendChild(b);
-    it.addEventListener("click", function () { if (!wide.matches) return pick(i); goTo(track.getBoundingClientRect().top + scrollY - top + i * step() + 2); });
-  });
-  function pick(n) {
-    cur = n;
-    items.forEach(function (it, i) { it.classList.toggle("on", i === n); it.setAttribute("aria-selected", String(i === n)); });
-    shots.forEach(function (s, i) { s.classList.toggle("on", i === n); });
-    [].forEach.call(chips.children, function (c, i) { c.classList.toggle("on", i === n); c.setAttribute("aria-selected", String(i === n)); if (i === n && !wide.matches) c.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" }); });
-    tnote.textContent = items[n].querySelector(".t").textContent + " " + items[n].querySelector(".p").textContent;
-  }
-  function layout() {
-    track.classList.toggle("on", wide.matches);
-    if (!wide.matches) { track.style.height = ""; box.style.top = ""; return; }
-    top = Math.max(84, Math.round((vh() - box.offsetHeight) / 2));
-    box.style.top = top + "px";
-    track.style.height = (box.offsetHeight + step() * items.length) + "px";
-  }
-  function follow() {
-    if (!wide.matches) return;
-    var n = Math.min(items.length - 1, Math.max(0, Math.floor((top - track.getBoundingClientRect().top) / step())));
-    if (n !== cur) pick(n);
-  }
 
   // one video in, a week of content out: the pieces start scattered above the page and fall into the grid as you scroll
   var puzzle = document.getElementById("puzzle"), pieces = [].slice.call(document.querySelectorAll(".pc"));
@@ -514,7 +491,7 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
     var r = puzzle.getBoundingClientRect(), span = r.height - vh();
     var p = Math.min(1, Math.max(0, -r.top / span));
     pieces.forEach(function (pc, i) {
-      var s = i * 0.07, k = Math.min(1, Math.max(0, (p - s) / 0.42)), e = ease(k), inv = 1 - e;
+      var s = i * 0.06, k = Math.min(1, Math.max(0, (p - s) / 0.4)), e = ease(k), inv = 1 - e;
       // a little bounce as the piece lands
       var land = k > 0.86 && k < 1 ? Math.sin((k - 0.86) / 0.14 * Math.PI) * 6 : 0;
       pc.style.transform = "translate(calc(" + pc.style.getPropertyValue("--x") + " * " + inv.toFixed(4) + "), calc(" + pc.style.getPropertyValue("--y") + " * " + inv.toFixed(4) + " + " + land.toFixed(2) + "px)) rotate(calc(" + pc.style.getPropertyValue("--r") + " * " + inv.toFixed(4) + "))";
@@ -534,13 +511,11 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
 
   var lastY = -1;
   function frame() {
-    if (scrollY !== lastY) { lastY = scrollY; nav.classList.toggle("solid", scrollY > 12); follow(); fall(); parallax(); }
+    if (scrollY !== lastY) { lastY = scrollY; nav.classList.toggle("solid", scrollY > 12); fall(); parallax(); }
     requestAnimationFrame(frame);
   }
-  pick(0); layout(); fall(); requestAnimationFrame(frame);
-  addEventListener("resize", function () { layout(); follow(); fall(); });
-  wide.addEventListener("change", function () { layout(); follow(); });
-  if (document.fonts) document.fonts.ready.then(layout);
+  fall(); requestAnimationFrame(frame);
+  addEventListener("resize", fall);
 
   // the film plays in place
   film.addEventListener("click", function () {
@@ -555,16 +530,32 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
   rp.addEventListener("click", function () { rail.scrollBy({ left: -rail.clientWidth * .8, behavior: "smooth" }); });
   rn.addEventListener("click", function () { rail.scrollBy({ left: rail.clientWidth * .8, behavior: "smooth" }); });
   rail.addEventListener("scroll", railState, { passive: true }); addEventListener("resize", railState); railState();
+  // the showcase plays on its own (muted) while it is on screen and pauses under the mouse; a click opens it with sound
+  var projs = [].slice.call(document.querySelectorAll(".proj"));
+  if (!still) {
+    var pio = new IntersectionObserver(function (es) { es.forEach(function (en) {
+      var b = en.target, v = b.querySelector("video");
+      if (en.isIntersecting) {
+        if (!v) { v = document.createElement("video"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.setAttribute("aria-hidden", "true"); v.src = b.dataset.video; v.addEventListener("playing", function () { v.classList.add("on"); }); v.addEventListener("error", function () { v.remove(); }); b.querySelector(".pic").insertBefore(v, b.querySelector(".pl")); }
+        if (!b.matches(":hover")) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      } else if (v) v.pause();
+    }); }, { threshold: .35 });
+    projs.forEach(function (b) {
+      pio.observe(b);
+      b.addEventListener("mouseenter", function () { var v = b.querySelector("video"); if (v) v.pause(); });
+      b.addEventListener("mouseleave", function () { var v = b.querySelector("video"); if (v && !lb.open) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } });
+    });
+  }
   // the projects open large, with sound
   var lb = document.getElementById("lb"), lv = lb.querySelector("video"), lp = lb.querySelector("p");
   function shut() { lv.pause(); lv.removeAttribute("src"); lv.load(); if (lb.open) lb.close(); }
   document.querySelectorAll(".proj,.pc[data-video]").forEach(function (b) {
-    b.addEventListener("click", function () { lp.hidden = true; lv.src = b.dataset.video; lb.setAttribute("aria-label", b.dataset.title); lb.showModal(); lock(true); var p = lv.play(); if (p && p.catch) p.catch(function () {}); });
+    b.addEventListener("click", function () { projs.forEach(function (x) { var v = x.querySelector("video"); if (v) v.pause(); }); lp.hidden = true; lv.src = b.dataset.video; lb.setAttribute("aria-label", b.dataset.title); lb.showModal(); lock(true); var p = lv.play(); if (p && p.catch) p.catch(function () {}); });
   });
   lv.addEventListener("error", function () { if (lv.getAttribute("src")) lp.hidden = false; });
   lb.querySelector(".x").addEventListener("click", shut);
   lb.addEventListener("click", function (e) { if (e.target === lb) shut(); });
-  lb.addEventListener("close", function () { lv.pause(); lock(false); });
+  lb.addEventListener("close", function () { lv.pause(); lock(false); projs.forEach(function (b) { var v = b.querySelector("video"); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }); });
 
   var ad = document.getElementById("apply-dlg");
   function openDlg(d) { document.querySelectorAll("dialog[open]").forEach(function (x) { if (x !== d) x.close(); }); if (!d.open) { d.showModal(); lock(true); } }
@@ -609,18 +600,67 @@ dialog.win-dlg[open]{animation:dlgIn .24s var(--ease) both}
     fetch("https://knlkkdabdhficbzxtffb.supabase.co/rest/v1/studio_applications", { method: "POST", headers: { apikey: "sb_publishable_I1FTk_MHQquyqGofxlCM3Q_Znk5FWCQ", "content-type": "application/json", prefer: "return=minimal" }, body: JSON.stringify({ name: name, email: email, instagram: ig, answers: answers, page: location.href.slice(0, 300), user_agent: navigator.userAgent.slice(0, 400) }) })
       .then(done, done);
   });
+  // the booking calendar: Monday to Friday, 11:30 to 17:00 Zagreb time, shown in the viewer's zone; the slot opens
+  // the Calendly confirm page with that time, name and email filled in (Calendly keeps the real availability)
+  var CAL_HOME = "Europe/Zagreb", CAL_HOURS = ["11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00"], calQ = "";
+  var calTz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || CAL_HOME, calView = new Date(), calPick = null, calSlot = null;
+  function tzOffset(tz, date) { var f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }); var o = {}; f.formatToParts(date).forEach(function (x) { o[x.type] = x.value; }); return (Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - date.getTime()) / 6e4; }
+  function homeInstant(y, m, d, hm) { var h = Number(hm.slice(0, 2)), mi = Number(hm.slice(3)); var guess = new Date(Date.UTC(y, m, d, h, mi)); return new Date(guess.getTime() - tzOffset(CAL_HOME, guess) * 6e4); }
+  function fmt(date, opts) { return new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: calTz }, opts)).format(date); }
+  function isoIn(date, tz) { var off = tzOffset(tz, date), sign = off < 0 ? "-" : "+", a = Math.abs(off); var f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }); var o = {}; f.formatToParts(date).forEach(function (x) { o[x.type] = x.value; }); return o.year + "-" + o.month + "-" + o.day + "T" + o.hour + ":" + o.minute + ":00" + sign + String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"); }
+  function daySlots(y, m, d) { var dow = new Date(Date.UTC(y, m, d)).getUTCDay(); if (dow === 0 || dow === 6) return []; var now = Date.now() + 36e5 * 20; return CAL_HOURS.map(function (hm) { return homeInstant(y, m, d, hm); }).filter(function (t) { return t.getTime() > now; }); }
+  function drawCal() {
+    var y = calView.getFullYear(), m = calView.getMonth(), now = new Date(), grid = document.getElementById("cal-grid");
+    document.getElementById("cal-title").textContent = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(calView);
+    document.getElementById("cal-prev").disabled = y === now.getFullYear() && m === now.getMonth();
+    document.getElementById("cal-next").disabled = (y - now.getFullYear()) * 12 + m - now.getMonth() >= 2;
+    grid.innerHTML = "";
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function (w) { var e = document.createElement("span"); e.className = "wd"; e.textContent = w; grid.appendChild(e); });
+    var first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    for (var i = 0; i < first; i++) grid.appendChild(document.createElement("span"));
+    for (var d = 1; d <= days; d++) (function (d) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = d; b.setAttribute("aria-label", d + " " + document.getElementById("cal-title").textContent);
+      var free = daySlots(y, m, d).length > 0; b.disabled = !free;
+      if (d === now.getDate() && m === now.getMonth() && y === now.getFullYear()) b.classList.add("today");
+      if (calPick && calPick.y === y && calPick.m === m && calPick.d === d) b.classList.add("on");
+      b.addEventListener("click", function () { calPick = { y: y, m: m, d: d }; calSlot = null; drawCal(); drawSlots(); });
+      grid.appendChild(b);
+    })(d);
+  }
+  function drawSlots() {
+    var box = document.getElementById("cal-slots"), t = document.getElementById("cal-dayt"); box.innerHTML = "";
+    if (!calPick) { t.textContent = "Pick a day"; var p = document.createElement("p"); p.textContent = "Monday to Friday. Times are shown in " + calTz.replace(/_/g, " ") + "."; box.appendChild(p); return; }
+    var list = daySlots(calPick.y, calPick.m, calPick.d);
+    t.textContent = fmt(list[0] || new Date(calPick.y, calPick.m, calPick.d), { weekday: "long", day: "numeric", month: "long" });
+    list.forEach(function (when) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = fmt(when, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+      if (calSlot && calSlot.getTime() === when.getTime()) b.classList.add("on");
+      b.addEventListener("click", function () { calSlot = when; drawSlots(); });
+      box.appendChild(b);
+      if (calSlot && calSlot.getTime() === when.getTime()) {
+        var a = document.createElement("a"); a.className = "go"; a.target = "_blank"; a.rel = "noopener";
+        a.href = "https://calendly.com/mateo-digiusto1/30min/" + encodeURIComponent(isoIn(when, calTz)) + calQ + "&timezone=" + encodeURIComponent(calTz);
+        a.textContent = "Confirm " + b.textContent + " →"; b.after(a);
+      }
+    });
+  }
+  (function () {
+    var sel = document.getElementById("cal-tz"), zones = [calTz, "Europe/Zagreb", "Europe/London", "Europe/Berlin", "America/New_York", "America/Chicago", "America/Los_Angeles", "Asia/Dubai", "Australia/Sydney"].filter(function (z, i, a) { return a.indexOf(z) === i; });
+    zones.forEach(function (z) { var o = document.createElement("option"); o.value = z; o.textContent = z.replace(/_/g, " "); sel.appendChild(o); });
+    sel.value = calTz; sel.addEventListener("change", function () { calTz = sel.value; drawSlots(); });
+    document.getElementById("cal-prev").addEventListener("click", function () { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); drawCal(); });
+    document.getElementById("cal-next").addEventListener("click", function () { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); drawCal(); });
+  })();
   function showCal(name, email, ig) {
     var a1 = ["who", "makes", "volume", "editor"].map(function (k) { return answers[k]; }).filter(Boolean).join(" · ") + (answers.video_link ? " · sent a video" : "") + (ig ? " · " + ig : "");
-    document.getElementById("ap-cal-t").textContent = answers.video_link ? "Your video is in. Pick a time to go through the edit." : "Pick a time to get set up.";
-    var q = "?name=" + encodeURIComponent(name) + "&email=" + encodeURIComponent(email) + "&a1=" + encodeURIComponent(a1);
-    document.getElementById("ap-cal-link").href = "https://calendly.com/mateo-digiusto1/30min" + q;
-    var boxc = document.getElementById("ap-cal"); boxc.innerHTML = "";
-    var f = document.createElement("iframe"); f.title = "Book a demo call"; f.src = "https://calendly.com/mateo-digiusto1/30min" + q + "&embed_type=Inline&hide_gdpr_banner=1&embed_domain=" + encodeURIComponent(location.hostname || "creatorhub");
-    boxc.appendChild(f); step("cal");
+    document.getElementById("ap-cal-p").textContent = answers.video_link ? "Your video is in. On the call we go through the edit together and set the app up for your style." : "We set The Creator Hub up with you and finish your first edit together.";
+    calQ = "?name=" + encodeURIComponent(name) + "&email=" + encodeURIComponent(email) + "&a1=" + encodeURIComponent(a1);
+    document.getElementById("ap-cal-link").href = "https://calendly.com/mateo-digiusto1/30min" + calQ;
+    calView = new Date(); calPick = null; calSlot = null; ad.classList.add("wide"); drawCal(); drawSlots(); step("cal");
   }
   // after a few seconds on the page, ask once; a "Not now" waits a week
   var seen = mem(), wait = /^later:(\d+)$/.exec(seen), quiet = seen === "applied" || (wait && Date.now() - Number(wait[1]) < 7 * 864e5);
-  ad.addEventListener("close", function () { later(); lock(false); });
+  ad.addEventListener("close", function () { later(); lock(false); ad.classList.remove("wide"); });
   function pop() { if (document.querySelector("dialog[open]") || document.hidden) { setTimeout(pop, 8000); return; } startApply("", true); }
   if (!quiet) setTimeout(pop, 20000);
 })();
