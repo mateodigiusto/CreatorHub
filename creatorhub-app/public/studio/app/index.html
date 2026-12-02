@@ -1420,6 +1420,18 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 .hm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hm-stats .stat{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 @media (max-width:760px){.hm-makes,.hm-stats{grid-template-columns:1fr}}
+/* connectors: a tile for each tool */
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cx-tile{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color .2s,transform .25s cubic-bezier(.23,1,.32,1)}
+button.cx-tile{cursor:pointer}
+button.cx-tile:hover{border-color:var(--line-2);transform:translateY(-2px)}
+button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cx-tile.soon{opacity:.6}
+.cx-ic{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+.cx-ic svg{width:24px;height:24px}
+.cx-ic b{font-weight:800;font-size:17px;letter-spacing:-.03em}
+.cx-tx{flex:1;min-width:0;display:grid}
+.cx-tx b{font-weight:600;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -4788,7 +4800,29 @@ Views.connectors = {
       h("div", {class:"toolbar"}, syncButton(igHandle() ? "Update now" : "Connect Instagram", "btn sm primary", "cx-sync"), igHandle() ? btn("Change handle", {class:"btn sm ghost", onclick:askHandle}) : null,
         S.profile ? h("label", {class:"check small"}, h("input", {type:"checkbox", checked:!!p.igAuto, onchange:e => setProfile({igAuto:e.target.checked})}), " Update by itself every week") : null),
       h("p", {class:"meta", style:"margin:0", text:BRAIN.apify ? SYNC_HOW_SERVER : SYNC_HOW}));
-    root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."), ig, connectionsSection());
+    const eng = (S.profile && S.profile.engine) || "hyperframes";
+    const jump = id => () => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth", block:"center"}); };
+    const list = [
+      {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
+      {id:"instagram", name:"Instagram", note:"Your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
+      {id:"premiere", name:"Premiere Pro", note:"Editing", bg:"#00005b", fg:"#9999ff", mark:"Pr", on:codeSeen() && eng === "premiere", ready:codeSeen(), go:jump("cx-setup")},
+      {id:"hyperframes", name:"HyperFrames", note:"Editing with no editing app", bg:"#111", fg:"#fff", mark:"HF", on:codeSeen() && eng !== "premiere", ready:codeSeen(), go:jump("cx-setup")},
+      {id:"resolve", name:"DaVinci Resolve", note:"Editing", bg:"#1b2733", fg:"#f5a35c", mark:"Re", soon:true},
+      {id:"capcut", name:"CapCut", note:"Editing", bg:"#fff", fg:"#000", mark:"Cc", soon:true},
+      {id:"youtube", name:"YouTube", note:"Numbers", bg:"#fff", fg:"#ff0000", ic:"youtube", soon:true},
+      {id:"tiktok", name:"TikTok", note:"Numbers", bg:"#fff", fg:"#000", ic:"tiktok", soon:true},
+      {id:"higgsfield", name:"Higgsfield", note:"AI clips", bg:"#d1fe17", fg:"#000", mark:"Hf", soon:true},
+      {id:"fathom", name:"Fathom", note:"Reads your sales calls", bg:"#0b0b0f", fg:"#00beff", mark:"Fa", soon:true},
+      {id:"notion", name:"Notion", note:"Syncs your Brain", bg:"#fff", fg:"#000", mark:"N", soon:true}];
+    const tile = c => h(c.soon ? "div" : "button", Object.assign({class:"cx-tile" + (c.on ? " on" : "") + (c.soon ? " soon" : ""), "data-cx":c.id}, c.soon ? {} : {type:"button", onclick:c.go}),
+      h("span", {class:"cx-ic", style:"background:" + c.bg + ";color:" + c.fg}, c.ic ? icon(c.ic) : h("b", {text:c.mark})),
+      h("span", {class:"cx-tx"}, h("b", {text:c.name}), h("span", {class:"meta", text:c.note})),
+      h("span", {class:"pill" + (c.on ? " good" : ""), text:c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
+    const on = list.filter(c => c.on), rest = list.filter(c => !c.on);
+    root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
+      on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
+      h("div", {class:"card-h", style:"margin-top:6px"}, h("h2", {text:"Add connectors"})), h("div", {class:"cx-grid", id:"cx-add"}, rest.map(tile)),
+      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, h("div", {id:"cx-setup"}, connectionsSection()));
   },
 };
 Views.settings = {
