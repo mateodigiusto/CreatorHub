@@ -51,10 +51,11 @@ section{scroll-margin-top:72px}
 /* nav */
 header.nav{position:fixed;inset:0 0 auto;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
 header.nav.solid{background:rgba(9,9,10,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line)}
-header.nav .wrap{display:flex;align-items:center;gap:26px;height:68px}
+header.nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:68px}
+header.nav .wrap > .btn{justify-self:end}
 .wm{font-size:19px;letter-spacing:-.04em;font-weight:400;white-space:nowrap}
 .wm b{font-weight:700}
-header.nav nav{display:flex;gap:26px;margin-left:auto}
+header.nav nav{display:flex;gap:30px}
 header.nav nav a,header.nav .login{font-size:14px;color:var(--muted);transition:color .2s}
 header.nav nav a:hover,header.nav .login:hover{color:var(--ink)}
 /* reveal on scroll */
@@ -294,7 +295,7 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
 .cal-slots p{color:var(--muted);font-size:14.5px}
 @media (max-width:900px){.cal{grid-template-columns:1fr}.cal > div + div{border-left:0;border-top:1px solid var(--line)}.cal-slots{max-height:none;grid-template-columns:repeat(3,1fr)}.cal-slots .go,.cal-slots p{grid-column:1 / -1}.cal-info{display:none}}
 @media (max-width:980px){
-  header.nav nav{display:none}header.nav .login{margin-left:auto}
+  header.nav nav{gap:18px}
   .sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .faq{grid-template-columns:1fr}
   .fgrid{grid-template-columns:1fr 1fr}
@@ -308,7 +309,7 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
 }
 @media (max-width:640px){
   .grid3{grid-template-columns:1fr}
-  header.nav .login{display:none}
+  header.nav .wrap{grid-template-columns:auto 1fr;gap:12px}header.nav nav{display:none}
   .btn.sm{padding:9px 15px;font-size:14px}
   .film{border-radius:18px}.film .pl i{width:68px;height:68px;box-shadow:0 0 0 9px rgba(255,255,255,.22)}
   .film .pl span{display:none}
@@ -329,10 +330,9 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
 </head>
 <body>
 <header class="nav" id="nav"><div class="wrap">
-  <a class="wm" href="#top" aria-label="The Creator Hub, back to top">The <b>Creator</b>Hub</a>
-  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a></nav>
-  <a class="login" href="app/index.html">Log in</a>
-  <button type="button" class="btn glow sm" data-apply>Book a call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <a class="wm" href="#top" aria-label="TheCreatorHub, back to top">The<b>Creator</b>Hub</a>
+  <nav aria-label="Sections"><a href="#features">Features</a><a href="#projects">Showcase</a><a href="#faq">FAQ</a><a href="app/index.html">Log in</a></nav>
+  <button type="button" class="btn glow sm" data-apply>Try it now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div></header>
 
 <main>
@@ -344,8 +344,7 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
     <span class="pl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></i><span>Watch how it works</span></span>
   </button>
   <p class="under" id="film-msg" hidden>This video did not load here. <a href="https://www.mdgeditor.com/#top" rel="noopener">Watch it on mdgeditor.com</a></p>
-  <div class="cta hero-cta"><button type="button" class="btn glow" data-apply>Book a 20-min call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn line" href="#features">See what it does</a></div>
-  <p class="under">A 20-minute call on how this works for you. Works with Premiere Pro, DaVinci Resolve, Final Cut Pro, CapCut and HyperFrames.</p>
+  <div class="cta hero-cta"><button type="button" class="btn glow" data-apply>Try TheCreatorHub now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><a class="btn line" href="#features">See what it does</a></div>
 </div></section>
 
 <section class="sec" id="features"><div class="wrap">
@@ -387,24 +386,24 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
 </div></section>
 
 <section class="sec center" id="pricing"><div class="wrap">
-  <div class="rv"><p class="kicker mono"><i></i>Get started</p><h2 class="display">One plan. Everything in it.</h2><p class="lede" style="margin-top:16px">It starts with a 20-minute call on how this works for you.</p></div>
+  <div class="rv"><p class="kicker mono"><i></i>Get started</p><h2 class="display">One plan. Everything in it.</h2></div>
   <div class="plans rv"><div class="plan"><span class="mono">The Creator Hub</span>
     <div class="nm">Everything, one login</div><div class="sm">For creators, personal brands, businesses and teams. We set it up with you on a short call and finish your first edit together.</div>
     <ul><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>The AI editor: long-form, reels, motion graphics, sound</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Styles, planner, scripts, numbers and the Academy</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Your style on every edit</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>1:1 onboarding call</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true" class="fill"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-4-4 1.5-1.5 2.5 2.5 5.4-5.4 1.5 1.5-6.9 6.9Z"/></svg><span>Every future update</span></li></ul>
-    <div class="acts"><button type="button" class="btn glow" data-apply>Book a 20-min call <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="fine" style="margin:4px 0 0;text-align:center">Or send one raw video first and we go through the edit on the call.</p></div></div></div>
+    <div class="acts"><button type="button" class="btn glow" data-apply>Try TheCreatorHub now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><p class="fine" style="margin:4px 0 0;text-align:center">Or send one raw video first and we go through the edit on the call.</p></div></div></div>
 </div></section>
 
 <section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
-  <div class="left rv"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn line" data-apply>Book a 20-min call</button></div>
+  <div class="left rv"><h2 class="display">Questions,<br>answered.</h2><p>Something else on your mind?</p><button type="button" class="btn line" data-apply>Try TheCreatorHub now</button></div>
   <div class="rv d1"><details><summary>Can I try it first?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. Send a link to one raw video and say what you want done. We run it through The Creator Hub and send you the finished edit in a couple of days.</p></details><details><summary>Do I need to know how to edit?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>No. You say what you want in plain words, the way you would brief an editor. If you do edit, every cut is a real clip on your timeline, so you can change anything by hand.</p></details><details><summary>Is my footage private?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>Yes. The Creator Hub edits on your own computer, so your footage is never uploaded to us. If you send a video to try it, only the MDG team opens it.</p></details><details><summary>How much does it cost?<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i></summary><p>We go through the price on the call, once we know what you make and how much you edit.</p></details></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <div class="fgrid">
-    <div><a class="wm" href="#top">The <b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
+    <div><a class="wm" href="#top">The<b>Creator</b>Hub</a><p>The app for creators, made by MDG.</p></div>
     <div><h4>Product</h4><a href="#features">Features</a><a href="#projects">Showcase</a><a href="videos/index.html">All videos</a><a href="#faq">FAQ</a></div>
-    <div><h4>Get started</h4><a href="#pricing" data-apply>Book a 20-min call</a><a href="app/index.html">Log in</a></div>
+    <div><h4>Get started</h4><a href="#pricing" data-apply>Try TheCreatorHub now</a><a href="app/index.html">Log in</a></div>
     <div><h4>Contact</h4><a href="mailto:mateo@mdg-growth.com">mateo@mdg-growth.com</a><a href="https://instagram.com/MateoDiGiusto" rel="noopener">Instagram</a><a href="https://www.mdgeditor.com" rel="noopener">mdgeditor.com</a></div>
   </div>
   <div class="legal"><span>© 2026 MDG Growth LLC.</span><span>Plan · Create · Analyze · Grow</span></div>
@@ -412,7 +411,7 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
 
 <dialog class="win-dlg ap" id="apply-dlg" aria-labelledby="ap-t"><div class="dlg-in">
   <button type="button" class="x dlg-x" aria-label="Close" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">A 20-minute call on how this works for you.</h2><p class="lede">A few quick questions, one video if you want an edit back, then pick a time.</p>
+  <div class="ap-step" data-step="intro"><h2 class="display" id="ap-t">Try TheCreatorHub on your own footage.</h2><p class="lede">A few quick questions, one video if you want an edit back, then pick a time.</p>
     <div class="cta"><button type="button" class="btn glow" data-go="0">Get started <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="btn line" data-close>Not now</button></div></div>
   <div class="ap-step" data-step="0" hidden><p class="ap-n">Question 1 of 6</p><h2 class="ap-q">Who is this for?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="who" data-val="Me, a creator or personal brand">Me, a creator or personal brand</button><button type="button" class="ap-o" data-key="who" data-val="My business">My business</button><button type="button" class="ap-o" data-key="who" data-val="A brand or company">A brand or company</button><button type="button" class="ap-o" data-key="who" data-val="My agency or my clients">My agency or my clients</button></div></div><div class="ap-step" data-step="1" hidden><p class="ap-n">Question 2 of 6</p><h2 class="ap-q">What should it edit for you?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="makes" data-val="Reels and short-form">Reels and short-form</button><button type="button" class="ap-o" data-key="makes" data-val="YouTube videos">YouTube videos</button><button type="button" class="ap-o" data-key="makes" data-val="Podcasts">Podcasts</button><button type="button" class="ap-o" data-key="makes" data-val="Ads and VSLs">Ads and VSLs</button><button type="button" class="ap-o" data-key="makes" data-val="A mix of these">A mix of these</button></div><button type="button" class="ap-back" data-go="0">Back</button></div><div class="ap-step" data-step="2" hidden><p class="ap-n">Question 3 of 6</p><h2 class="ap-q">How many videos do you post a week?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="volume" data-val="1 or 2">1 or 2</button><button type="button" class="ap-o" data-key="volume" data-val="3 to 5">3 to 5</button><button type="button" class="ap-o" data-key="volume" data-val="6 to 10">6 to 10</button><button type="button" class="ap-o" data-key="volume" data-val="More than 10">More than 10</button></div><button type="button" class="ap-back" data-go="1">Back</button></div><div class="ap-step" data-step="3" hidden><p class="ap-n">Question 4 of 6</p><h2 class="ap-q">How do they get edited today?</h2><div class="ap-opts"><button type="button" class="ap-o" data-key="editor" data-val="I edit them myself">I edit them myself</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an editor">I pay an editor</button><button type="button" class="ap-o" data-key="editor" data-val="I pay an agency">I pay an agency</button><button type="button" class="ap-o" data-key="editor" data-val="They don't get edited yet">They don't get edited yet</button></div><button type="button" class="ap-back" data-go="2">Back</button></div>
   <form class="ap-step" data-step="4" id="ap-vid" hidden novalidate><p class="ap-n">Question 5 of 6</p><h2 class="ap-q" style="margin-bottom:8px">Want an edit back on one video?</h2><p class="fine" style="margin:0 0 16px;font-size:14px">Paste a link to one raw video. We run it through The Creator Hub and send you the finished edit in a couple of days.</p>
