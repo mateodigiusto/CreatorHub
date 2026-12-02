@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#09090a">
+<title>TheCreatorHub | Owner's desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090a;--panel:#111113;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#6e6e73;--line:rgba(255,255,255,.085);--line-2:rgba(255,255,255,.16);--ok:#30d158;--bad:#ff6b61;--warn:#d9a441;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Inter","Helvetica Neue",Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+header{display:flex;align-items:center;gap:16px;height:68px}
+.wm{font-size:19px;letter-spacing:-.04em}.wm b{font-weight:700}
+header span{color:var(--faint);font-size:13px}
+header button{margin-left:auto}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.05;margin:18px 0 6px}
+h2{font-size:19px;letter-spacing:-.02em;margin:36px 0 12px;display:flex;align-items:center;gap:10px}
+h2 small{font-weight:400;color:var(--faint);font-size:13px}
+p{margin:0}.muted{color:var(--muted)}.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid var(--line-2);background:transparent;padding:8px 16px;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:#fff;color:#09090a;border-color:#fff}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:default}
+.card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));padding:18px 20px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.row b{font-weight:600;letter-spacing:-.01em}
+.meta{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);margin-left:8px;vertical-align:1px}
+.pill.ok{color:var(--ok);border-color:rgba(48,209,88,.4)}.pill.off{color:var(--bad);border-color:rgba(255,107,97,.4)}.pill.new{color:#fff;border-color:#fff}
+.bar{height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px;max-width:260px}
+.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.bar.hot i{background:var(--warn)}.bar.full i{background:var(--bad)}
+.f{display:grid;gap:6px;font-size:13px;font-weight:600}
+.f input{font-weight:400;font-size:15px;padding:11px 14px;border:1px solid var(--line-2);border-radius:12px;background:rgba(255,255,255,.05)}
+.f input:focus{outline:none;border-color:var(--ink)}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.gate{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.gate .card{width:min(420px,100%);display:grid;gap:14px;padding:28px}
+.err{color:var(--bad);font-size:13.5px;min-height:20px}
+dialog{border:1px solid var(--line-2);border-radius:24px;background:var(--panel);color:var(--ink);padding:26px;width:min(560px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 6px;font-size:21px;letter-spacing:-.03em}
+dialog .stack{display:grid;gap:14px;margin-top:16px}
+.link{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);overflow-wrap:anywhere;user-select:all}
+.note{border:1px solid rgba(217,164,65,.4);background:rgba(217,164,65,.08);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:13.5px}
+@media (max-width:640px){.row{grid-template-columns:1fr}.acts{justify-content:flex-start}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+(function () {
+  var URL_ = "https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio/";
+  var app = document.getElementById("app"), dlg = document.getElementById("dlg"), key = "", data = null, busy = false;
+  try { key = sessionStorage.getItem("ch-owner") || ""; } catch (e) {}
+  function el(tag, props) {
+    var e = document.createElement(tag), i, k, c;
+    for (k in (props || {})) { if (k === "text") e.textContent = props[k]; else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), props[k]); else if (props[k] !== null && props[k] !== undefined && props[k] !== false) e.setAttribute(k, props[k] === true ? "" : props[k]); }
+    for (i = 2; i < arguments.length; i++) { c = arguments[i]; if (Array.isArray(c)) c.forEach(function (x) { if (x) e.append(x); }); else if (c) e.append(c); }
+    return e;
+  }
+  function call(skill, vars) {
+    return fetch(URL_, { method: "POST", headers: { "content-type": "application/json", "x-studio-code": key }, body: JSON.stringify({ skill: skill, vars: vars || {} }) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, message: "The server did not answer." }; }); }, function () { return { ok: false, message: "Could not reach the server. Check your connection." }; });
+  }
+  function ago(t) { var d = (Date.now() - Date.parse(t)) / 864e5; if (!t || isNaN(d)) return ""; return d < 1 ? "today" : d < 2 ? "yesterday" : Math.round(d) + " days ago"; }
+  function money(cents) { return "$" + (Number(cents || 0) / 100).toFixed(2); }
+  function inviteLink(code) { return new URL("../app/index.html#invite=" + code, location.href).href; }
+
+  function gate(msg) {
+    var inp = el("input", { type: "password", placeholder: "Owner key", autocomplete: "current-password", "aria-label": "Owner key" });
+    var err = el("p", { class: "err", role: "alert", text: msg || "" });
+    var go = function () { key = inp.value.trim(); if (key.length < 8) { err.textContent = "Type your owner key."; return; } load(); };
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+    app.replaceChildren(el("div", { class: "gate" }, el("div", { class: "card" }, el("span", { class: "wm" }, "The", el("b", { text: "Creator" }), "Hub"), el("h1", { style: "margin:0;font-size:28px", text: "Owner's desk" }), el("p", { class: "muted", text: "Approve creators after their call, give them a key, and watch what each key uses." }), el("label", { class: "f" }, "Owner key", inp), err, el("button", { class: "btn primary", type: "button", onclick: go, text: "Open" }))));
+    inp.focus();
+  }
+  function load() {
+    if (!key) return gate();
+    busy = true;
+    call("admin_overview").then(function (r) {
+      busy = false;
+      if (!r.ok) { try { sessionStorage.removeItem("ch-owner"); } catch (e) {} var k = key; key = ""; return gate(r.code === "no_access" ? "That key cannot open the desk." : (r.message || "That did not work.")); }
+      try { sessionStorage.setItem("ch-owner", key); } catch (e) {}
+      data = r; draw();
+    });
+  }
+  function answersLine(a) {
+    a = a || {}; var out = ["who", "makes", "volume", "editor"].map(function (k) { return a[k]; }).filter(Boolean).join(" · ");
+    return out;
+  }
+  function draw() {
+    var apps = data.apps || [], invites = data.invites || [];
+    var waiting = apps.filter(function (a) { return (a.status || "new") === "new"; });
+    var appRow = function (a) {
+      var st = a.status || "new", ans = a.answers || {};
+      return el("div", { class: "card row" },
+        el("div", null, el("b", { text: a.name || "No name" }), el("span", { class: "pill " + (st === "new" ? "new" : st === "approved" ? "ok" : "off"), text: st === "new" ? "Waiting" : st === "approved" ? "Approved" : "Declined" }),
+          el("div", { class: "meta", text: [a.email, a.instagram, ago(a.created_at)].filter(Boolean).join(" · ") }),
+          answersLine(ans) ? el("div", { class: "meta", text: answersLine(ans) }) : null,
+          ans.brief ? el("div", { class: "meta", text: "Wants: " + ans.brief }) : null,
+          ans.video_link ? el("div", { class: "meta" }, "Video: ", el("a", { href: /^https?:\/\//i.test(ans.video_link) ? ans.video_link : "#", target: "_blank", rel: "noopener noreferrer", style: "color:#fff", text: String(ans.video_link).slice(0, 80) })) : null),
+        el("div", { class: "acts" }, st !== "approved" ? el("button", { class: "btn primary", type: "button", text: "Approve", onclick: function () { approve(a); } }) : null,
+          st === "new" ? el("button", { class: "btn danger", type: "button", text: "Decline", onclick: function () { call("admin_set", { appId: a.id, status: "declined" }).then(load); } }) : null,
+          st === "declined" ? el("button", { class: "btn", type: "button", text: "Back to waiting", onclick: function () { call("admin_set", { appId: a.id, status: "new" }).then(load); } }) : null));
+    };
+    var keyRow = function (k) {
+      var m = Number(k.month_cents || 0), ml = Number(k.monthly_cents || 0), pct = ml ? Math.min(100, Math.round(m / ml * 100)) : 100;
+      return el("div", { class: "card row" },
+        el("div", null, el("b", { text: k.label || "No name" }), k.username ? el("span", { class: "meta", text: "  @" + k.username }) : el("span", { class: "pill", text: "Not signed in yet" }),
+          el("span", { class: "pill " + (k.active ? "ok" : "off"), text: k.active ? "On" : "Off" }), k.own_key ? el("span", { class: "pill", text: "Own API key" }) : null,
+          el("div", { class: "meta", text: "This month " + money(m) + " of " + money(ml) + " · today " + (k.today_calls || 0) + " of " + (k.daily_calls || 0) + " requests" + (k.worker_seen_at ? " · Claude Code seen " + ago(k.worker_seen_at) : "") + " · made " + ago(k.created_at) }),
+          el("div", { class: "bar" + (pct >= 100 ? " full" : pct >= 80 ? " hot" : "") }, el("i", { style: "width:" + pct + "%" }))),
+        el("div", { class: "acts" }, el("button", { class: "btn", type: "button", text: "Limits", onclick: function () { limits(k); } }),
+          el("button", { class: "btn" + (k.active ? " danger" : ""), type: "button", text: k.active ? "Switch off" : "Switch on", onclick: function () { call("admin_set", { hash: k.code_hash, active: !k.active }).then(load); } })));
+    };
+    app.replaceChildren(el("div", { class: "wrap" },
+      el("header", null, el("span", { class: "wm", style: "color:var(--ink);font-size:19px" }, "The", el("b", { text: "Creator" }), "Hub"), el("span", { text: "Owner's desk" }), el("button", { class: "btn", type: "button", text: "Lock", onclick: function () { key = ""; data = null; try { sessionStorage.removeItem("ch-owner"); } catch (e) {} gate(); } })),
+      data.ready === false ? el("p", { class: "note", text: "The database is missing the newest columns, so this list is empty. Run the owner's desk migration, then reload." }) : null,
+      el("h1", { text: waiting.length ? waiting.length + " waiting for a key" : "Nobody is waiting" }),
+      el("p", { class: "muted", text: "They booked a call on the front page. After the call, approve them: they get a key and a link that takes them straight into setup." }),
+      el("h2", null, "Call requests", el("small", { text: apps.length + " in total" })),
+      apps.length ? el("div", { class: "list" }, apps.map(appRow)) : el("p", { class: "muted", text: "No requests yet." }),
+      el("h2", null, "Keys", el("small", { text: invites.length + " in total" }), el("button", { class: "btn", type: "button", style: "margin-left:auto", text: "New key", onclick: function () { approve(null); } })),
+      invites.length ? el("div", { class: "list" }, invites.map(keyRow)) : el("p", { class: "muted", text: "No keys yet." })));
+  }
+  function form(title, lede, fields, okLabel, onOk) {
+    var err = el("p", { class: "err", role: "alert" });
+    var ok = el("button", { class: "btn primary", type: "button", text: okLabel, onclick: function () { ok.disabled = true; err.textContent = ""; onOk(err, function () { ok.disabled = false; }); } });
+    dlg.replaceChildren(el("h3", { text: title }), el("p", { class: "muted", text: lede }), el("div", { class: "stack" }, fields, err, el("div", { class: "acts" }, el("button", { class: "btn", type: "button", text: "Cancel", onclick: function () { dlg.close(); } }), ok)));
+    if (!dlg.open) dlg.showModal();
+  }
+  function limitInputs(k) {
+    var month = el("input", { type: "number", min: "0", max: "1000", step: "1", value: String(Math.round(Number(k ? k.monthly_cents : (data.defaults || {}).monthlyCents || 2000) / 100)) });
+    var day = el("input", { type: "number", min: "1", max: "2000", step: "1", value: String(k ? k.daily_calls : (data.defaults || {}).dailyCalls || 120) });
+    return { month: month, day: day, nodes: [el("label", { class: "f" }, "AI spend a month, in dollars", month), el("label", { class: "f" }, "AI requests a day", day)] };
+  }
+  function approve(a) {
+    var label = el("input", { value: a ? (a.name || "") + (a.instagram ? " " + a.instagram : "") : "", maxlength: "80", placeholder: "Whose key is this?" });
+    var li = limitInputs(null);
+    form(a ? "Approve " + (a.name || "this creator") : "New key", "This makes their key. The limits stop anyone running the bill up; you can change them later.",
+      el("div", { class: "grid3" }, el("label", { class: "f" }, "Name on the key", label), li.nodes), "Make the key", function (err, done) {
+        call("admin_approve", { appId: a ? a.id : "", label: label.value.trim(), monthlyCents: Math.round(Number(li.month.value) * 100), dailyCalls: Number(li.day.value) }).then(function (r) {
+          done(); if (!r.ok) { err.textContent = r.message || "That did not work."; return; }
+          var link = inviteLink(r.code), first = a && a.name ? String(a.name).split(" ")[0] : "there";
+          var mail = "Hi " + first + ",\n\nYou're in. Open this link and pick a username:\n" + link + "\n\nSetup takes about two minutes. It asks about you and your Instagram, so the AI learns your content before your first edit.\n\nMateo";
+          dlg.replaceChildren(el("h3", { text: "Key made for " + r.label }), el("p", { class: "muted", text: "Send them this link. It opens the app with their key filled in and takes them into setup. The key is shown once, so copy it now." }),
+            el("div", { class: "stack" }, el("div", { class: "link", text: link }),
+              el("div", { class: "acts" }, el("button", { class: "btn primary", type: "button", text: "Copy link", onclick: function (e) { navigator.clipboard.writeText(link).then(function () { e.target.textContent = "Copied"; }, function () { e.target.textContent = "Select and copy it"; }); } }),
+                a && a.email ? el("a", { class: "btn", href: "mailto:" + encodeURIComponent(a.email) + "?subject=" + encodeURIComponent("Your TheCreatorHub access") + "&body=" + encodeURIComponent(mail), text: "Email it" }) : null,
+                el("button", { class: "btn", type: "button", text: "Done", onclick: function () { dlg.close(); load(); } }))));
+        });
+      });
+  }
+  function limits(k) {
+    var li = limitInputs(k);
+    form("Limits for " + (k.label || "this key"), "AI spend counts only when they use the AI included with their access. A creator on their own API key pays Claude directly.",
+      el("div", { class: "grid3", style: "grid-template-columns:1fr 1fr" }, li.nodes), "Save", function (err, done) {
+        call("admin_set", { hash: k.code_hash, monthlyCents: Math.round(Number(li.month.value) * 100), dailyCalls: Number(li.day.value) }).then(function (r) { done(); if (!r.ok) { err.textContent = r.message || "That did not work."; return; } dlg.close(); load(); });
+      });
+  }
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  load();
+})();
+</script>
+</body>
+</html>
