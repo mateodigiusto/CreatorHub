@@ -2632,7 +2632,7 @@ function logoMark(){
 }
 function wsButton(compact){
   // A wordmark, no icon: bold first word, light second, the way MDG Editor writes its name.
-  return h("button", {type:"button", class:"ws brand", "aria-label":"TheCreatorHub, go to Home", onclick:() => go("home")}, h("span", {class:"nm"}, h("b", null, h("i", {text:"The"}), "Creator", h("i", {text:"Hub"})), compact ? null : h("span", {class:"by", text:"by MDG"})));
+  return h("button", {type:"button", class:"ws brand", "aria-label":"TheCreatorHub, go to Home", onclick:() => go("home")}, h("span", {class:"nm"}, h("b", null, h("i", {text:"The"}), "Creator", h("i", {text:"Hub"}))));
 }
 function aiStatus(){
   const st = S.claude.status, why = S.claude.why;
@@ -2662,7 +2662,6 @@ function renderRail(){
   }
   rail.replaceChildren(
     wsButton(false),
-    apiOK() ? h("button", {type:"button", class:"srch", onclick:() => openAssistant(), "aria-label":"Search or ask"}, icon("search"), h("span", {text:"Search or ask"}), h("span", {class:"kbd", text:"⌘K"})) : null,
     tree,
     h("div", {class:"rail-foot"}, aiStatus(),
       h("a", {class:"tree-item", id:"to-website", href:"../index.html", title:"TheCreatorHub front page"}, icon("globe"), h("span", {class:"lab", text:"TheCreatorHub website"})),
@@ -2700,7 +2699,7 @@ function renderCrumbs(){
   const V = Views[S.view]; const sub = (V && V.crumb && V.crumb()) || (m.subs && m.tabKey ? ((m.subs.find(s => s[0] === S.ui[m.tabKey]) || [])[1] || "") : "");
   const q = h("input", {class:"ctl search", type:"search", placeholder:"Search or ask the assistant…", "aria-label":"Search or ask", onkeydown:e => { if (e.key === "Enter" && e.target.value.trim()){ openAssistant(e.target.value.trim()); e.target.value = ""; } }});
   c.replaceChildren(h("div", {class:"path"}, h("a", {class:"home", href:"../index.html", title:"Go to TheCreatorHub website", text:"TheCreatorHub"}), icon("chevR"), sub ? h("button", {type:"button", class:"up", title:"Back to " + m.label, onclick:() => go(S.view, viewSub(S.view))}, m.label) : h("b", {text:m.label}), sub ? icon("chevR") : null, sub ? h("b", {text:sub}) : null),
-    h("span", {class:"grow"}), apiOK() ? q : null, apiOK() ? btn("Assistant", {class:"btn sm", onclick:() => openAssistant()}, "message") : null);
+    h("span", {class:"grow"}), apiOK() ? btn("Assistant", {class:"btn sm", onclick:() => openAssistant()}, "message") : null);
 }
 function renderBanners(){
   const b = $("#banners"); const out = [];
