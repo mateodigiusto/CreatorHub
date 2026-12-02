@@ -3266,7 +3266,7 @@ Views.editor = {
     const a = document.activeElement; const typing = a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
-      pageHead("Auto editor", "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
+      pageHead("Auto editor", cloudReady() ? "Add your clips, say what you want, pick a style. The edit is done for you and the finished video comes back here." : "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
       editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
@@ -3275,6 +3275,7 @@ function editorGate(){
   const st = S.claude.status;
   if (st === "soon") return h("div", {class:"banner", id:"ed-soon"}, icon("info"), h("span", {class:"grow", text:"The AI editor is being switched on. Set up your edit now; the Run button turns on by itself."}));
   if (st === "offline") return claudeGate("the editor");
+  if (cloudReady()) return null;
   if (st === "waiting" || (claudeOK() && !codeSeen())) return h("div", {class:"banner ai", id:"ed-connect"}, icon("info"), h("span", {class:"grow", text:"Edits run on your computer through Claude Code. Connect it once; it takes two minutes."}), btn("Connect Claude Code", {class:"btn sm primary", onclick:connectModal}));
   if (st === "nocode" || st === "denied") return claudeGate("the editor");
   return null;
