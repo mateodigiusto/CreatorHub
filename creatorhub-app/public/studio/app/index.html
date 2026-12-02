@@ -1544,6 +1544,63 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes actBlink{50%{opacity:0}}
 @keyframes actIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.act-feed li.now span,.act-feed li.now span::after{animation:none}}
+/* Review timeline */
+.rv{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);animation:fadeIn .18s both}
+.rv-h{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.rv-h>.grow{flex:1}
+.rv-h h2{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.rv-left{min-width:0;min-height:0;display:flex;flex-direction:column;padding:14px 16px 10px;gap:10px}
+.rv-stage{flex:1;min-height:160px;display:grid;place-items:center;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.rv-video{width:100%;height:100%;object-fit:contain;background:#000;cursor:pointer}
+.rv-empty{display:grid;gap:10px;justify-items:center;text-align:center;padding:24px;max-width:460px;color:#F5F5F7}
+.rv-empty>svg{width:28px;height:28px;opacity:.7}.rv-empty h3{margin:0;font-size:16px}.rv-empty .prose,.rv-empty .meta{color:#A1A1A6;margin:0}
+.rv-path{font-size:11.5px;color:#A1A1A6;word-break:break-all;background:rgba(255,255,255,.06);padding:6px 9px;border-radius:8px}
+.rv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rv-bar .flip svg{transform:scaleX(-1)}
+.rv-time{font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600;margin-left:6px}
+.rv-zoom{width:130px;accent-color:var(--accent)}
+.rv-tl{border:1px solid var(--line-2);border-radius:12px;background:var(--sunk);overflow:hidden}
+.rv-scroll{overflow-x:auto;overflow-y:hidden;outline:none;overscroll-behavior:contain}
+.rv-scroll:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.rv-in{position:relative;height:118px;min-width:100%;cursor:col-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rv-ruler{position:absolute;left:0;right:0;top:0;height:24px;border-bottom:1px solid var(--line)}
+.rv-ruler span{position:absolute;bottom:0;height:5px;border-left:1px solid var(--line-2);font-size:10.5px;line-height:1;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.rv-ruler span.maj{height:22px;padding:3px 0 0 4px;border-left-color:var(--ink-3)}
+.rv-pins{position:absolute;left:0;right:0;top:25px;height:28px}
+.rv-pin{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.rv-pin i{width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--note,#FFD60A);box-shadow:0 0 0 2px var(--sunk)}
+.rv-pin.done i{background:var(--ink-3)}
+.rv-pin.on i,.rv-pin.at i{background:var(--accent);box-shadow:0 0 0 2px var(--sunk),0 0 0 4px var(--accent-soft)}
+.rv-pin:focus-visible{outline:2px solid var(--accent);border-radius:6px}
+.rv-strip{position:absolute;left:0;top:56px;height:56px;border-radius:0;background:repeating-linear-gradient(90deg,rgba(127,127,127,.08) 0 60px,rgba(127,127,127,.14) 60px 61px);pointer-events:none}
+.rv-head{position:absolute;top:0;bottom:0;left:0;width:0;pointer-events:none;will-change:transform}
+.rv-head::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--bad,#FF453A)}
+.rv-head i{position:absolute;top:0;left:-6px;width:12px;height:10px;background:var(--bad,#FF453A);border-radius:2px 2px 6px 6px}
+.rv-keys{margin:0}
+.rv-side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--panel)}
+.rv-side-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+.rv-list{flex:1;min-height:0;overflow-y:auto;list-style:none;margin:0;padding:8px;display:grid;gap:6px;align-content:start}
+.rv-none{padding:14px 8px}
+.rv-note{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);display:grid;gap:6px}
+.rv-note.on{border-color:var(--accent)}.rv-note.at{box-shadow:inset 3px 0 0 var(--accent)}
+.rv-note.done p{color:var(--ink-3);text-decoration:line-through}
+.rv-note p{margin:0;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.rv-note-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rv-note textarea,.rv-new textarea{width:100%;border:1px solid var(--line-2);background:var(--sunk);border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;line-height:1.45;resize:vertical;color:var(--ink)}
+.rv-acts{display:flex;gap:2px;margin-left:-6px;opacity:.75}.rv-note:hover .rv-acts,.rv-note:focus-within .rv-acts{opacity:1}
+.rv-tc{font:inherit;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:6px;border:0;cursor:pointer;background:var(--accent-soft);color:var(--accent-text)}
+.rv-tc:hover{filter:brightness(1.15)}
+.rv-new{display:grid;gap:6px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.rv-new b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.rv-pre{white-space:pre-wrap;font:inherit;font-size:12.5px;line-height:1.5;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:240px;overflow:auto;margin:10px 0 0}
+.rv-card{display:grid;gap:8px;margin:2px 0}
+.rv-mini{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rv-mini li{display:flex;gap:8px;align-items:baseline;font-size:13px;min-width:0}
+.rv-mini li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-mini li.done span{color:var(--ink-3);text-decoration:line-through}
+@media (max-width:860px){.rv-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}.rv-side{border-left:0;border-top:1px solid var(--line)}.rv-keys{display:none}.rv-zoom{width:90px}.rv-left{padding:10px}}
+@media (prefers-reduced-motion:reduce){.rv{animation:none}}
 </style>
 </head>
 <body>
@@ -1748,7 +1805,7 @@ const S = {
   mode:"loading", demoReason:"",
   profile:null, profileLoaded:false, slow:false,
   progress:{done:{}},
-  col:{brand:new Map(), photos:new Map(), poststyles:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map()},
+  col:{brand:new Map(), photos:new Map(), poststyles:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map(), notes:new Map()},
   shared:{academy:new Map(), library:new Map()},
   claude:{status:"unknown", why:""},
   ui:{project:null, trackerTab:"board", competitor:null, course:null, lesson:null, post:null, perfTab:"overview", settingsTab:"brand", calMonth:null, lastVisit:null, wizardStep:0, styleEdit:null},
@@ -3660,7 +3717,7 @@ function actPanel(p, live){
 }
 function editCard(p){
   const st = styleById(p.styleId); const acts = [];
-  const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); remove("projects", p.id); });
+  const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); rvNotes(p.id).forEach(n => remove("notes", n.id)); remove("projects", p.id); });
   const again = async () => { try { await brainPost("job_retry", {id:p.jobId}); upsert("projects", p.id, {status:"queued", progress:"", reason:""}); watchEdits(true); } catch (e){ toast(claudeCopy(e)); } };
   let body;
   if (p.status === "queued" && p.where === "cloud"){
@@ -3680,6 +3737,7 @@ function editCard(p){
     body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
       p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
       p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" ? "Your project" : "Your video", p.output) : null),
+      rvCard(p),
       h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];
   } else if (p.status === "failed"){
     body = [h("p", {class:"prose", text:p.reason || "The AI couldn’t finish this one."}), h("div", {class:"toolbar"}, btn("Run it again", {class:"btn primary", onclick:again}, "refresh"))];
@@ -3698,6 +3756,197 @@ async function changeEdit(p){
     upsert("projects", r.job.id, {jobId:r.job.id, where:p.where || "", sources:p.sources || [], name:title, version:n, brief:text, styleId:p.styleId, styleName:p.styleName, engine:p.engine, format:p.format, folder:p.folder || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
     delete EDJ.change[p.id]; S.ui.project = r.job.id; toast("Changes sent"); watchEdits(true); render();
   } catch (e){ toast(claudeCopy(e)); }
+}
+
+
+/* ---- 44-review.js ---- */
+/* Review timeline. A finished edit plays here; you scroll the timeline, stop on any frame and pin a comment to that exact moment.
+   Comments are ordinary workspace documents (collection "notes"), so they sync like everything else and come back when the edit is
+   reopened. A video that lives on the creator's computer is opened from disk in the browser: it plays locally and is never uploaded. */
+const RV = {el:null, draft:{}, api:null};
+const RV_RATES = [23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60];
+const RV_STEPS = [0.04, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800];
+function rvNotes(pid){ return listCol("notes").filter(n => n.edit === pid).sort((a, b) => a.t - b.t || String(a.createdAt).localeCompare(String(b.createdAt))); }
+function rvFrame(t, fps){ return Math.max(0, Math.floor((t || 0) * fps + 1e-3)); }
+function rvClock(t, fps){
+  t = Math.max(0, t || 0); let s, ff = "";
+  if (fps){ const f = rvFrame(t, fps); s = Math.floor(f / fps + 1e-6); ff = ":" + String(Math.max(0, f - Math.ceil(s * fps - 1e-6))).padStart(2, "0"); } else s = Math.floor(t + 1e-6);
+  const hh = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0");
+  return (hh ? hh + ":" + String(m).padStart(2, "0") : m) + ":" + sec + ff;
+}
+function rvAuthor(){ return (S.profile && S.profile.name) || (S.me && S.me.name) || "You"; }
+function rvAdd(p, t, fps, text){
+  const frame = rvFrame(t, fps);
+  return upsert("notes", uid("nt"), {edit:p.id, jobId:p.jobId || "", t:Math.round(frame / fps * 1000) / 1000, frame, fps, text:text.slice(0, 2000), author:rvAuthor(), authorId:S.meId || "me", done:false, editedAt:""});
+}
+function rvBrief(p){ return "Changes from my review comments, by timecode:\n" + rvNotes(p.id).filter(n => !n.done).map(n => "- At " + rvClock(n.t) + " (" + n.t.toFixed(2) + " s, frame " + n.frame + "): " + n.text).join("\n"); }
+function rvDb(){ return new Promise((res, rej) => { const r = indexedDB.open("chos-review", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function rvHandle(id, set){ try { const db = await rvDb(); return await new Promise(res => { const st = db.transaction("files", set ? "readwrite" : "readonly").objectStore("files"); const q = set ? st.put(set, id) : st.get(id); q.onsuccess = () => res(set || q.result || null); q.onerror = () => res(null); }); } catch (e){ return null; } }
+
+/* The comments of one edit on its card in the Auto editor, so they are in view where the editing happens. */
+function rvCard(p){
+  const notes = rvNotes(p.id); const open = notes.filter(n => !n.done).length;
+  return h("div", {class:"rv-card"},
+    h("div", {class:"toolbar"}, btn("Review on the timeline", {class:"btn", onclick:() => rvOpen(p)}, "film"),
+      h("span", {class:"meta grow", text:notes.length ? notes.length + (notes.length === 1 ? " comment" : " comments") + (open < notes.length ? ", " + open + " open" : "") : "Stop on any frame and leave a comment there."}),
+      open ? btn("Send comments to the editor", {class:"btn sm ai", onclick:() => rvSend(p)}, "send") : null),
+    notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 6).map(n => h("li", {class:n.done ? "done" : ""}, h("button", {type:"button", class:"rv-tc", title:"Open at this moment", onclick:() => rvOpen(p, n.t, n.id), text:rvClock(n.t)}), h("span", {text:n.text}))),
+      notes.length > 6 ? h("li", null, h("button", {type:"button", class:"rv-tc", onclick:() => rvOpen(p), text:"+" + (notes.length - 6)}), h("span", {class:"meta", text:"more on the timeline"})) : null) : null);
+}
+function rvSend(p){
+  const n = rvNotes(p.id).filter(x => !x.done).length; if (!n){ toast("There are no open comments to send."); return; }
+  openModal({title:"Send " + n + (n === 1 ? " comment" : " comments") + " to the editor", body:h("div", null, h("p", {class:"prose", text:"This starts a new version of the edit with your open comments as the instructions, each with its timecode. It counts as one edit."}), h("pre", {class:"rv-pre", text:rvBrief(p)})),
+    actions:[btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Send", {class:"btn ai", onclick:() => { closeAllLayers(); EDJ.change[p.id] = rvBrief(p); changeEdit(p); }}, "send")]});
+}
+
+function rvOpen(p, at, selId){
+  if (RV.el) closeAllLayers();
+  const guess = /(\d{2}(?:\.\d+)?)\s*fps/i.exec(p.summary || "");
+  const st = {fps:pref("rvfps." + p.id, 0) || (guess ? Number(guess[1]) : 30), sure:!!pref("rvfps." + p.id, 0), dur:0, pps:60, fit:60, url:"", own:false, sel:selId || null, editing:null, raf:0, want:null, thumbs:new Map(), busy:false, tileH:56, ratio:16 / 9, deltas:[], lastMT:null, dead:false};
+  const v = h("video", {class:"rv-video", playsinline:true, preload:"auto"}); const tv = h("video", {muted:true, playsinline:true, preload:"auto"}); tv.muted = true;
+  const stage = h("div", {class:"rv-stage"}); const tc = h("span", {class:"rv-time", "aria-live":"off"}); const rate = h("span", {class:"meta"});
+  const playB = btn("", {class:"btn icon", "aria-label":"Play", onclick:() => toggle()}, "play");
+  const ruler = h("div", {class:"rv-ruler"}); const pins = h("div", {class:"rv-pins"}); const strip = h("canvas", {class:"rv-strip"}); const head = h("div", {class:"rv-head"}, h("i"));
+  const inner = h("div", {class:"rv-in"}, ruler, pins, strip, head); const scroll = h("div", {class:"rv-scroll", tabindex:"0", "aria-label":"Timeline"}, inner);
+  const zoom = h("input", {type:"range", min:"0", max:"100", value:"0", class:"rv-zoom", "aria-label":"Zoom the timeline"});
+  const list = h("ol", {class:"rv-list"}); const count = h("span", {class:"meta"}); const sendB = btn("Send to the editor", {class:"btn sm ai", onclick:() => rvSend(p)}, "send");
+  const ta = h("textarea", {rows:"2", placeholder:"Stop on a frame and say what should change there.", "aria-label":"New comment"}); ta.value = RV.draft[p.id] || "";
+  const at2 = h("b"); const postB = btn("Comment", {class:"btn primary sm", onclick:() => post()}, "message");
+  const maxPps = () => st.fps * 14; const now = () => v.currentTime || 0; const ready = () => st.dur > 0;
+  const zoomOf = pps => { const a = Math.log(st.fit), b = Math.log(Math.max(st.fit * 1.01, maxPps())); return Math.round((Math.log(pps) - a) / (b - a) * 100); };
+
+  function seek(t){
+    if (!ready()) return; const last = Math.max(0, rvFrame(st.dur, st.fps) - 1); const f = Math.min(last, rvFrame(t, st.fps)); const to = Math.min(Math.max(0, st.dur - 0.001), (f + 0.5) / st.fps);
+    if (v.seeking){ st.want = to; return; } v.currentTime = to; tick();
+  }
+  function step(d){ v.pause(); seek((rvFrame(now(), st.fps) + d) / st.fps); reveal(); }
+  function toggle(){ if (!ready()) return; if (v.paused){ if (now() >= st.dur - 0.05) v.currentTime = 0; v.play().catch(() => {}); } else { v.pause(); seek(now()); } }
+  function reveal(){ const x = now() * st.pps; if (x < scroll.scrollLeft + 24 || x > scroll.scrollLeft + scroll.clientWidth - 24) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2); }
+  function tick(){
+    const t = now(); head.style.transform = "translateX(" + (t * st.pps) + "px)"; tc.textContent = rvClock(t, st.fps) + " / " + rvClock(st.dur, st.fps); at2.textContent = rvClock(t, st.fps);
+    const f = rvFrame(t, st.fps); list.querySelectorAll("li[data-f]").forEach(li => li.classList.toggle("at", Number(li.dataset.f) === f)); pins.querySelectorAll("button").forEach(b => b.classList.toggle("at", Number(b.dataset.f) === f));
+  }
+  function loop(){ if (st.dead) return; tick(); if (!v.paused){ const x = now() * st.pps; if (x > scroll.scrollLeft + scroll.clientWidth - 40 || x < scroll.scrollLeft) scroll.scrollLeft = Math.max(0, x - 40); st.raf = requestAnimationFrame(loop); } }
+  function layout(){
+    inner.style.width = Math.max(scroll.clientWidth, Math.ceil(st.dur * st.pps)) + "px"; zoom.value = String(zoomOf(st.pps)); rate.textContent = (Math.round(st.fps * 100) / 100) + " fps" + (st.sure ? "" : " (checked when it plays)");
+    drawPins(); drawView(); tick();
+  }
+  function drawView(){
+    const w = scroll.clientWidth, x0 = scroll.scrollLeft; if (!ready() || !w) return;
+    const step = RV_STEPS.find(s => s * st.pps >= 76) || 3600; const sub = st.pps / st.fps >= 7 ? 1 / st.fps : step / 5; const kids = [];
+    for (let t = Math.floor(x0 / st.pps / sub) * sub; t <= Math.min(st.dur, (x0 + w) / st.pps); t += sub){ const major = Math.abs(t / step - Math.round(t / step)) < 1e-4; kids.push(h("span", {class:major ? "maj" : "", style:"left:" + (t * st.pps) + "px", text:major ? rvClock(t, step < 1 ? st.fps : 0) : ""})); }
+    ruler.replaceChildren(...kids);
+    const dpr = Math.min(2, window.devicePixelRatio || 1); if (strip.width !== Math.round(w * dpr)){ strip.width = Math.round(w * dpr); strip.height = Math.round(st.tileH * dpr); strip.style.width = w + "px"; }
+    strip.style.transform = "translateX(" + x0 + "px)"; const g = strip.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, st.tileH);
+    const tw = st.tileH * st.ratio; const ts = RV_STEPS.find(s => s * st.pps >= tw) || 3600; const px = ts * st.pps; st.need = [];
+    for (let k = Math.floor(x0 / px); k * px < x0 + w && k * ts < st.dur; k++){
+      const key = ts + ":" + k, im = st.thumbs.get(key), x = k * px - x0; if (!im){ st.need.push({key, t:Math.min(st.dur - 0.05, k * ts + Math.min(ts / 2, 0.5))}); continue; }
+      const A = px / st.tileH, wide = A > im.width / im.height, sw = wide ? im.width : im.height * A, sh = wide ? im.width / A : im.height; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, 0, px, st.tileH); g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x + px - 1, 0, 1, st.tileH);
+    }
+    if (st.need.length && !st.busy) thumbs();
+  }
+  async function thumbs(){
+    st.busy = true;
+    while (!st.dead && st.need && st.need.length){
+      const n = st.need.shift(); if (st.thumbs.has(n.key)) continue;
+      await new Promise(res => { let done = false; const ok = () => { if (done) return; done = true; tv.removeEventListener("seeked", ok); res(); }; tv.addEventListener("seeked", ok); setTimeout(ok, 2500); try { tv.currentTime = Math.max(0, n.t); } catch (e){ ok(); } });
+      if (st.dead) break; const c = document.createElement("canvas"); c.height = 112; c.width = Math.max(2, Math.round(112 * st.ratio));
+      try { c.getContext("2d").drawImage(tv, 0, 0, c.width, c.height); st.thumbs.set(n.key, c); } catch (e){ st.thumbs.set(n.key, c); }
+      if (st.thumbs.size > 900) st.thumbs.delete(st.thumbs.keys().next().value);
+      drawView();
+    }
+    st.busy = false;
+  }
+  function setZoom(pps, ax){ if (!ready()) return; const x = ax == null ? Math.min(scroll.clientWidth, Math.max(0, now() * st.pps - scroll.scrollLeft)) : ax; const t = (scroll.scrollLeft + x) / st.pps; st.pps = Math.min(Math.max(st.fit, maxPps()), Math.max(st.fit, pps)); layout(); scroll.scrollLeft = Math.max(0, t * st.pps - x); drawView(); }
+  function drawPins(){
+    pins.replaceChildren(...rvNotes(p.id).map(n => h("button", {type:"button", class:"rv-pin" + (n.done ? " done" : "") + (st.sel === n.id ? " on" : ""), "data-f":String(rvFrame(n.t, st.fps)), style:"left:" + (n.t * st.pps) + "px", title:rvClock(n.t, st.fps) + "  " + n.text, "aria-label":"Comment at " + rvClock(n.t) + ": " + n.text,
+      onpointerdown:e => e.stopPropagation(), onclick:() => jump(n)}, h("i"))));
+  }
+  function jump(n){ st.sel = n.id; v.pause(); seek(n.t); reveal(); drawNotes(); drawPins(); const li = list.querySelector('[data-id="' + n.id + '"]'); if (li) li.scrollIntoView({block:"nearest"}); }
+  function drawNotes(){
+    const notes = rvNotes(p.id); const open = notes.filter(n => !n.done).length; count.textContent = notes.length ? String(notes.length) : ""; sendB.hidden = !open;
+    list.replaceChildren(...(notes.length ? notes.map(n => {
+      const editing = st.editing === n.id; let body;
+      if (editing){ const e = h("textarea", {rows:"3", "aria-label":"Edit comment"}); e.value = n.text; const save = () => { const t = e.value.trim(); if (t && t !== n.text) upsert("notes", n.id, {text:t.slice(0, 2000), editedAt:new Date().toISOString()}); st.editing = null; drawNotes(); drawPins(); };
+        e.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); save(); } if (ev.key === "Escape"){ ev.stopPropagation(); st.editing = null; drawNotes(); } }); setTimeout(() => e.focus(), 0);
+        body = [e, h("div", {class:"toolbar tight"}, btn("Save", {class:"btn sm primary", onclick:save}), btn("Cancel", {class:"btn sm ghost", onclick:() => { st.editing = null; drawNotes(); }}))];
+      } else body = [h("p", {text:n.text}), h("div", {class:"rv-acts"},
+        btn(n.done ? "Reopen" : "Resolve", {class:"btn sm ghost", onclick:() => { upsert("notes", n.id, {done:!n.done}); drawNotes(); drawPins(); }}, n.done ? "refresh" : "check"),
+        btn("Edit", {class:"btn sm ghost", onclick:() => { st.editing = n.id; drawNotes(); }}, "pen"),
+        btn("", {class:"btn sm ghost icon", "aria-label":"Delete comment at " + rvClock(n.t), onclick:() => { remove("notes", n.id); if (st.sel === n.id) st.sel = null; drawNotes(); drawPins(); }}, "trash"))];
+      return h("li", {class:"rv-note" + (n.done ? " done" : "") + (st.sel === n.id ? " on" : ""), "data-id":n.id, "data-f":String(rvFrame(n.t, st.fps))},
+        h("div", {class:"rv-note-h"}, h("button", {type:"button", class:"rv-tc", title:"Go to this moment", onclick:() => jump(n), text:rvClock(n.t, st.fps)}), h("span", {class:"meta", text:(n.author || "You") + " · " + ago(n.createdAt) + (n.editedAt ? " · edited " + ago(n.editedAt) : "")})), ...body);
+    }) : [h("li", {class:"rv-none meta", text:ready() ? "No comments yet. Stop the video where something should change and write it below." : "No comments yet."})]));
+    tick();
+  }
+  function post(){
+    const text = ta.value.trim(); if (!ready()){ toast("Open the video first, then stop where the comment belongs."); return; } if (!text){ ta.focus(); return; }
+    v.pause(); const n = rvAdd(p, now(), st.fps, text); ta.value = ""; delete RV.draft[p.id]; st.sel = n.id; drawNotes(); drawPins(); const li = list.querySelector('[data-id="' + n.id + '"]'); if (li) li.scrollIntoView({block:"nearest"});
+  }
+  function load(url, own){
+    if (st.own && st.url) URL.revokeObjectURL(st.url); st.url = url; st.own = !!own; st.thumbs.clear(); v.src = url; tv.src = url; stage.replaceChildren(v);
+    v.addEventListener("error", () => { if (st.dead || st.url !== url) return; st.dur = 0; empty("This file could not be played here. Pick an MP4 or MOV exported with H.264."); }, {once:true});
+  }
+  async function pick(){
+    try {
+      if (window.showOpenFilePicker){ const [hd] = await window.showOpenFilePicker({types:[{description:"Video", accept:{"video/*":[".mp4", ".mov", ".m4v", ".webm"]}}]}); rvHandle(p.id, hd); load(URL.createObjectURL(await hd.getFile()), true); return; }
+    } catch (e){ if (e && e.name === "AbortError") return; }
+    const inp = h("input", {type:"file", accept:"video/*", hidden:true, onchange:() => { if (inp.files[0]) load(URL.createObjectURL(inp.files[0]), true); inp.remove(); }}); document.body.append(inp); inp.click();
+  }
+  function empty(msg, saved){
+    const again = saved ? btn("Open " + saved.name, {class:"btn primary", onclick:async () => { try { if (await saved.requestPermission({mode:"read"}) === "granted") load(URL.createObjectURL(await saved.getFile()), true); } catch (e){ toast("That file has moved. Choose it again."); } }}, "play") : null;
+    stage.replaceChildren(h("div", {class:"rv-empty"}, icon("film"), h("h3", {text:"Open the video to review it"}), h("p", {class:"prose", text:msg || "This edit is on your computer. Pick the file once and it plays here. Nothing is uploaded."}),
+      p.output ? h("code", {class:"rv-path", text:p.output}) : null, h("div", {class:"toolbar", style:"justify-content:center"}, again, btn(saved ? "Choose another file" : "Choose the video", {class:"btn" + (saved ? "" : " primary"), onclick:pick}, "folder")), h("p", {class:"meta", text:"Or drop the file here."})));
+  }
+
+  v.addEventListener("loadedmetadata", () => { st.dur = isFinite(v.duration) ? v.duration : 0; st.ratio = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9; st.fit = Math.max(0.02, (scroll.clientWidth - 2) / Math.max(0.1, st.dur)); st.pps = st.fit; layout(); drawNotes(); seek(at || 0); reveal(); });
+  v.addEventListener("seeked", () => { if (st.want != null){ const w = st.want; st.want = null; v.currentTime = w; } tick(); });
+  v.addEventListener("timeupdate", tick);
+  v.addEventListener("play", () => { playB.replaceChildren(icon("pause")); playB.setAttribute("aria-label", "Pause"); cancelAnimationFrame(st.raf); loop(); });
+  v.addEventListener("pause", () => { playB.replaceChildren(icon("play")); playB.setAttribute("aria-label", "Play"); tick(); });
+  v.addEventListener("click", toggle);
+  if (v.requestVideoFrameCallback){ const onFrame = (_, m) => { if (st.dead) return;
+    if (!st.sure && !v.paused && st.lastMT != null){ const d = m.mediaTime - st.lastMT; if (d > 0.004 && d < 0.2) st.deltas.push(d);
+      if (st.deltas.length >= 14){ const s = [...st.deltas].sort((a, b) => a - b), f = 1 / s[s.length >> 1]; const near = RV_RATES.filter(r => Math.abs(r - f) / r < 0.02).sort((x, y) => Math.abs(x - f) - Math.abs(y - f))[0]; st.fps = near || Math.round(f * 100) / 100; st.sure = true; setPref("rvfps." + p.id, st.fps); layout(); drawNotes(); } }
+    st.lastMT = m.mediaTime; v.requestVideoFrameCallback(onFrame); }; v.requestVideoFrameCallback(onFrame); }
+  let drag = false;
+  const scrubTo = e => seek((e.clientX - inner.getBoundingClientRect().left) / st.pps);
+  inner.addEventListener("pointerdown", e => { if (!ready() || e.button) return; drag = true; v.pause(); inner.setPointerCapture(e.pointerId); scrubTo(e); });
+  inner.addEventListener("pointermove", e => { if (drag) scrubTo(e); });
+  const up = () => { drag = false; }; inner.addEventListener("pointerup", up); inner.addEventListener("pointercancel", up);
+  scroll.addEventListener("scroll", drawView);
+  scroll.addEventListener("wheel", e => { if (!ready()) return; if (e.ctrlKey || e.metaKey){ e.preventDefault(); setZoom(st.pps * Math.exp(-e.deltaY * 0.01), e.clientX - scroll.getBoundingClientRect().left); } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); scroll.scrollLeft += e.deltaY; } }, {passive:false});
+  zoom.addEventListener("input", () => { const a = Math.log(st.fit), b = Math.log(Math.max(st.fit * 1.01, maxPps())); setZoom(Math.exp(a + (b - a) * Number(zoom.value) / 100)); });
+  ta.addEventListener("focus", () => { if (!v.paused) v.pause(); }); ta.addEventListener("input", () => { RV.draft[p.id] = ta.value; });
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); post(); } if (e.key === "Escape"){ e.stopPropagation(); ta.blur(); } });
+  stage.addEventListener("dragover", e => e.preventDefault());
+  stage.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /^video\//.test(f.type || "video/")) load(URL.createObjectURL(f), true); });
+  const onKey = e => {
+    const top = Layers.stack[Layers.stack.length - 1]; if (!top || top.el !== el) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a !== zoom) return; if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key; if (k === " "){ e.preventDefault(); toggle(); } else if (k === "ArrowLeft"){ e.preventDefault(); step(e.shiftKey ? -Math.round(st.fps) : -1); } else if (k === "ArrowRight"){ e.preventDefault(); step(e.shiftKey ? Math.round(st.fps) : 1); }
+    else if (k === "Home"){ e.preventDefault(); v.pause(); seek(0); reveal(); } else if (k === "End"){ e.preventDefault(); v.pause(); seek(st.dur); reveal(); }
+    else if (k === "c" || k === "C" || k === "m" || k === "M"){ e.preventDefault(); v.pause(); ta.focus(); } else if (k === "+" || k === "="){ setZoom(st.pps * 1.5); } else if (k === "-"){ setZoom(st.pps / 1.5); }
+  };
+  const onSize = () => { if (!ready()) return; const was = st.pps <= st.fit * 1.001; st.fit = Math.max(0.02, (scroll.clientWidth - 2) / st.dur); if (was || st.pps < st.fit) st.pps = st.fit; layout(); };
+  document.addEventListener("keydown", onKey); window.addEventListener("resize", onSize);
+
+  const el = h("section", {class:"rv", role:"dialog", "aria-modal":"true", "aria-label":"Review " + (p.name || "edit")},
+    h("header", {class:"rv-h"}, h("div", {class:"grow", style:"min-width:0"}, h("h2", {text:p.name || "Untitled edit"}), h("span", {class:"meta", text:"Review on the timeline"})),
+      btn("Open another file", {class:"btn sm ghost", onclick:pick}, "folder"), btn("Done", {class:"btn sm", onclick:() => closeLayer()}, "check")),
+    h("div", {class:"rv-main"},
+      h("div", {class:"rv-left"}, stage,
+        h("div", {class:"rv-bar"}, btn("", {class:"btn icon ghost", "aria-label":"Back one frame", title:"Back one frame (←)", onclick:() => step(-1)}, "chevR"), playB, btn("", {class:"btn icon ghost", "aria-label":"Forward one frame", title:"Forward one frame (→)", onclick:() => step(1)}, "chevR"),
+          tc, rate, h("span", {class:"grow"}), btn("Fit", {class:"btn sm ghost", onclick:() => { setZoom(st.fit); scroll.scrollLeft = 0; }}), zoom),
+        h("div", {class:"rv-tl"}, scroll), h("p", {class:"meta rv-keys", text:"Space plays and stops. ← → move one frame, with Shift one second. C writes a comment where you stopped. Hold Ctrl or ⌘ and scroll to zoom."})),
+      h("aside", {class:"rv-side", "aria-label":"Comments"}, h("div", {class:"rv-side-h"}, h("b", {text:"Comments"}), count, h("span", {class:"grow"}), sendB), list,
+        h("div", {class:"rv-new"}, h("div", {class:"meta"}, "Comment at ", at2), ta, h("div", {class:"toolbar tight"}, h("span", {class:"meta grow", text:"Enter sends."}), postB)))));
+  el.querySelector(".rv-bar .btn").classList.add("flip");
+  openLayer("review", el, () => { st.dead = true; cancelAnimationFrame(st.raf); document.removeEventListener("keydown", onKey); window.removeEventListener("resize", onSize); try { v.pause(); } catch (e){} v.removeAttribute("src"); tv.removeAttribute("src"); if (st.own && st.url) URL.revokeObjectURL(st.url); RV.el = null; RV.api = null; scheduleRender(); }, {noFocus:true});
+  RV.el = el; RV.api = {seek, load, state:st, video:v};
+  at2.textContent = "0:00"; tc.textContent = "0:00:00"; drawNotes();
+  if (p.cloudPath){ stage.replaceChildren(h("div", {class:"rv-empty"}, h("span", {class:"spin"}), h("p", {class:"meta", text:"Opening the video…"}))); brainPost("job_file", {id:p.jobId}).then(r => { if (!st.dead) load(r.url, false); }).catch(e => { if (!st.dead) empty(claudeCopy(e) || "The video could not be opened. Choose the file from your computer instead."); }); }
+  else { empty(); rvHandle(p.id).then(async hd => { if (st.dead || !hd || st.url) return; try { if (await hd.queryPermission({mode:"read"}) === "granted") load(URL.createObjectURL(await hd.getFile()), true); else empty("", hd); } catch (e){} }); }
+  return el;
 }
 
 
