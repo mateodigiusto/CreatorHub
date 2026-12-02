@@ -1434,6 +1434,8 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cx-ic b{font-weight:800;font-size:17px;letter-spacing:-.03em}
 .cx-tx{flex:1;min-width:0;display:grid}
 .cx-tx b{font-weight:600;font-size:14.5px}
+.pb-where{align-items:center;margin-top:10px}
+.edit-video{width:100%;max-height:70vh;border-radius:14px;background:#000}
 </style>
 </head>
 <body>
@@ -1976,7 +1978,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -2026,7 +2028,7 @@ function claudeCopy(e){
   if (code === "limit_day") return "Today’s allowance is used up. It resets at midnight UTC.";
   if (code === "limit_month") return "This month’s allowance is used up. It resets on the 1st.";
   if (code === "limit_global") return "TheCreatorHub is at its monthly limit. Try again next month.";
-  if (["limit_pulls", "private", "not_found", "empty", "slow", "no_apify"].includes(code) && e.message) return e.message;
+  if (["limit_pulls", "private", "not_found", "empty", "slow", "no_apify", "limit_edits", "cloud_off"].includes(code) && e.message) return e.message;
   if (code === "busy") return "The server is busy. Try again in a minute.";
   if (code === "no_key" || code === "not_available") return "Turn on the AI first: add your Claude API key under Settings, Connections.";
   if (code === "bad_key") return BRAIN.key || BRAIN.ownKey ? "Claude didn’t accept your API key. Check it under Settings, Connections." : "The AI is switched off on TheCreatorHub’s side right now. Try again later.";
@@ -2125,7 +2127,7 @@ async function skillChat(skill, vars, tools, o){
 }
 /* Ask the server: is this invite good, and has Claude Code connected? */
 let brainRun = 0, brainRetryT = 0, brainRetries = 0;
-function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; brainSave(); markClaude(brainState()); }
+function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
 async function brainCheck(quiet){
   if (!BRAIN.url){ markClaude("absent"); return false; }
   if (!BRAIN.code){ markClaude("nocode"); return false; }
@@ -3115,7 +3117,7 @@ function recentFiles(){
 /* ===================== Editor: the brief, the style, and the hand-off to Claude Code =====================
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
-const EDJ = {linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
+const EDJ = {files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."}];
@@ -3178,7 +3180,8 @@ function openStyleBuilder(id, onSaved){
 /* ---------- The screen ---------- */
 function edits(){ return listCol("projects").filter(p => p.jobId).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); }
 function editOpen(p){ return p.status === "queued" || p.status === "working"; }
-function newDraft(){ return {title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
+function cloudReady(){ return !!BRAIN.cloud; }
+function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
 
 /* ---------- The brief Claude gets ----------
    Built from everything on this screen, and richer than what was typed: a short "cut it and add captions" becomes a
@@ -3292,7 +3295,7 @@ function addSources(list, text){ let n = 0; for (const line of String(text || ""
 function sourceFolder(list){ const f = list.find(x => x.kind === "folder"); if (f) return f.value; const one = list.find(x => x.kind === "file"); return one ? one.value.replace(/[\\/][^\\/]*$/, "") : ""; }
 function clipSize(n){ return n > 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n > 0 ? Math.max(1, Math.round(n / 1048576)) + " MB" : ""; }
 /* Clips chosen or dropped: only the name, the size and the date are kept, so Claude can find the same file on the computer. Nothing is read or uploaded. */
-function addPicked(list, files){ let n = 0; for (const f of [...(files || [])]){ if (!f || !f.name || list.length >= 60 || list.some(x => x.label === f.name && (x.size || 0) === (f.size || 0))) continue; list.push({kind:"name", value:f.name, label:f.name, size:f.size || 0, modified:f.lastModified || 0}); n++; } return n; }
+function addPicked(list, files){ let n = 0; for (const f of [...(files || [])]){ if (!f || !f.name || list.length >= 60 || list.some(x => x.label === f.name && (x.size || 0) === (f.size || 0))) continue; list.push({kind:"name", value:f.name, label:f.name, size:f.size || 0, modified:f.lastModified || 0}); EDJ.files.set(f.name + "|" + (f.size || 0), f); n++; } return n; }
 function sourceChips(list){
   const ic = {folder:"folder", file:"film", link:"link", name:"film"};
   return list.length ? h("div", {class:"ec-files"}, list.map((x, i) => h("span", {class:"chip src k-" + x.kind, title:x.value}, icon(ic[x.kind]), h("b", {text:x.label}), x.kind === "folder" || x.kind === "file" ? h("span", {class:"meta", text:x.value.length > x.label.length ? " in " + x.value.slice(0, x.value.length - x.label.length).replace(/[\\/]+$/, "").split(/[\\/]/).slice(-2).join("/") : ""}) : x.kind === "name" && x.size ? h("span", {class:"meta", text:" " + clipSize(x.size)}) : null,
@@ -3386,7 +3389,7 @@ function composer(){
     h("div", {class:"pb-bar"}, plus, pick, h("label", {class:"pb-style"}, "Style", stSel), mic),
     chips,
     h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
-      h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? "Sending…" : "Run it", EDJ.sending ? null : icon("play"))));
+      h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
   box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); }); box.addEventListener("dragleave", e => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
   box.addEventListener("drop", e => {
     e.preventDefault(); box.classList.remove("over"); const dt = e.dataTransfer;
@@ -3408,7 +3411,9 @@ function composer(){
   return h("div", {class:"card ec pb", id:"composer"},
     edits().length ? h("h2", {class:"ec-title", text:"New edit"}) : null,
     box,
-    h("p", {class:"pb-note", text:"Add clips with the plus, drop them on the box, or paste a link. Nothing is uploaded: the edit runs on your computer."}),
+    cloudReady() ? h("div", {class:"seg pb-where", role:"group", "aria-label":"Where the edit runs"}, [["cloud", "Edit in the cloud"], ["local", "Edit on my computer"]].map(([v, l]) => h("button", {type:"button", "aria-pressed":String((d.where || "local") === v), onclick:() => { d.where = v; edRedraw(); }}, l)),
+      h("span", {class:"meta", text:d.where === "cloud" ? "Nothing to install. " + Math.max(0, (BRAIN.cloud.monthlyEdits || 0) - (BRAIN.cloud.edits || 0)) + " of " + (BRAIN.cloud.monthlyEdits || 0) + " cloud edits left this month." : "Runs in Claude Code on your computer. Your footage never leaves it."})) : null,
+    h("p", {class:"pb-note", text:cloudReady() && d.where === "cloud" ? "Add clips with the plus, drop them on the box, or paste a link. Your clips upload when you press Run it, and the finished video comes back here." : "Add clips with the plus, drop them on the box, or paste a link. Nothing is uploaded: the edit runs on your computer."}),
     more);
 }
 function editTitle(d){
@@ -3425,14 +3430,36 @@ async function runEdit(){
   EDJ.sending = true; EDJ.err = ""; render();
   const st = styleById(d.styleId); const sc = d.scriptId && getDoc("scripts", d.scriptId); const title = editTitle(d); const folder = sourceFolder(d.sources);
   const lite = list => list.map(x => ({kind:x.kind, value:x.value, ...(x.size ? {size:x.size} : {}), ...(x.modified ? {modified:new Date(x.modified).toISOString().slice(0, 10)} : {})}));
+  const cloud = d.where === "cloud" && cloudReady();
   try {
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{brief:finalBrief(d), engine:d.engine, format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources:lite(d.sources)}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock()}}, {images:d.shots, small:true});
+    let sources = lite(d.sources);
+    if (cloud) sources = await uploadClips(d.sources);
+    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(d), engine:cloud ? "hyperframes" : d.engine, format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock()}}, {images:d.shots, small:true});
     const job = r.job;
-    upsert("projects", job.id, {jobId:job.id, name:title, brief:d.brief.trim(), styleId:st.id, styleName:st.name, engine:d.engine, format:d.format, folder, sources:lite(d.sources), scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
+    upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name:title, brief:d.brief.trim(), styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
     EDJ.draft = newDraft(); EDJ.draft.styleId = st.id; EDJ.draft.engine = d.engine;
     S.ui.project = job.id; toast("Started. Follow it here."); watchEdits(true);
-  } catch (e){ EDJ.err = claudeCopy(e); }
-  finally { EDJ.sending = false; render(); }
+  } catch (e){ EDJ.err = e && e.code === "upload" ? e.message : claudeCopy(e); }
+  finally { EDJ.sending = false; EDJ.up = null; render(); }
+}
+/* A cloud edit needs the clips themselves: each one goes straight from this browser to storage, and only its address goes to the editor. */
+function putFile(url, file, onPart){
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("content-type", file.type || "application/octet-stream"); x.setRequestHeader("x-upsert", "true");
+    x.upload.onprogress = e => { if (e.lengthComputable) onPart(e.loaded); }; x.onload = () => (x.status >= 200 && x.status < 300 ? res() : rej({code:"upload", message:x.status === 413 ? "“" + file.name + "” is larger than the storage allows. Send a link to it instead." : "“" + file.name + "” did not upload. Try again."})); x.onerror = () => rej({code:"upload", message:"The upload stopped. Check your connection and press Run it again."}); x.send(file); });
+}
+async function uploadClips(list){
+  const out = []; const todo = list.filter(x => x.kind === "name"); const total = todo.reduce((n, x) => n + (x.size || 0), 0) || 1; let before = 0;
+  if (list.some(x => x.kind === "folder" || x.kind === "file")) throw {code:"upload", message:"A folder or file path only works when the edit runs on your computer. Choose the clips with the plus, or paste a link."};
+  for (const x of list){
+    if (x.kind === "link"){ out.push({kind:"link", value:x.value}); continue; }
+    const f = EDJ.files.get(x.value + "|" + (x.size || 0));
+    if (!f) throw {code:"upload", message:"Choose “" + x.label + "” again: it was added before this page was reloaded."};
+    const r = await brainPost("upload_url", {name:f.name, size:f.size});
+    await putFile(r.url, f, sent => { EDJ.up = {name:f.name, pct:Math.min(99, Math.round((before + sent) / total * 100))}; const el = $("#ec-go"); if (el) el.textContent = "Uploading " + EDJ.up.pct + "%"; });
+    before += f.size || 0; out.push({kind:"upload", value:r.path, label:f.name, size:f.size || 0});
+  }
+  if (!out.length) throw {code:"upload", message:"Add your clips or a link to them first."};
+  return out;
 }
 /* Keep the list in step with the queue on the server. */
 async function syncEdits(){
@@ -3441,7 +3468,7 @@ async function syncEdits(){
     const jobs = (await brainPost("job_list")).jobs || []; EDJ.loadedAt = Date.now();
     for (const j of jobs){
       if (j.kind !== "edit") continue; const p = getDoc("projects", j.id); if (!p) continue;
-      const r = j.result || {}; const next = {status:j.status, progress:j.progress || "", summary:r.summary || "", output:r.output || "", workFolder:r.workFolder || "", reason:r.reason || ""};
+      const r = j.result || {}; const next = {status:j.status, progress:j.progress || "", summary:r.summary || "", output:r.output || "", workFolder:r.workFolder || "", reason:r.reason || "", cloudPath:r.cloudPath || ""};
       if (Object.keys(next).some(k => (p[k] || "") !== next[k])){ upsert("projects", j.id, next); if (j.status === "done" && p.status !== "done") toast("“" + (p.name || "Your edit") + "” is ready"); }
     }
   } catch (e){}
@@ -3467,7 +3494,10 @@ function editCard(p){
   const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); remove("projects", p.id); });
   const again = async () => { try { await brainPost("job_retry", {id:p.jobId}); upsert("projects", p.id, {status:"queued", progress:"", reason:""}); watchEdits(true); } catch (e){ toast(claudeCopy(e)); } };
   let body;
-  if (p.status === "queued"){
+  if (p.status === "queued" && p.where === "cloud"){
+    body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}),
+      h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
+  } else if (p.status === "queued"){
     body = [h("p", {class:"prose", text:codeActive() ? "Claude Code is connected and will pick this up in a moment." : codeSeen() ? "Open Claude Code and say “run TheCreatorHub”. It picks this up and starts editing." : "Connect Claude Code first, then say “run TheCreatorHub” in it."}),
       h("div", {class:"toolbar"}, codeSeen() ? h("a", {class:"btn primary", href:claudeLink(p.folder), "data-open":"claude"}, icon("external"), "Open Claude Code") : btn("Connect Claude Code", {class:"btn primary", onclick:connectModal}, "plug"),
         h("span", {class:"meta", text:"or type: run TheCreatorHub"}), h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
@@ -3475,14 +3505,17 @@ function editCard(p){
     body = [h("p", {class:"prose", "data-progress":"1", text:p.progress || "Working"}), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
-    body = [h("p", {class:"prose", text:p.summary || "Done."}), p.output ? pathBox(p.engine === "premiere" ? "Your project" : "Your video", p.output) : null,
+    const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
+    body = [h("p", {class:"prose", text:p.summary || "Done."}),
+      p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
+      p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" ? "Your project" : "Your video", p.output) : null),
       h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];
   } else if (p.status === "failed"){
     body = [h("p", {class:"prose", text:p.reason || "The AI couldn’t finish this one."}), h("div", {class:"toolbar"}, btn("Run it again", {class:"btn primary", onclick:again}, "refresh"))];
   } else body = [h("div", {class:"toolbar"}, btn("Run it again", {class:"btn", onclick:again}, "refresh"))];
   return h("article", {class:"card edit", "data-edit":p.id, "data-status":p.status},
     h("div", {class:"edit-h"}, h("div", {class:"grow", style:"min-width:0"}, h("h3", {text:p.name || "Untitled edit"}),
-        h("div", {class:"toolbar tight"}, statusPill(p), h("span", {class:"chip", text:p.styleName || st.name}), h("span", {class:"chip", text:engineName(p.engine)}), h("span", {class:"meta", text:ago(p.createdAt)}))),
+        h("div", {class:"toolbar tight"}, statusPill(p), h("span", {class:"chip", text:p.styleName || st.name}), h("span", {class:"chip", text:p.where === "cloud" ? "Cloud" : engineName(p.engine)}), h("span", {class:"meta", text:ago(p.createdAt)}))),
       btn("", {class:"btn ghost icon sm", "aria-label":"Remove " + (p.name || "edit"), onclick:del}, "trash")),
     p.brief && p.status !== "done" ? h("p", {class:"meta edit-brief", text:"“" + p.brief + "”"}) : null, ...body);
 }
@@ -3490,8 +3523,8 @@ async function changeEdit(p){
   const text = (EDJ.change[p.id] || "").trim(); if (!text){ toast("Say what should change first."); return; }
   try {
     const n = (Number(p.version) || 1) + 1; const title = (p.name || "Edit").replace(/ v\d+$/, "") + " v" + n;
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{brief:text, engine:p.engine, format:p.format, styleId:p.styleId, styleName:p.styleName, style:stylePayload(p.styleId), footage:{sources:p.sources || (p.folder ? [{kind:"folder", value:p.folder}] : [])}, profile:profileBlock(), revisionOf:{id:p.jobId, summary:p.summary, workFolder:p.workFolder, output:p.output}}});
-    upsert("projects", r.job.id, {jobId:r.job.id, name:title, version:n, brief:text, styleId:p.styleId, styleName:p.styleName, engine:p.engine, format:p.format, folder:p.folder || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
+    const r = await brainPost("job_create", {kind:"edit", title, payload:{brief:text, engine:p.engine, format:p.format, styleId:p.styleId, styleName:p.styleName, style:stylePayload(p.styleId), where:p.where === "cloud" ? "cloud" : "", footage:{sources:p.sources || (p.folder ? [{kind:"folder", value:p.folder}] : [])}, profile:profileBlock(), revisionOf:{id:p.jobId, summary:p.summary, workFolder:p.workFolder, output:p.output}}});
+    upsert("projects", r.job.id, {jobId:r.job.id, where:p.where || "", sources:p.sources || [], name:title, version:n, brief:text, styleId:p.styleId, styleName:p.styleName, engine:p.engine, format:p.format, folder:p.folder || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
     delete EDJ.change[p.id]; S.ui.project = r.job.id; toast("Changes sent"); watchEdits(true); render();
   } catch (e){ toast(claudeCopy(e)); }
 }
