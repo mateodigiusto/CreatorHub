@@ -163,16 +163,19 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
   function approve(a) {
     var label = el("input", { value: a ? (a.name || "") + (a.instagram ? " " + a.instagram : "") : "", maxlength: "80", placeholder: "Whose key is this?" });
     var li = limitInputs(null);
-    form(a ? "Approve " + (a.name || "this creator") : "New key", "This makes their key. The limits stop anyone running the bill up; you can change them later.",
-      el("div", { class: "grid3" }, el("label", { class: "f" }, "Name on the key", label), li.nodes), "Make the key", function (err, done) {
+    var mailTo = el("input", { type: "email", value: a && a.email ? a.email : "", maxlength: "120", placeholder: "name@example.com", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    form(a ? "Approve " + (a.name || "this creator") : "New key", "This makes their key. The limits stop anyone running the bill up; you can change them later. Add their email and you can send the link in one press.",
+      [el("div", { class: "grid3" }, el("label", { class: "f" }, "Name on the key", label), li.nodes), el("label", { class: "f" }, "Their email (optional)", mailTo)], "Make the key", function (err, done) {
+        var to = mailTo.value.trim();
+        if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { err.textContent = "That email does not look right. Fix it or leave it empty."; done(); mailTo.focus(); return; }
         call("admin_approve", { appId: a ? a.id : "", label: label.value.trim(), monthlyCents: Math.round(Number(li.month.value) * 100), dailyCalls: Number(li.day.value) }).then(function (r) {
           done(); if (!r.ok) { err.textContent = r.message || "That did not work."; return; }
-          var link = inviteLink(r.code), first = a && a.name ? String(a.name).split(" ")[0] : "there";
+          var link = inviteLink(r.code), first = String((a && a.name) || r.label || "").trim().split(/[\s(]/)[0] || "there";
           var mail = "Hi " + first + ",\n\nYou're in. Open this link and pick a username:\n" + link + "\n\nSetup takes about two minutes. It asks about you and your Instagram, so the AI learns your content before your first edit.\n\nMateo";
-          dlg.replaceChildren(el("h3", { text: "Key made for " + r.label }), el("p", { class: "muted", text: "Send them this link. It opens the app with their key filled in and takes them into setup. The key is shown once, so copy it now." }),
+          dlg.replaceChildren(el("h3", { text: "Key made for " + r.label }), el("p", { class: "muted", text: "Send them this link. It opens the app with their key filled in and takes them into setup, where they add their own name and email. The key is shown once, so copy it or email it now." }),
             el("div", { class: "stack" }, el("div", { class: "link", text: link }),
               el("div", { class: "acts" }, el("button", { class: "btn primary", type: "button", text: "Copy link", onclick: function (e) { navigator.clipboard.writeText(link).then(function () { e.target.textContent = "Copied"; }, function () { e.target.textContent = "Select and copy it"; }); } }),
-                a && a.email ? el("a", { class: "btn", href: "mailto:" + encodeURIComponent(a.email) + "?subject=" + encodeURIComponent("Your TheCreatorHub access") + "&body=" + encodeURIComponent(mail), text: "Email it" }) : null,
+                to ? el("a", { class: "btn", id: "mail-it", href: "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Your TheCreatorHub access") + "&body=" + encodeURIComponent(mail), text: "Email it to " + to }) : null,
                 el("button", { class: "btn", type: "button", text: "Done", onclick: function () { dlg.close(); load(); } }))));
         });
       });
