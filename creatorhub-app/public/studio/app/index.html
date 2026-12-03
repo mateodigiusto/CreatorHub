@@ -3070,7 +3070,7 @@ function wizardUpdate(root, el){
     const files = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"wz-shots", onchange:async e => { const fs = [...e.target.files].slice(0, 4); e.target.value = ""; for (const f of fs){ const b = await shotBlob(f); if (b && WZ.shots.length < 4) WZ.shots.push(b); } wizardUpdate(null, wrap); }});
     const bio = bindText(h("textarea", {rows:"2", id:"wz-bio", placeholder:"Paste your bio, or say in a line or two what you do and who it’s for"}), v => { d.bio = v; }, 0); bio.value = d.bio || "";
     body = [h("div", null, h("h1", {text:"Tell us about you"}), h("p", {class:"lede", text:"Let it read your profile and it fills most of this in. Fix anything it gets wrong."})),
-      h("div", {class:"row2"}, fld("Your name", inp("name", {placeholder:"Mateo"}), "wz-name"), fld("Your handle", inp("handle", {placeholder:"@handle"}), "wz-handle")),
+      h("div", {class:"row2"}, fld("Your name", inp("name", {placeholder:"Your first name"}), "wz-name"), fld("Your handle", inp("handle", {placeholder:"@handle"}), "wz-handle")),
       h("div", {class:"f"}, h("span", {class:"lbl", text:"Where you post"}), chips("platforms", PLATFORMS)),
       h("div", {class:"card wz-scan"}, h("div", {class:"card-h"}, h("h3", {text:"Let it read your profile"}), d.followers ? h("span", {class:"pill good", text:compact(d.followers) + " followers"}) : null),
         h("p", {class:"meta", text:BRAIN.apify ? "Type your handle above and press Scan. It reads your public profile and your recent posts, then works out your niche, your audience and what you sell." : "Add a screenshot of your profile, or paste your bio. It works out your niche, your audience and what you sell."}),
@@ -3404,7 +3404,7 @@ function openStyleBuilder(id, onSaved){
   const cur = id ? S.col.styles.get(id) : null;
   const d = cur ? {name:cur.name || "", base:builtinStyle(cur.base).id, description:styleFrom({...cur, id}).description, refs:cur.refs || ""} : {name:"", base:defaultStyleId() && !S.col.styles.get(defaultStyleId()) ? defaultStyleId() : "bigcaps", description:"", refs:""};
   const err = h("span", {class:"err grow", "aria-live":"polite"});
-  const name = bindText(h("input", {id:"sb-name", value:d.name, placeholder:"Mateo Classic"}), v => { d.name = v; }, 0);
+  const name = bindText(h("input", {id:"sb-name", value:d.name, placeholder:"My style"}), v => { d.name = v; }, 0);
   const desc = bindText(h("textarea", {id:"sb-desc", rows:"5", placeholder:"Big white captions, two words at a time. Green for numbers, red for the problem. Slow zoom on every key line. No emojis, no sound effects."}), v => { d.description = v; }, 0); desc.value = d.description;
   const refs = bindText(h("input", {id:"sb-refs", value:d.refs, placeholder:"/Users/you/Movies/edits-i-like  or links"}), v => { d.refs = v; }, 0);
   const base = h("select", {id:"sb-base", onchange:e => { d.base = e.target.value; }}, EDITING_STYLES.map(s => opt(s.id, s.name))); base.value = d.base;
