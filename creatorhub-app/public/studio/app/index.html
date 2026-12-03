@@ -698,6 +698,17 @@ button.style-card:disabled{cursor:default;opacity:.7}
 .player .tag{position:absolute;right:12px;top:12px}
 .player.live{padding:0;display:block;background:#000;max-height:none}
 .player.live iframe,.player.live video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px 14px}
+.ep{display:grid;gap:4px;text-align:left;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.ep-pic{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;margin-bottom:6px;transition:border-color .15s,transform .15s}
+.ep-pic img,.ep-pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ep:hover .ep-pic{border-color:var(--line-2);transform:translateY(-2px)}.ep:focus-visible{outline:none}.ep:focus-visible .ep-pic{outline:2px solid var(--accent);outline-offset:2px}
+.ep-play{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;opacity:0;transition:opacity .15s}
+.ep-play svg{position:static;width:18px;height:18px;color:#111;margin-left:2px}.ep:hover .ep-play,.ep:focus-visible .ep-play{opacity:1}
+.ep-len,.ep-done{position:absolute;bottom:8px;font-size:11.5px;font-weight:600;line-height:1;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font-variant-numeric:tabular-nums}
+.ep-len{right:8px}.ep-done{left:8px;display:inline-flex;align-items:center;gap:4px}.ep-done svg{position:static;width:12px;height:12px}
+.ep-n{font-size:11.5px;color:var(--ink-3)}.ep b{font-size:15px;font-weight:600;line-height:1.3}
+@media (prefers-reduced-motion:reduce){.ep-pic,.ep-play{transition:none}.ep:hover .ep-pic{transform:none}}
 .player-wrap{display:grid;gap:6px;min-width:0}.player-wrap .fallback{justify-self:end;color:var(--ink-3);font-size:12px}
 .player.big{max-height:none}
 .vsl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--glass);box-shadow:var(--inset)}
@@ -5515,14 +5526,23 @@ Views.academy = {
 function renderCourses(root){
   const list = courses(); const pct = academyPct();
   const tiles = ["--h-editor","--h-scripts","--h-stories","--h-tracker","--h-academy","--h-performance","--h-competitors","--h-settings"];
-  const start = S.shared.academy.get("start-here"); const first = start ? courseLessons(start)[0] : null; const sp = start ? courseProgress(start) : null;
+  const start = S.shared.academy.get("start-here"); const startAll = start ? courseLessons(start) : []; const first = startAll[0] || null; const sp = start ? courseProgress(start) : null;
+  const rest = startAll.slice(1); const others = list.filter(c => !start || c.id !== start.id);
   root.replaceChildren(
     pageHead("Academy", "How to use TheCreatorHub, click by click. Every lesson has its steps written out below the video.", [S.canAdmin ? btn("Add course", {class:"btn", onclick:() => courseDrawer(null)}, "plus") : null], h("div", {class:"sub"}, h("span", null, h("b", {text:pct + "%"}), " complete"), h("span", null, h("b", {text:String(list.length)}), " courses"))),
     first ? h("div", {class:"vsl"}, playerEl(first, start, true), h("div", {class:"vsl-t"}, h("div", {class:"eyebrow", text:"Start here · " + (start.subtitle || "")}), h("h2", {text:first.title}), h("p", {class:"prose", text:start.description || ""}), h("div", {class:"toolbar"}, btn(sp && sp.done ? "Continue the course" : "Start the course", {class:"btn primary", onclick:() => { S.ui.course = start.id; const nx = courseLessons(start).find(l => !(S.progress.done || {})[l.id]) || first; S.ui.lesson = nx.id; render(); window.scrollTo(0, 0); }}, "play"), courseLessons(start).some(x => x.id === "ep-02") ? btn("Set up your AI editor", {class:"btn", onclick:() => { S.ui.course = start.id; S.ui.lesson = "ep-02"; render(); window.scrollTo(0, 0); }}, "sparkle") : null))) : null,
-    list.length ? h("div", {class:"grid-auto", style:"grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))"}, list.map(c => { const p = courseProgress(c); return h("button", {type:"button", class:"course", style:`--hue:var(${tiles[(c.hue == null ? 0 : c.hue) % tiles.length]})`, onclick:() => { S.ui.course = c.id; S.ui.lesson = null; render(); }},
+    rest.length ? h("div", {class:"eps"}, rest.map(l => epCard(start, l, startAll.findIndex(x => x.id === l.id)))) : "",
+    others.length || !start ? (others.length ? h("div", {class:"grid-auto", style:"grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))"}, others.map(c => { const p = courseProgress(c); return h("button", {type:"button", class:"course", style:`--hue:var(${tiles[(c.hue == null ? 0 : c.hue) % tiles.length]})`, onclick:() => { S.ui.course = c.id; S.ui.lesson = null; render(); }},
       h("b", {text:c.title}), h("p", {text:c.subtitle || c.description || ""}),
       h("div", {class:"m"}, h("span", {text:c.level || ""}), h("span", {text:p.total + " lessons"}), h("span", {text:p.pct + "%"})), h("div", {class:"meter"}, h("i", {style:"width:" + p.pct + "%"}))); })) :
-      h("p", {class:"muted", text:"No courses yet."}));
+      h("p", {class:"muted", text:"No courses yet."})) : "");
+}
+/* One episode on the Academy front: a real frame from the video, its length, its title. */
+function epCard(c, l, i){
+  const done = !!(S.progress.done || {})[l.id];
+  return h("button", {type:"button", class:"ep" + (done ? " done" : ""), onclick:() => { S.ui.course = c.id; S.ui.lesson = l.id; render(); window.scrollTo(0, 0); }},
+    h("span", {class:"ep-pic"}, l.poster ? h("img", {src:new URL(l.poster, location.href).href, alt:"", loading:"lazy", width:"1280", height:"720"}) : lessonPoster(l, c, i), h("span", {class:"ep-play"}, icon("play")), l.duration ? h("span", {class:"ep-len", text:l.duration}) : null, done ? h("span", {class:"ep-done"}, icon("check"), "Watched") : null),
+    h("span", {class:"ep-n", text:"Episode " + (i + 1)}), h("b", {text:l.title}));
 }
 function renderCourse(root, c){
   const p = courseProgress(c); const done = S.progress.done || {};
