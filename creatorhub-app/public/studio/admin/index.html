@@ -36,6 +36,7 @@ p{margin:0}.muted{color:var(--muted)}.small{font-size:13px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);margin-left:8px;vertical-align:1px}
 .pill.ok{color:var(--ok);border-color:rgba(48,209,88,.4)}.pill.off{color:var(--bad);border-color:rgba(255,107,97,.4)}.pill.new{color:#fff;border-color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:8px 0 2px}.who b{color:var(--ink);font-weight:600}.who .pill{margin-left:0}.who a{color:var(--ink)}.who .niche{flex-basis:100%}.pill.ed{color:#8ab4ff;border-color:rgba(138,180,255,.45)}
 .bar{height:4px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px;max-width:260px}
 .bar i{display:block;height:100%;background:#fff;border-radius:9px}
 .bar.hot i{background:var(--warn)}.bar.full i{background:var(--bad)}
@@ -114,11 +115,25 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
           st === "new" ? el("button", { class: "btn danger", type: "button", text: "Decline", onclick: function () { call("admin_set", { appId: a.id, status: "declined" }).then(load); } }) : null,
           st === "declined" ? el("button", { class: "btn", type: "button", text: "Back to waiting", onclick: function () { call("admin_set", { appId: a.id, status: "new" }).then(load); } }) : null));
     };
+    var person = function (k) {
+      var p = k.profile;
+      if (!k.username) return null;
+      if (!p || !p.name) return el("div", { class: "meta who" }, el("span", { class: "pill new", text: "Setup not finished" }));
+      var mail = p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email) ? p.email : "";
+      var kind = p.role === "editor" ? "Editor" + (p.client ? " for " + p.client : "") : p.role === "creator" ? "Makes their own content" : "";
+      return el("div", { class: "meta who" }, el("b", { text: p.name }),
+        kind ? el("span", { class: "pill" + (p.role === "editor" ? " ed" : ""), text: kind }) : null,
+        mail ? el("a", { href: "mailto:" + encodeURIComponent(mail), text: mail }) : el("span", { text: "No email given" }),
+        p.handle ? el("span", { text: p.handle }) : null,
+        p.createdAt ? el("span", { text: "set up " + ago(p.createdAt) }) : null,
+        p.niche ? el("div", { class: "niche", text: p.niche }) : null);
+    };
     var keyRow = function (k) {
       var m = Number(k.month_cents || 0), ml = Number(k.monthly_cents || 0), pct = ml ? Math.min(100, Math.round(m / ml * 100)) : 100;
       return el("div", { class: "card row" },
         el("div", null, el("b", { text: k.label || "No name" }), k.username ? el("span", { class: "meta", text: "  @" + k.username }) : el("span", { class: "pill", text: "Not signed in yet" }),
           el("span", { class: "pill " + (k.active ? "ok" : "off"), text: k.active ? "On" : "Off" }), k.own_key ? el("span", { class: "pill", text: "Own API key" }) : null,
+          person(k),
           el("div", { class: "meta", text: "This month " + money(m) + " of " + money(ml) + " · today " + (k.today_calls || 0) + " of " + (k.daily_calls || 0) + " requests" + (k.worker_seen_at ? " · Claude Code seen " + ago(k.worker_seen_at) : "") + " · made " + ago(k.created_at) }),
           el("div", { class: "bar" + (pct >= 100 ? " full" : pct >= 80 ? " hot" : "") }, el("i", { style: "width:" + pct + "%" }))),
         el("div", { class: "acts" }, el("button", { class: "btn", type: "button", text: "Limits", onclick: function () { limits(k); } }),

@@ -2058,7 +2058,8 @@ function profileBlock(){
   const es = p.editingStyle ? styleById(p.editingStyle) : null;
   const hrs = {"1":"about 1 hour", "3":"2 to 3 hours", "5":"4 to 6 hours", "8":"7 hours or more"}[String(p.hours || "")];
   return ["CREATOR PROFILE",
-    "Name / handle: " + (p.name || "unknown") + (p.handle ? " (" + p.handle + ")" : "") + (p.followers ? ", about " + compact(p.followers) + " followers" : ""),
+    p.role === "editor" ? "This workspace is run by " + (p.name || "a video editor") + ", who edits videos for " + (p.client || "a creator") + ". Everything below describes that creator and their content, not the editor." : "",
+    "Name / handle: " + ((p.role === "editor" && p.client) || p.name || "unknown") + (p.handle ? " (" + p.handle + ")" : "") + (p.followers ? ", about " + compact(p.followers) + " followers" : ""),
     p.summary ? "In short: " + p.summary : "",
     p.bio ? "Their bio: " + String(p.bio).slice(0, 300) : "",
     "Niche: " + (p.niche || "not set"),
@@ -3002,9 +3003,11 @@ const WZ = {draft:null, step:0, shots:[], scanning:false, scanMsg:"", connecting
 const WZ_STEPS = [["Turn on the AI","Your key and Claude Code"],["You","Who you are and what you make"],["Your goal","What you’re trying to achieve"],["Your videos","How they are made and how they look"]];
 const BLOCKERS = ["Editing takes too long","I don’t know what to post","I’m not consistent","Low views","Views but no leads","No time to film"];
 const FILMING = ["Talking to camera","Voiceover and B-roll","Podcast or interview clips","Screen recordings","Vlogs"];
+const ROLES = [["creator","I make my own content","The videos are yours. Everything below is about you."],["editor","I edit for someone else","You edit a creator’s videos. Everything below is about them."]];
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const HOURS = [["1","About 1 hour a week"],["3","2 to 3 hours a week"],["5","4 to 6 hours a week"],["8","7 hours or more"]];
 function wizardDraft(){
-  if (!WZ.draft) WZ.draft = {name:"", handle:"", platforms:["Instagram"], formats:["Reel"], niche:"", audience:"", offer:"", bio:"", followers:null, summary:"", pillars:[], contentStyles:[], tone:[], goal:"reach", goalDetail:"", blockers:[], hours:"3", filming:[], admired:["","",""], cadence:"3", editingStyle:"bigcaps", engine:"hyperframes"};
+  if (!WZ.draft) WZ.draft = {role:"creator", name:"", email:"", client:"", handle:"", platforms:["Instagram"], formats:["Reel"], niche:"", audience:"", offer:"", bio:"", followers:null, summary:"", pillars:[], contentStyles:[], tone:[], goal:"reach", goalDetail:"", blockers:[], hours:"3", filming:[], admired:["","",""], cadence:"3", editingStyle:"bigcaps", engine:"hyperframes"};
   return WZ.draft;
 }
 function wizard(){ const wrap = h("div", {class:"wizard", id:"wizard"}); wizardUpdate(null, wrap); return wrap; }
@@ -3069,11 +3072,15 @@ function wizardUpdate(root, el){
   } else if (step === 1){
     const files = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"wz-shots", onchange:async e => { const fs = [...e.target.files].slice(0, 4); e.target.value = ""; for (const f of fs){ const b = await shotBlob(f); if (b && WZ.shots.length < 4) WZ.shots.push(b); } wizardUpdate(null, wrap); }});
     const bio = bindText(h("textarea", {rows:"2", id:"wz-bio", placeholder:"Paste your bio, or say in a line or two what you do and who it’s for"}), v => { d.bio = v; }, 0); bio.value = d.bio || "";
-    body = [h("div", null, h("h1", {text:"Tell us about you"}), h("p", {class:"lede", text:"Let it read your profile and it fills most of this in. Fix anything it gets wrong."})),
-      h("div", {class:"row2"}, fld("Your name", inp("name", {placeholder:"Your first name"}), "wz-name"), fld("Your handle", inp("handle", {placeholder:"@handle"}), "wz-handle")),
-      h("div", {class:"f"}, h("span", {class:"lbl", text:"Where you post"}), chips("platforms", PLATFORMS)),
-      h("div", {class:"card wz-scan"}, h("div", {class:"card-h"}, h("h3", {text:"Let it read your profile"}), d.followers ? h("span", {class:"pill good", text:compact(d.followers) + " followers"}) : null),
-        h("p", {class:"meta", text:BRAIN.apify ? "Type your handle above and press Scan. It reads your public profile and your recent posts, then works out your niche, your audience and what you sell." : "Add a screenshot of your profile, or paste your bio. It works out your niche, your audience and what you sell."}),
+    const ed = d.role === "editor";
+    const roles = h("div", {class:"engines", role:"group", "aria-label":"Whose content is it"}, ROLES.map(([v, t, sub]) => h("button", {type:"button", class:"engine", id:"wz-role-" + v, "aria-pressed":String(d.role === v), onclick:() => { d.role = v; wizardUpdate(null, wrap); }}, h("b", {text:t}), h("span", {text:sub}))));
+    body = [h("div", null, h("h1", {text:"Tell us about you"}), h("p", {class:"lede", text:ed ? "First you, then the creator you edit for. Let it read their profile and it fills most of this in." : "Let it read your profile and it fills most of this in. Fix anything it gets wrong."})),
+      roles,
+      h("div", {class:"row2", style:"align-items:start"}, fld("Your name", inp("name", {placeholder:"Your first name", autocomplete:"given-name"}), "wz-name"), fld("Your email", inp("email", {type:"email", inputmode:"email", autocomplete:"email", autocapitalize:"off", spellcheck:"false", placeholder:"you@example.com"}), "wz-email", "So we can reach you about your account. Nobody else sees it.")),
+      ed ? h("div", {class:"row2"}, fld("Who you edit for", inp("client", {placeholder:"Their name or brand"}), "wz-client"), fld("Their handle", inp("handle", {placeholder:"@handle"}), "wz-handle")) : fld("Your handle", inp("handle", {placeholder:"@handle"}), "wz-handle"),
+      h("div", {class:"f"}, h("span", {class:"lbl", text:ed ? "Where they post" : "Where you post"}), chips("platforms", PLATFORMS)),
+      h("div", {class:"card wz-scan"}, h("div", {class:"card-h"}, h("h3", {text:ed ? "Let it read their profile" : "Let it read your profile"}), d.followers ? h("span", {class:"pill good", text:compact(d.followers) + " followers"}) : null),
+        h("p", {class:"meta", text:BRAIN.apify ? "Type your handle above and press Scan. It reads your public profile and your recent posts, then works out your niche, your audience and what you sell." : (ed ? "Add a screenshot of their profile, or paste their bio. It works out their niche, their audience and what they sell." : "Add a screenshot of your profile, or paste your bio. It works out your niche, your audience and what you sell.")}),
         h("div", {class:"f"}, bio),
         h("div", {class:"toolbar"}, h("label", {class:"btn sm"}, icon("image"), WZ.shots.length ? WZ.shots.length + " screenshot" + (WZ.shots.length === 1 ? "" : "s") + " added" : "Add screenshots", files), btn(WZ.scanning ? (apiOK() ? "Reading…" : "Waiting for Claude Code…") : "Scan my profile", {class:"btn sm ai", id:"wz-scan", disabled:WZ.scanning || !igReady(), onclick:() => scanProfile(wrap)}, "wand"), h("span", {class:"meta grow", id:"wz-scanmsg", "aria-live":"polite", text:WZ.scanMsg || (igReady() ? "" : "Needs Claude Code connected.")})),
         d.summary ? h("p", {class:"prose small", id:"wz-summary", text:d.summary}) : null),
@@ -3100,7 +3107,10 @@ function wizardUpdate(root, el){
       styleGallery(d.editingStyle, sid => { d.editingStyle = sid; wizardUpdate(null, wrap); }, {noCreate:true, noEdit:true})];
   }
   const connected = claudeOK() || S.claude.status === "absent";
-  const next = () => { if (step === 1 && !d.name.trim()){ err.textContent = "Add your name first."; const n = wrap.querySelector("#wz-name"); if (n) n.focus(); return; } WZ.step++; wizardUpdate(null, wrap); wrap.scrollIntoView({block:"start"}); };
+  const next = () => {
+    if (step === 1){ const miss = !d.name.trim() ? ["name", "Add your name first."] : !EMAIL_OK.test(String(d.email || "").trim()) ? ["email", "Add your email, so we can reach you about your account."] : d.role === "editor" && !String(d.client || "").trim() ? ["client", "Add who you edit for."] : null;
+      if (miss){ err.textContent = miss[1]; const n = wrap.querySelector("#wz-" + miss[0]); if (n) n.focus(); return; } }
+    WZ.step++; wizardUpdate(null, wrap); wrap.scrollIntoView({block:"start"}); };
   const foot = h("div", {class:"wz-foot"}, step > 0 ? btn("Back", {class:"btn ghost", onclick:() => { WZ.step--; wizardUpdate(null, wrap); }}, "chevL") : null, err,
     step < 3 ? btn(step === 0 && !connected ? "Skip for now" : "Continue", {class:"btn " + (step === 0 && !connected ? "" : "primary"), id:"wz-next", onclick:next}, "chevR") :
       btn("Create my workspace", {class:"btn primary", onclick:finishWizard}, "check"));
@@ -3110,7 +3120,8 @@ async function finishWizard(){
   const d = wizardDraft();
   const n = Number(d.cadence) || 3;
   const handle = d.handle.trim() ? (d.handle.trim().startsWith("@") ? d.handle.trim() : "@" + d.handle.trim()) : "";
-  setProfile({name:d.name.trim(), handle, platforms:d.platforms, formats:d.formats, niche:d.niche.trim(), audience:d.audience.trim(), offer:d.offer.trim(), bio:String(d.bio || "").trim().slice(0, 400), followers:d.followers || null, summary:d.summary || "", pillars:d.pillars || [],
+  const role = d.role === "editor" ? "editor" : "creator";
+  setProfile({name:d.name.trim(), email:String(d.email || "").trim().toLowerCase().slice(0, 120), role, client:role === "editor" ? String(d.client || "").trim().slice(0, 80) : "", onboardedAt:new Date().toISOString(), handle, platforms:d.platforms, formats:d.formats, niche:d.niche.trim(), audience:d.audience.trim(), offer:d.offer.trim(), bio:String(d.bio || "").trim().slice(0, 400), followers:d.followers || null, summary:d.summary || "", pillars:d.pillars || [],
     contentStyles:d.contentStyles, tone:d.tone, goal:d.goal, goalDetail:d.goalDetail.trim(), blockers:d.blockers, hours:d.hours, filming:d.filming, admired:d.admired.filter(Boolean), cadence:n, editingStyle:d.editingStyle, engine:d.engine === "premiere" ? "premiere" : "hyperframes", notes:"", examplesOk:false});
   for (const handle of d.admired.filter(Boolean)) upsert("competitors", uid("cp"), {name:handle.replace(/^@/, ""), handle:handle.startsWith("@") ? handle : "@" + handle, platform:d.platforms[0] || "Instagram", niche:"", notes:"Added during setup. Add their best posts and press Analyze.", posts:[]});
   if (WZ.igPosts && WZ.igPosts.length){ savePosts(WZ.igPosts, "Instagram"); setProfile({igSyncedAt:new Date().toISOString(), igAuto:true}); }
@@ -5673,10 +5684,13 @@ function brandSection(){
   const chips = (key, list) => h("div", {class:"seg"}, list.map(x => h("button", {type:"button", "aria-pressed":String((p[key] || []).includes(x)), onclick:e => { const s = new Set(p[key] || []); s.has(x) ? s.delete(x) : s.add(x); setProfile({[key]:list.filter(y => s.has(y))}); e.currentTarget.setAttribute("aria-pressed", String(s.has(x))); }}, x)));
   const cad = h("select", {id:"bb-cadence", onchange:e => setProfile({cadence:Number(e.target.value)})}, ["1","2","3","4","5","7"].map(n => opt(n, n + " per week"))); cad.value = String(p.cadence || 3);
   const goal = h("select", {id:"bb-goal", onchange:e => setProfile({goal:e.target.value})}, GOALS.map(([v, l]) => opt(v, l))); goal.value = p.goal || "reach";
+  const role = h("select", {id:"bb-role", onchange:e => { setProfile({role:e.target.value === "editor" ? "editor" : "creator"}); e.target.blur(); }}, ROLES.map(([v, t]) => opt(v, t))); role.value = p.role === "editor" ? "editor" : "creator";
   const admired = h("div", {class:"row3"}, [0, 1, 2].map(i => bindText(h("input", {class:"in", value:(p.admired || [])[i] || "", placeholder:"@handle", "aria-label":"Creator " + (i + 1)}), v => { const arr = [...(p.admired || ["","",""])]; while (arr.length < 3) arr.push(""); arr[i] = v.trim(); setProfile({admired:arr}); })));
   return h("div", {class:"grid2"},
     h("div", {class:"card stack", style:"gap:12px"}, h("div", {class:"card-h"}, h("h3", {text:"Who you are"})),
-      h("div", {class:"row2"}, f("name", "Name", "Mateo"), f("handle", "Handle", "@handle")), f("niche", "Niche", "Tax relocation for UK business owners paying over £25K in tax"), f("audience", "Audience", "Who watches and what they want"), f("offer", "What the content sells", "A call, a membership, a lead magnet"),
+      h("div", {class:"row2"}, f("name", "Name", "Your first name"), f("email", "Email", "you@example.com")),
+      h("div", {class:"row2"}, fld("Whose content is it", role, "bb-role"), p.role === "editor" ? f("client", "Who you edit for", "Their name or brand") : f("handle", "Handle", "@handle")),
+      p.role === "editor" ? f("handle", "Their handle", "@handle") : null, f("niche", "Niche", "Tax relocation for UK business owners paying over £25K in tax"), f("audience", "Audience", "Who watches and what they want"), f("offer", "What the content sells", "A call, a membership, a lead magnet"),
       h("div", {class:"row2"}, fld("Main goal", goal, "bb-goal"), fld("Cadence", cad, "bb-cadence")), f("goalDetail", "In 90 days, what would make this a win?", "10 booked calls a month from Instagram"), h("div", {class:"f"}, h("span", {class:"lbl", text:"What’s in the way right now"}), chips("blockers", BLOCKERS)), h("div", {class:"f"}, h("span", {class:"lbl", text:"How you film"}), chips("filming", FILMING)), h("div", {class:"f"}, h("span", {class:"lbl", text:"Platforms"}), chips("platforms", PLATFORMS)), h("div", {class:"f"}, h("span", {class:"lbl", text:"What you make"}), chips("formats", TYPES))),
     h("div", {class:"stack"},
       h("div", {class:"card stack", style:"gap:12px"}, h("div", {class:"card-h"}, h("h3", {text:"Creators you admire or compete with"})), admired, h("div", {class:"toolbar"}, btn("Open competitors", {class:"btn sm", onclick:() => go("competitors", {competitor:null})}, "users"))),
