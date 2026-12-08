@@ -334,9 +334,11 @@ label.check input{width:16px;height:16px;accent-color:var(--accent);margin:0}
 .ex-tag{font-size:10.5px;font-weight:500;color:var(--ink-3);background:var(--glass-2);border:1px solid var(--line);padding:2px 6px;border-radius:5px;letter-spacing:.02em}
 
 /* ---------- Board ---------- */
-.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(224px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px;align-items:start;overscroll-behavior-x:contain}
-.col{background:var(--glass-flat);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;min-height:140px;transition:background-color .15s}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-bottom:10px;align-items:start}
+@media (max-width:860px){.board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);overflow-x:auto;overscroll-behavior-x:contain}}
+.col{background:var(--glass-flat);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px;min-height:96px;min-width:0;transition:background-color .15s}
 .col.over{background:color-mix(in srgb,var(--stage) 14%,var(--panel));outline:2px dashed var(--stage);outline-offset:-2px}
+.kcard .stage-tag{color:var(--ink);font-weight:600}
 .col-h{display:flex;align-items:center;gap:8px;padding:5px 6px 3px;font-weight:600;font-size:13px}
 .col-h .sw{width:8px;height:8px;border-radius:50%;background:var(--stage);flex:none}
 .col-h .n{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
@@ -1256,6 +1258,25 @@ textarea.brief-out.edit:focus{outline:none;border-color:var(--accent);box-shadow
 .pb-menu svg{width:16px;height:16px;color:var(--ink-3);flex:none}
 .pb-menu small{display:block;font-size:11.5px;color:var(--ink-3)}
 .pb-style{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass-2);font-size:13px;color:var(--ink-3);min-width:0}
+.pb-style b{color:var(--ink);font-weight:500;font-size:13.5px;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.st-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.st-tile{all:unset;box-sizing:border-box;flex:none;width:92px;display:grid;gap:6px;align-content:start;cursor:pointer;color:var(--ink-3);scroll-snap-align:start}
+.st-tile.wide{width:148px}
+.st-pic{position:relative;display:grid;place-items:center;height:112px;border-radius:12px;border:1px solid var(--line-2);background:linear-gradient(160deg,var(--glass-2),rgba(127,127,127,.04));overflow:hidden;transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.st-pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.st-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--glass-2);border:1px solid var(--line);color:var(--ink-2)}
+.st-ic svg{width:17px;height:17px}
+.st-pic i{position:absolute;right:6px;top:6px;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.02em;padding:2px 5px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.st-tile b{font-size:11.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-tile:hover .st-pic{border-color:var(--ink-3);transform:translateY(-2px)}
+.st-tile:hover{color:var(--ink-2)}
+.st-tile:focus-visible .st-pic{outline:2px solid var(--accent);outline-offset:2px}
+.st-tile[aria-pressed="true"]{color:var(--ink)}
+.st-tile[aria-pressed="true"] b{font-weight:600}
+.st-tile[aria-pressed="true"] .st-pic{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.st-tile[aria-pressed="true"] .st-ic{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.st-tile.new .st-pic{border-style:dashed;background:none}
+@media (prefers-reduced-motion:reduce){.st-pic{transition:none}.st-tile:hover .st-pic{transform:none}}
 .pb-style select{border:0;background:transparent;color:var(--ink);font-size:13.5px;font-weight:500;height:36px;padding:0 4px;max-width:190px;min-width:0;cursor:pointer;box-shadow:none}
 .pb-style select:focus{outline:none}
 .pb-style:focus-within{border-color:var(--ink-3)}
@@ -1550,6 +1571,39 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acct .count{font-size:11px;color:var(--ink-3)}
 @media (max-width:640px){.acct-n{display:none}}
 /* the live activity of an edit */
+.bld{display:grid;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--sunk)}
+.bld-steps{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.bld-steps::-webkit-scrollbar{display:none}
+.bld-steps li{flex:1 0 auto;min-width:64px;display:grid;gap:6px;font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.bld-steps li i{display:block;height:4px;border-radius:99px;background:var(--line-2);position:relative;overflow:hidden}
+.bld-steps li i svg{display:none}
+.bld-steps li.done{color:var(--ink-2)}
+.bld-steps li.done i{background:var(--ok)}
+.bld-steps li.now{color:var(--ink);font-weight:600}
+.bld-steps li.now i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--ink),transparent);animation:bldRun 1.4s linear infinite}
+.bld-tl{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.bld-row{display:grid;grid-template-columns:132px 1fr 64px;align-items:center;height:30px;border-bottom:1px solid var(--line)}
+.bld-row:last-child{border-bottom:0}
+.bld-row.k-video{height:46px}
+.bld-hd{display:flex;align-items:center;gap:7px;padding:0 10px;height:100%;border-right:1px solid var(--line-2);font-size:12px;color:var(--ink-3);min-width:0}
+.bld-hd svg{width:14px;height:14px;flex:none}
+.bld-hd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bld-lane{position:relative;height:100%;padding:5px 8px;min-width:0}
+.bld-lane i{display:block;height:100%;border-radius:6px;background:transparent;border:1px dashed var(--line-2);position:relative;overflow:hidden}
+.bld-row em{font-style:normal;font-size:11px;color:var(--ink-3);padding-right:10px;text-align:right}
+.bld-row.now .bld-hd,.bld-row.done .bld-hd{color:var(--ink)}
+.bld-row.now .bld-lane i{border-style:solid;border-color:var(--line-2);background:repeating-linear-gradient(90deg,var(--line-2) 0 34px,transparent 34px 40px)}
+.bld-row.now .bld-lane i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(255,255,255,.28) 50%,transparent 100%);animation:bldRun 1.6s linear infinite}
+.bld-row.now em{color:var(--ink)}
+.bld-row.done .bld-lane i{border:0;background:repeating-linear-gradient(90deg,var(--accent) 0 46px,transparent 46px 50px);opacity:.75;animation:bldIn .6s ease both;transform-origin:left}
+.bld-row.done.k-video .bld-lane i{background:repeating-linear-gradient(90deg,var(--ink-2) 0 88px,transparent 88px 92px);opacity:.55}
+.bld-row.done.k-captions .bld-lane i{background:repeating-linear-gradient(90deg,var(--accent) 0 22px,transparent 22px 26px)}
+.bld-row.done em{color:var(--ok)}
+.bld.waiting .bld-steps li.now i::after{animation-duration:2.6s}
+@keyframes bldRun{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes bldIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:640px){.bld-row{grid-template-columns:104px 1fr 54px}.bld-steps li{min-width:58px}}
+@media (prefers-reduced-motion:reduce){.bld-steps li.now i::after,.bld-row.now .bld-lane i::after,.bld-row.done .bld-lane i{animation:none}}
 .act{display:grid;gap:12px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--sunk)}
 .act-h{display:flex;align-items:center;gap:10px}
 .act-h b{font-weight:600}
@@ -3459,7 +3513,7 @@ function recentFiles(){
 /* ===================== Editor: the brief, the style, and the hand-off to Claude Code =====================
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
-const EDJ = {acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:false, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
+const EDJ = {acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:true, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."}];
@@ -3480,6 +3534,28 @@ function setDefaultStyle(id){ if (!S.profile){ toast("Set up your workspace firs
 function defaultEngine(){ const e = S.profile && S.profile.engine; return e === "premiere" ? "premiere" : "hyperframes"; }
 function engineName(id){ return (ENGINES.find(e => e.id === id) || ENGINES[0]).name; }
 
+/* A style's own short video goes in media/styles/<id>.mp4 with a still in media/styles/<id>.jpg, and its id is added here.
+   Until a style has one, its tile shows a small mark instead. */
+const STYLE_MEDIA = new Set([]);
+const STYLE_ICON = {"youtube-classic-style":"youtube", "sales-videos":"chart", "clipping":"scissors", "ecom-v1":"image", "jake-hughes":"target", "vox-style":"layers", "david-senra":"mic", bigcaps:"type", glass:"phone", realestate:"home", rating:"star", versus:"columns", podcast:"mic", tutorial:"list", clean:"message", editorial:"book", minimal:"sparkle"};
+function styleTile(st, picked, onPick){
+  const base = st.custom ? st.base : st.id; const has = !st.custom && STYLE_MEDIA.has(st.id); const wide = builtinStyle(base).format === "16:9";
+  const pic = has ? h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}) : h("span", {class:"st-ic"}, icon(st.custom ? "sliders" : STYLE_ICON[st.id] || "film"));
+  const b = h("button", {type:"button", class:"st-tile" + (wide ? " wide" : ""), "data-style":st.id, "aria-pressed":String(!!picked), title:st.desc || st.name, onclick:() => onPick(st.id)},
+    h("span", {class:"st-pic"}, pic, wide ? h("i", {text:"16:9"}) : null, st.custom ? h("i", {text:"Yours"}) : null), h("b", {text:st.name}));
+  if (has){ pic.muted = true; const play = () => { const p = pic.play(); if (p && p.catch) p.catch(() => {}); };
+    b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => { if (!picked) pic.pause(); }); b.addEventListener("blur", () => { if (!picked) pic.pause(); });
+    if (picked && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 60); }
+  return b;
+}
+function styleStrip(cur, onPick){
+  const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
+  const strip = h("div", {class:"st-strip", id:"ec-styles", role:"group", "aria-label":"Style"}, [...mine, ...EDITING_STYLES].map(st => styleTile(st, st.id === id, onPick)),
+    h("button", {type:"button", class:"st-tile new", id:"ec-style-new", onclick:() => openStyleBuilder(null, onPick)}, h("span", {class:"st-pic"}, h("span", {class:"st-ic"}, icon("plus"))), h("b", {text:"Create a style"})));
+  // keep the row where it was scrolled to, and the chosen style in view
+  strip.scrollLeft = EDJ.stripX || 0; strip.addEventListener("scroll", () => { EDJ.stripX = strip.scrollLeft; }, {passive:true});
+  return strip;
+}
 function styleCard(st, picked, onPick, extra){
   return h("button", {type:"button", class:"style-card", "data-style":st.id, "aria-pressed":String(!!picked), onclick:() => onPick(st.id)},
     h("span", {class:"sc-t"}, h("b", {text:st.name}), st.custom ? h("span", {class:"pill neutral", text:"Yours"}) : null, extra || null), h("span", {class:"sc-d", text:st.desc}));
@@ -3600,9 +3676,12 @@ function briefStep(d){
     ? bindText(h("textarea", {id:"ec-final", rows:"16", class:"brief-out edit", "aria-label":"Your brief"}), v => { d.final = v; }, 0)
     : h("pre", {class:"brief-out", id:"ec-final-view", tabindex:"0", "aria-label":"Your brief"}, buildBrief(d));
   if (d.finalEdited) view.value = d.final;
+  // The written brief is the AI's working paper. It stays out of the way unless the creator asks to see or change it.
+  if (!d.finalEdited && !EDJ.briefOpen) return [h("div", {class:"toolbar"}, toggles, richer),
+    h("div", {class:"toolbar"}, btn("See the full brief", {class:"btn sm ghost", id:"ec-see-brief", onclick:() => { EDJ.briefOpen = true; edRedraw(); }}, "file"))];
   return [h("div", {class:"toolbar"}, toggles, richer),
     view,
-    h("div", {class:"toolbar"}, d.finalEdited
+    h("div", {class:"toolbar"}, d.finalEdited ? null : btn("Hide the brief", {class:"btn sm ghost", id:"ec-hide-brief", onclick:() => { EDJ.briefOpen = false; edRedraw(); }}), d.finalEdited
         ? btn("Rebuild from my choices", {class:"btn sm ghost", id:"ec-rebuild", onclick:() => { d.finalEdited = false; d.final = ""; edRedraw(); }}, "refresh")
         : btn("Edit the brief", {class:"btn sm ghost", id:"ec-edit-brief", onclick:() => { d.final = buildBrief(d); d.finalEdited = true; edRedraw(); setTimeout(() => { const t = $("#ec-final"); if (t) t.focus(); }, 30); }}, "pen"),
       h("span", {class:"meta", text:"TheCreatorHub adds its editing rules and the " + engineName(d.engine) + " steps when the edit starts."}))];
@@ -3736,7 +3815,8 @@ function composer(){
     brief,
     EDJ.linkOpen ? h("div", {class:"pb-link"}, src, h("button", {type:"button", class:"btn sm ghost", "aria-label":"Close the link box", onclick:() => { EDJ.linkOpen = false; edRedraw(); }}, icon("close"))) : null,
     h("p", {class:"err", id:"ec-mic-msg", "aria-live":"polite", hidden:!EDJ.micMsg, text:EDJ.micMsg || ""}),
-    h("div", {class:"pb-bar"}, plus, pick, h("label", {class:"pb-style"}, "Style", stSel), mic),
+    h("div", {class:"pb-bar"}, plus, pick, h("span", {class:"pb-style", id:"ec-style-now"}, "Style", h("b", {text:styleById(d.styleId).name})), mic),
+    styleStrip(d.styleId, onStyle),
     chips,
     h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
       h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
@@ -3747,7 +3827,7 @@ function composer(){
     const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files);
     if (n){ clearErr(); edRedraw(); }
   });
-  const more = h("details", {class:"pb-more", id:"ec-more"}, h("summary", {text:"More options"}),
+  const more = h("details", {class:"pb-more", id:"ec-more", }, h("summary", {text:"More options"}),
     scripts.length ? step("Filmed from a script?", null, h("div", {class:"toolbar"}, sel)) : null,
     step("Going for a specific look?", "Show it an edit you like",
       h("div", {class:"ec-insp"}, h("div", {class:"toolbar"}, h("div", {class:"grow"}, insp), h("label", {class:"btn", for:"ec-shots"}, icon("image"), "Add screenshots", shots)),
@@ -3756,7 +3836,7 @@ function composer(){
     step("How should it be made?", null,
       h("div", {class:"engines", role:"group", "aria-label":"Made with"}, ENGINES.map(e => h("button", {type:"button", class:"engine", "data-engine":e.id, "aria-pressed":String(d.engine === e.id), onclick:() => { d.engine = e.id; render(); }}, h("b", {text:e.name}), h("span", {text:e.desc})))),
       h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-format", text:"Format"}), fmt)),
-    step("Your brief", "Built from everything above. Change any line.", ...briefStep(d)));
+    step("What should it add?", null, ...briefStep(d)));
   more.open = EDJ.moreOpen; more.addEventListener("toggle", () => { EDJ.moreOpen = more.open; });
   return h("div", {class:"card ec pb", id:"composer"},
     edits().length ? h("h2", {class:"ec-title", text:"New edit"}) : null,
@@ -3865,21 +3945,44 @@ function actPanel(p, live){
     rows.length ? h("ol", {class:"act-feed", "aria-live":"polite"}, rows.map((e, i) => h("li", {class:"k-" + e.k + (i === last && typing ? " now" : "")}, icon(ACT_ICON[e.k] || "bolt"), h("span", null, e.k === "say" ? null : h("em", {text:(ACT_WORD[e.k] || "") + " "}), e.t))))
       : live ? h("p", {class:"meta", style:"margin:0", text:"Waiting for the first step. On a new computer it sets up its tools first."}) : null);
 }
+/* A running edit, drawn like the timeline it is building. The steps along the top light up as the editor reports them, and each
+   track fills in when its step is reached. These bars only say which layers are being placed: the real pieces, with their
+   times, arrive with the finished edit and open in the timeline. */
+const BUILD_STEPS = [["Start", null], ["Footage", /footage|clip|download|found|file|folder|import|source/i], ["Transcript", /transcri|listen|spoken|speech|words/i], ["Cut", /\bcut|pause|trim|rough|take/i],
+  ["Captions", /caption|subtitle/i], ["Graphics", /graphic|title|big word|b-?roll|zoom|motion|card|overlay/i], ["Sound", /sound|music|sfx|audio|mix/i], ["Render", /render|export|encod/i], ["Check", /check|review|verif|upload|frames of the result/i]];
+const BUILD_LANES = [["text", 5], ["captions", 4], ["graphics", 5], ["video", 3], ["sfx", 6], ["music", 6]];
+function buildAt(p){
+  if (p.status === "queued") return 0;
+  const a = EDJ.acts[p.jobId]; const texts = ((a && a.events) || []).filter(e => e.k === "stage").map(e => String(e.t || "")); if (p.progress) texts.push(String(p.progress));
+  let at = texts.length || ((a && a.events) || []).length ? 1 : 0;
+  for (const t of texts){ for (let i = BUILD_STEPS.length - 1; i > at; i--) if (BUILD_STEPS[i][1].test(t)){ at = i; break; } }
+  return at;
+}
+function buildPanel(p){
+  const at = buildAt(p); const waiting = p.status === "queued";
+  return h("div", {class:"bld" + (waiting ? " waiting" : ""), "data-build":p.jobId, "data-at":String(at)},
+    h("ol", {class:"bld-steps", "aria-label":"Steps of the edit"}, BUILD_STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, h("i", null, i < at ? icon("check") : null), h("span", {text:i === 0 && waiting ? "Waiting" : st[0]})))),
+    h("div", {class:"bld-tl", role:"img", "aria-label":"The timeline being built: " + BUILD_LANES.filter(l => at > l[1]).map(l => RV_KINDS[l[0]].name).join(", ") + (at ? "" : "nothing placed yet")},
+      BUILD_LANES.map(([kind, step]) => h("div", {class:"bld-row k-" + kind + (at > step ? " done" : at === step ? " now" : "")},
+        h("span", {class:"bld-hd"}, icon(RV_KINDS[kind].icon), h("span", {text:RV_KINDS[kind].name})),
+        h("span", {class:"bld-lane"}, h("i", null)), h("em", {text:at > step ? "Placed" : at === step ? "Working" : ""})))),
+    h("p", {class:"meta", style:"margin:0", text:waiting ? "The tracks fill in as soon as the editor starts." : "Each track fills in when the editor reaches it. The finished timeline, with every piece, opens when it is done."}));
+}
 function editCard(p){
   const st = styleById(p.styleId); const acts = [];
   const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); rvNotes(p.id).forEach(n => remove("notes", n.id)); remove("projects", p.id); });
   const again = async () => { try { await brainPost("job_retry", {id:p.jobId}); upsert("projects", p.id, {status:"queued", progress:"", reason:""}); watchEdits(true); } catch (e){ toast(claudeCopy(e)); } };
   let body;
   if (p.status === "queued" && p.where === "cloud"){
-    body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}),
+    body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}), buildPanel(p),
       h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "queued"){
-    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : "The editor on your computer is not running, so this is waiting. Install it once (it takes a minute), or turn that computer on."}),
+    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : "The editor on your computer is not running, so this is waiting. Install it once (it takes a minute), or turn that computer on."}), buildPanel(p),
       h("div", {class:"toolbar"}, codeActive() ? null : btn("Install the editor", {class:"btn primary", onclick:() => { CN.open = true; connectModal(); }}, "plug"),
         h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
     if (!EDJ.acts[p.jobId]) actPull(p.jobId); actWatch();
-    body = [actPanel(p, true), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
+    body = [buildPanel(p), actPanel(p, true), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
     const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
@@ -4786,11 +4889,15 @@ function filtersBar(){
   return h("div", {class:"toolbar"}, type, plat, late, q);
 }
 /* ---------- Board ---------- */
+/* The board shows five columns. A piece in review sits with the edits, and a scheduled piece sits with the posted ones (marked
+   Scheduled), so the whole board fits on screen. Every stage is still there when a piece is opened. */
+const BOARD_COLS = [{id:"idea", label:"Idea", v:"--s-idea", has:["idea"]}, {id:"script", label:"Script", v:"--s-script", has:["script"]}, {id:"film", label:"Film", v:"--s-film", has:["film"]},
+  {id:"edit", label:"Edit", v:"--s-edit", has:["edit", "review"]}, {id:"posted", label:"Posted", v:"--s-posted", has:["sched", "posted"]}];
 function renderBoard(body){
   const items = filteredItems();
   const board = h("div", {class:"board"});
-  for (const st of STAGES){
-    const list = items.filter(i => (STAGE[i.stage] ? i.stage : "idea") === st.id).sort(byDue);
+  for (const st of BOARD_COLS){
+    const list = items.filter(i => st.has.includes(STAGE[i.stage] ? i.stage : "idea")).sort(byDue);
     const col = h("section", {class:"col", style:`--stage:var(${st.v})`, "aria-label":st.label}, h("div", {class:"col-h"}, h("span", {class:"sw"}), st.label, h("span", {class:"n", text:String(list.length)})));
     list.forEach(it => col.append(kanbanCard(it)));
     // Type and press Enter: a new card lands in this column.
@@ -4798,7 +4905,7 @@ function renderBoard(body){
       upsert("items", uid("it"), {title:v.slice(0, 160), type:(pf.formats && pf.formats[0]) || "Reel", platform:(pf.platforms && pf.platforms[0]) || "Instagram", stage:st.id, due:"", hookType:"", cta:"", notes:"", checklist:{}, scriptId:"", projectId:"", storyId:""}); }}));
     col.addEventListener("dragover", e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; col.classList.add("over"); });
     col.addEventListener("dragleave", e => { if (!col.contains(e.relatedTarget)) col.classList.remove("over"); });
-    col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); const it = getDoc("items", id); TR.dragging = false; if (it && it.stage !== st.id){ upsert("items", id, {stage:st.id}); toast("Moved to " + st.label); } else render(); });
+    col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); const it = getDoc("items", id); TR.dragging = false; if (it && !st.has.includes(it.stage)){ upsert("items", id, {stage:st.id}); toast("Moved to " + st.label); } else render(); });
     board.append(col);
   }
   const prev = body.querySelector(".board"); const sl = prev ? prev.scrollLeft : 0;
@@ -4810,7 +4917,7 @@ function kanbanCard(it){
   const el = h("div", {class:"kcard", role:"button", tabindex:"0", draggable:"true", "aria-label":it.title, onclick:() => openItemDrawer(it.id), onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openItemDrawer(it.id); } }},
     h("div", {class:"top"}, h("span", {class:"type", text:it.type || ""}), h("span", {class:"muted", text:"· " + (it.platform || "")}), exTag(it)),
     h("div", {class:"title", text:it.title || "Untitled"}),
-    h("div", {class:"foot"}, h("span", {class:late ? "late" : "", text:it.due ? (late ? "Overdue · " : "") + fmtD(it.due) : "No date"}), it.hookType ? h("span", {text:it.hookType}) : null, it.projectId ? icon("film") : null, it.scriptId ? icon("pen") : null, it.storyId ? icon("layers") : null));
+    h("div", {class:"foot"}, h("span", {class:late ? "late" : "", text:it.due ? (late ? "Overdue · " : "") + fmtD(it.due) : "No date"}), it.stage === "review" ? h("span", {class:"stage-tag", text:"In review"}) : it.stage === "sched" ? h("span", {class:"stage-tag", text:"Scheduled"}) : null, it.hookType ? h("span", {text:it.hookType}) : null, it.projectId ? icon("film") : null, it.scriptId ? icon("pen") : null, it.storyId ? icon("layers") : null));
   el.addEventListener("dragstart", e => { TR.dragging = true; e.dataTransfer.setData("text/plain", it.id); e.dataTransfer.effectAllowed = "move"; el.classList.add("dragging"); });
   el.addEventListener("dragend", () => { el.classList.remove("dragging"); TR.dragging = false; });
   return el;
