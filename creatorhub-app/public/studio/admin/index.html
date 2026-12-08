@@ -54,6 +54,7 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
 .link{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);overflow-wrap:anywhere;user-select:all}
 .note{border:1px solid rgba(217,164,65,.4);background:rgba(217,164,65,.08);border-radius:14px;padding:12px 14px;color:var(--ink);font-size:13.5px}
 @media (max-width:640px){.row{grid-template-columns:1fr}.acts{justify-content:flex-start}.grid3{grid-template-columns:1fr}}
+.track{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;margin-top:4px}.tk{font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px dashed rgba(255,255,255,.18);color:#8a8a90}.tk.on{border:1px solid rgba(48,209,88,.45);color:#30d158;background:rgba(48,209,88,.08)}.tk.mid{border:1px solid rgba(255,159,10,.5);color:#ff9f0a}
 </style>
 </head>
 <body>
@@ -121,17 +122,24 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
     var person = function (k) {
       var p = k.profile;
       var g = k.google_email ? el("span", { class: "pill", text: "Google: " + k.google_email }) : k.invite_email ? el("span", { class: "pill", text: "For " + k.invite_email }) : null;
-      if (!k.username) return g ? el("div", { class: "meta who" }, g) : null;
-      if (!p || !p.name) return el("div", { class: "meta who" }, el("span", { class: "pill new", text: "Setup not finished" }), g);
+      // where this person is: signed in, each setup step, the editor on their computer, their first edit
+      var ob = k.onboarding || {}, steps = Number(ob.steps) || 4, at = p && p.name ? steps : Math.max(0, Math.min(steps, Number(ob.step) || 0));
+      var marks = [["Signed in", !!k.username], ["Setup " + (p && p.name ? "done" : k.username && ob.at ? "step " + (at + 1) + " of " + steps : "not started"), !!(p && p.name), !!(k.username && ob.at && !(p && p.name))], ["Editor installed", !!k.worker_seen_at], ["First edit", Number(k.edits) > 0]];
+      var track = el("div", { class: "track", title: ob.at ? "Last setup activity " + ago(ob.at) : "" }, marks.map(function (m) { return el("span", { class: "tk" + (m[1] ? " on" : m[2] ? " mid" : ""), text: m[0] }); }));
+      var how = k.source === "signup" ? el("span", { class: "pill new", text: "Signed up alone" }) : null;
+      var by = k.referred_by_name ? el("span", { class: "pill", text: "Referred by " + k.referred_by_name }) : null;
+      var refs = Number(k.referrals) > 0 ? el("span", { class: "pill ed", text: "Referred " + k.referrals }) : null;
+      if (!k.username) return el("div", { class: "meta who" }, track, how, by, g);
+      if (!p || !p.name) return el("div", { class: "meta who" }, track, how, by, refs, g);
       var mail = p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email) ? p.email : "";
       var kind = p.role === "editor" ? "Editor" + (p.client ? " for " + p.client : "") : p.role === "creator" ? "Makes their own content" : "";
       return el("div", { class: "meta who" }, el("b", { text: p.name }),
         kind ? el("span", { class: "pill" + (p.role === "editor" ? " ed" : ""), text: kind }) : null,
         mail ? el("a", { href: "mailto:" + encodeURIComponent(mail), text: mail }) : el("span", { text: "No email given" }),
-        g,
+        g, how, by, refs,
         p.handle ? el("span", { text: p.handle }) : null,
         p.createdAt ? el("span", { text: "set up " + ago(p.createdAt) }) : null,
-        p.niche ? el("div", { class: "niche", text: p.niche }) : null);
+        p.niche ? el("div", { class: "niche", text: p.niche }) : null, track);
     };
     var keyRow = function (k) {
       var m = Number(k.month_cents || 0), ml = Number(k.monthly_cents || 0), pct = ml ? Math.min(100, Math.round(m / ml * 100)) : 100;

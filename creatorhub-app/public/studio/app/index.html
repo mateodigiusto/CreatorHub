@@ -1349,6 +1349,9 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 .gate-more summary::-webkit-details-marker{display:none}
 .gate-more summary:hover{color:var(--ink)}
 .gate-more-in{display:grid;gap:14px;margin-top:14px}
+.refer-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}
+.refer-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:var(--glass-2)}
+#refer-n{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .gate-or{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12.5px;margin:-2px 0}
 .gate-or::before,.gate-or::after{content:"";flex:1;height:1px;background:var(--line)}
 .gate-note{margin:0;font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--glass-2);color:var(--ink-2)}
@@ -2664,6 +2667,12 @@ function loginInfo(){ const l = pref("login", null); return l && l.username && B
    rest of the app works exactly as after a key sign-in. The first time, the creator signs in with the key once and it links. */
 function authUrl(){ return String((window.CH_CONFIG && window.CH_CONFIG.auth) || "").replace(/\/$/, ""); }
 const GOOGLE = {on:false};
+/* Someone who came through a creator's link carries that code until they first sign in. */
+function refCode(){
+  const m = /[?&#]ref=([A-Za-z0-9]{5,12})/.exec((location.search || "") + "&" + (location.hash || "")); let c = m ? m[1].toUpperCase() : "";
+  try { if (c) localStorage.setItem("ch-ref", c); else c = String(localStorage.getItem("ch-ref") || "").toUpperCase(); } catch (e){}
+  return /^[A-Z0-9]{5,12}$/.test(c) ? c : "";
+}
 function googleOn(){ return !!(authUrl() && BRAIN.url && GOOGLE.on); }
 /* Asks the sign-in service whether Google is switched on. Until it is, the sign-in screen shows the key only. */
 async function googleCheck(){
@@ -2695,15 +2704,15 @@ async function googleReturn(){
     S.ui.settingsTab = "account"; try { history.replaceState(null, "", location.pathname + "#settings"); } catch (e){} return true;
   }
   try {
-    const r = await fetch(BRAIN.url + "/", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({skill:"login_google", vars:{token}})});
+    const r = await fetch(BRAIN.url + "/", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({skill:"login_google", vars:{token, ref:refCode()}})});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw j;
-    setInvite(String(j.code)); setPref("login", {username:j.username, code:String(j.code), at:new Date().toISOString(), google:j.email || ""}); BRAIN.google = String(j.email || ""); accountKeep(j.username, String(j.code));
+    setInvite(String(j.code)); setPref("login", {username:j.username, code:String(j.code), at:new Date().toISOString(), google:j.email || ""}); BRAIN.google = String(j.email || ""); accountKeep(j.username, String(j.code)); if (j.signup) S.ui.welcome = true; if (j.first){ try { localStorage.removeItem("ch-ref"); } catch (e2){} }
     GATE.prefill = ""; GATE.msg = ""; GATE.gtoken = ""; GATE.note = "";
   } catch (e){
     const c = e && e.code;
     if (c === "not_linked"){ GATE.gtoken = token; GATE.note = "There is no access for " + (e.email || "this Google account") + " yet. Got a private key? Sign in with it once below and Google is connected from then on. No key? Ask for access on the website."; GATE.msg = ""; }
-    else GATE.msg = claudeCopy(e) || "Google sign-in did not finish. Try again.";
+    else GATE.msg = c === "signup_full" ? (e.message || "Sign-ups are full for today. Try again tomorrow.") : claudeCopy(e) || "Google sign-in did not finish. Try again.";
   }
   return true;
 }
@@ -2738,7 +2747,7 @@ function accountAdd(){
 }
 function accountMenu(){
   const me = loginInfo(); const list = accounts();
-  const items = [...list.map(a => ({label:a.username + (me && a.username === me.username ? "  ·  this one" : ""), icon:me && a.username === me.username ? "check" : "user", onClick:() => accountSwitch(a)})), "sep", {label:"Add an account", icon:"plus", onClick:accountAdd}, {label:"Sign out of " + (me ? me.username : "this account"), icon:"logout", onClick:() => { const l = accounts().filter(a => !me || a.username !== me.username); setPref("accounts", l); signOut(); }}];
+  const items = [...list.map(a => ({label:a.username + (me && a.username === me.username ? "  ·  this one" : ""), icon:me && a.username === me.username ? "check" : "user", onClick:() => accountSwitch(a)})), "sep", {label:"Refer and earn", icon:"star", onClick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, {label:"Add an account", icon:"plus", onClick:accountAdd}, {label:"Sign out of " + (me ? me.username : "this account"), icon:"logout", onClick:() => { const l = accounts().filter(a => !me || a.username !== me.username); setPref("accounts", l); signOut(); }}];
   const anchor = $("#acct"); if (anchor && window.innerWidth > 700) openMenu(anchor, items); else openSheet(items.filter(x => x !== "sep"));
 }
 function accountButton(){ const me = loginInfo(); if (!me) return null; const n = accounts().length; return h("button", {type:"button", class:"acct", id:"acct", title:"Accounts", "aria-label":"Account: " + me.username + ". Switch or add an account.", onclick:accountMenu}, h("span", {class:"acct-av", text:me.username.slice(0, 1).toUpperCase()}), h("span", {class:"acct-n", text:me.username}), n > 1 ? h("span", {class:"count", text:String(n)}) : null, icon("chevR")); }
@@ -2769,10 +2778,10 @@ function showGate(){
   const form = h("form", {class:"gate-card", novalidate:true, "aria-labelledby":"gate-t"},
     h("a", {class:"gate-wm", href:"../index.html", title:"TheCreatorHub website"}, "The", h("b", {text:"Creator"}), "Hub"),
     h("h1", {id:"gate-t", text:"Sign in"}),
-    GATE.note ? h("p", {class:"gate-note", id:"gate-note", text:GATE.note}) : h("p", {class:"muted", text:gFirst ? "Use the Google account your access was set up for." : "Your username and the private key you got with your access."}),
+    GATE.note ? h("p", {class:"gate-note", id:"gate-note", text:GATE.note}) : h("p", {class:"muted", text:gFirst ? "New here or coming back, it is the same button. New accounts go straight into a two-minute setup." : "Your username and the private key you got with your access."}),
     google,
     gFirst ? h("details", Object.assign({class:"gate-more", id:"gate-more"}, GATE.prefill || GATE.msg ? {open:""} : {}), h("summary", {text:"Sign in with a private key instead"}), h("div", {class:"gate-more-in"}, keyPart)) : keyPart,
-    h("p", {class:"small muted gate-foot"}, gFirst ? "No access yet? " : "No key yet? ", h("a", {href:"../index.html#pricing", text:"Try TheCreatorHub"})),
+    gFirst ? "" : h("p", {class:"small muted gate-foot"}, "No key yet? ", h("a", {href:"../index.html#pricing", text:"Try TheCreatorHub"})),
     h("p", {class:"small muted gate-foot", style:"margin-top:-6px"}, h("a", {href:"../privacy/", text:"Privacy"}), " · ", h("a", {href:"../terms/", text:"Terms"})));
   form.addEventListener("submit", e => { e.preventDefault(); signIn(user.value, key.value, go, err); });
   g.replaceChildren(form);
@@ -2786,7 +2795,7 @@ async function signIn(username, key, go, err){
   go.disabled = true; go.textContent = "Signing in…"; err.textContent = "";
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const vars = {username}; if (GATE.gtoken) vars.google_token = GATE.gtoken;
+    const vars = {username}; if (GATE.gtoken) vars.google_token = GATE.gtoken; if (refCode()) vars.ref = refCode();
     const r = await fetch(BRAIN.url, {method:"POST", headers:{"content-type":"application/json", "x-studio-code":key}, body:JSON.stringify({skill:"login", vars}), signal:ctl.signal});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw j;
@@ -3147,7 +3156,11 @@ function wizardDraft(){
   if (!WZ.draft) WZ.draft = {role:"creator", name:"", email:"", client:"", handle:"", platforms:["Instagram"], formats:["Reel"], niche:"", audience:"", offer:"", bio:"", followers:null, summary:"", pillars:[], contentStyles:[], tone:[], goal:"reach", goalDetail:"", blockers:[], hours:"3", filming:[], admired:["","",""], cadence:"3", editingStyle:"bigcaps", engine:"hyperframes"};
   return WZ.draft;
 }
-function wizard(){ const wrap = h("div", {class:"wizard", id:"wizard"}); wizardUpdate(null, wrap); return wrap; }
+function wzTrack(done){
+  const step = done ? WZ_STEPS.length : WZ.step; if (WZ.tracked === step) return; WZ.tracked = step;
+  persist(userRoot() + "/onboarding", {step, steps:WZ_STEPS.length, name:done ? "Finished" : WZ_STEPS[step][0], at:new Date().toISOString(), startedAt:WZ.startedAt || (WZ.startedAt = new Date().toISOString())});
+}
+function wizard(){ const wrap = h("div", {class:"wizard", id:"wizard"}); wizardUpdate(null, wrap); wzTrack(); return wrap; }
 async function shotBlob(file){
   try { const bmp = await createImageBitmap(file); const r = Math.min(1, 1100 / Math.max(bmp.width, bmp.height)); const c = document.createElement("canvas"); c.width = Math.round(bmp.width * r); c.height = Math.round(bmp.height * r); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); return await new Promise(res => c.toBlob(res, "image/jpeg", 0.82)); } catch (e){ return null; }
 }
@@ -3247,8 +3260,8 @@ function wizardUpdate(root, el){
   const next = () => {
     if (step === 1){ const miss = !d.name.trim() ? ["name", "Add your name first."] : !EMAIL_OK.test(String(d.email || "").trim()) ? ["email", "Add your email, so we can reach you about your account."] : d.role === "editor" && !String(d.client || "").trim() ? ["client", "Add who you edit for."] : null;
       if (miss){ err.textContent = miss[1]; const n = wrap.querySelector("#wz-" + miss[0]); if (n) n.focus(); return; } }
-    WZ.step++; wizardUpdate(null, wrap); wrap.scrollIntoView({block:"start"}); };
-  const foot = h("div", {class:"wz-foot"}, step > 0 ? btn("Back", {class:"btn ghost", onclick:() => { WZ.step--; wizardUpdate(null, wrap); }}, "chevL") : null, err,
+    WZ.step++; wzTrack(); wizardUpdate(null, wrap); wrap.scrollIntoView({block:"start"}); };
+  const foot = h("div", {class:"wz-foot"}, step > 0 ? btn("Back", {class:"btn ghost", onclick:() => { WZ.step--; wzTrack(); wizardUpdate(null, wrap); }}, "chevL") : null, err,
     step < 3 ? btn(step === 0 && !connected ? "Skip for now" : "Continue", {class:"btn " + (step === 0 && !connected ? "" : "primary"), id:"wz-next", onclick:next}, "chevR") :
       btn("Create my workspace", {class:"btn primary", onclick:finishWizard}, "check"));
   wrap.replaceChildren(side, h("div", {class:"wz-body"}, ...body, foot));
@@ -3262,6 +3275,7 @@ async function finishWizard(){
     contentStyles:d.contentStyles, tone:d.tone, goal:d.goal, goalDetail:d.goalDetail.trim(), blockers:d.blockers, hours:d.hours, filming:d.filming, admired:d.admired.filter(Boolean), cadence:n, editingStyle:d.editingStyle, engine:d.engine === "premiere" ? "premiere" : "hyperframes", notes:"", examplesOk:false});
   for (const handle of d.admired.filter(Boolean)) upsert("competitors", uid("cp"), {name:handle.replace(/^@/, ""), handle:handle.startsWith("@") ? handle : "@" + handle, platform:d.platforms[0] || "Instagram", niche:"", notes:"Added during setup. Add their best posts and press Analyze.", posts:[]});
   if (WZ.igPosts && WZ.igPosts.length){ savePosts(WZ.igPosts, "Instagram"); setProfile({igSyncedAt:new Date().toISOString(), igAuto:true}); }
+  wzTrack(true);
   WZ.draft = null; WZ.step = 0; WZ.shots = []; WZ.scanMsg = ""; WZ.igPosts = []; WZ.pulled = "";
   toast("Workspace ready. Welcome, " + firstName() + ".");
   go("home");
@@ -5913,6 +5927,7 @@ Views.settings = {
       S.profile ? sec("style", "Style", "How your content sounds and how your videos look", styleSection()) : null,
       sec("integrations", "Connections", "Claude does the work behind TheCreatorHub", connectionsSection()),
       sec("account", "Account", googleOn() ? "Your username, your private key and Google" : "Signed in with your username and private key", accountSection()),
+      sec("refer", "Refer and earn", "Your link, and who joined through it", referSection()),
       sec("look", "Appearance", "Light or dark, for the whole app", appearanceSection()),
       sec("data", "Data", "Saved in this browser", dataSection()));
     const want = S.ui.settingsTab || "brand";
@@ -5987,6 +6002,25 @@ function appearanceSection(){
     h("p", {class:"muted small", style:"margin:0", text:"Saved in this browser. The same switch sits at the bottom of the sidebar."}));
 }
 
+/* Every account has its own link. Whoever joins through it is tied to this account on the server. */
+const REF = {data:null, busy:false, err:""};
+async function refLoad(){
+  if (REF.busy || !signedIn()) return; REF.busy = true; REF.err = "";
+  try { REF.data = await brainPost("ref_info", {}); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
+  finally { REF.busy = false; scheduleRender(); }
+}
+function referSection(){
+  const r = REF.data; if (!r && !REF.busy && !REF.err) refLoad();
+  const pct = (r && r.percent) || 10;
+  return h("div", {class:"card stack", style:"gap:12px", id:"refer-card"},
+    h("p", {class:"prose", style:"margin:0", text:"Share your link. You earn " + pct + "% of what everyone who joins through it pays, and they get " + pct + "% off."}),
+    r ? copyBox("ref", "Your link", r.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Loading your link…"}),
+    r ? h("div", {class:"toolbar"}, h("b", {id:"refer-n", text:String(r.joined)}), h("span", {class:"meta grow", text:r.joined === 1 ? "person has joined through your link" : "people have joined through your link"}),
+      navigator.share ? btn("Share", {class:"btn sm", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content. " + pct + "% off through my link:", url:r.link}).catch(() => {}); }}, "send") : null,
+      btn("Refresh", {class:"btn sm ghost", onclick:() => { REF.data = null; refLoad(); }}, "refresh")) : REF.err ? h("div", {class:"toolbar"}, btn("Try again", {class:"btn sm", onclick:refLoad}, "refresh")) : null,
+    r && r.people && r.people.length ? h("ul", {class:"refer-list"}, r.people.slice(0, 12).map(p => h("li", null, h("span", {text:p.username ? "@" + p.username : "Setting up"}), h("span", {class:"meta", text:"joined " + ago(p.since)})))) : null,
+    h("p", {class:"meta", style:"margin:0", text:"Earnings are added up by the TheCreatorHub team and paid out by hand for now. Write to us to get paid."}));
+}
 function accountSection(){
   const l = loginInfo() || {};
   return h("div", {class:"card stack", style:"gap:12px"},
