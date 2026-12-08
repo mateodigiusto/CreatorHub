@@ -2858,6 +2858,13 @@ const LIBRARY_SEED = [{"id":"myth-bust","name":"Myth-bust","kind":"hook","struct
 
 /* Editing styles: how captions, the hook and the pacing look. The first is the house style. */
 const EDITING_STYLES = [
+  {id:"youtube-classic-style", name:"YouTube Classic Style", format:"16:9", desc:"Long-form sit-down talking heads. Clean white type, full-screen graphics, camera moves that carry across cuts."},
+  {id:"sales-videos", name:"Sales Videos", format:"16:9", desc:"Sales videos and VSLs. The speaker stays the point; real proof on a clean white stage, overlays in the bottom band."},
+  {id:"clipping", name:"Clipping", format:"9:16", desc:"Reels and short ads cut from a long video. Hard punch-ins and captions with one huge keyword per phrase."},
+  {id:"ecom-v1", name:"Ecom V1", format:"9:16", desc:"Talking heads with white editorial cards and product mock-ups. Serif key words, soft blurs, a warm grade."},
+  {id:"jake-hughes", name:"Jake Hughes", format:"9:16", desc:"Walk-and-talks and tours. Captions under the chin, a big nested title on every beat, hand-drawn arrows."},
+  {id:"vox-style", name:"VOX Style", format:"9:16", desc:"A calm coach look with white boxes and one paper sheet, or the full paper-collage look when you ask for it."},
+  {id:"david-senra", name:"David Senra Style", format:"9:16", desc:"Founder reels cut from a long sit-down. One steady frame, a headline above the head, glass graphics under the chin."},
   {id:"bigcaps", name:"Big Caps", desc:"Heavy white caps, one word lit, big words on the points that matter. The short-form standard."},
   {id:"glass", name:"Apple UI", desc:"Frosted glass captions, pills and number cards. Soft, app-like motion."},
   {id:"realestate", name:"Real Estate", desc:"Property reels: big white caps, green numbers, glass location tags, a cinematic push."},
@@ -3525,8 +3532,15 @@ function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", s
    rules and the HyperFrames or Premiere playbook on top when Claude Code picks the job up; those never come to the page. */
 const EXTRAS = [["captions", "Captions"], ["bigwords", "Big words"], ["graphics", "Motion graphics"], ["zooms", "Smooth zooms"], ["blur", "Blur transitions"], ["sfx", "Sound effects"], ["music", "Music"], ["grade", "Colour grade"]];
 const RICH = ["captions", "bigwords", "graphics", "zooms", "blur", "sfx", "grade"];
-const STYLE_EXTRAS = {bigcaps:["captions", "bigwords", "zooms", "sfx"], glass:["captions", "graphics", "zooms", "blur", "sfx"], realestate:["captions", "bigwords", "graphics", "zooms", "sfx", "music", "grade"], rating:["captions", "graphics", "sfx"], versus:["captions", "graphics", "sfx"], podcast:["captions", "zooms"], tutorial:["captions", "graphics", "zooms", "sfx"], clean:["captions"], editorial:["captions", "blur", "music", "grade"], minimal:["captions"]};
+const STYLE_EXTRAS = {"youtube-classic-style":["captions", "graphics", "zooms", "sfx", "music", "grade"], "sales-videos":["captions", "graphics", "zooms", "sfx", "music", "grade"], "clipping":["captions", "bigwords", "graphics", "zooms", "sfx"], "ecom-v1":["captions", "graphics", "zooms", "blur", "music", "grade"], "jake-hughes":["captions", "bigwords", "graphics", "music"], "vox-style":["captions", "graphics", "sfx", "music"], "david-senra":["captions", "graphics", "zooms", "music"], bigcaps:["captions", "bigwords", "zooms", "sfx"], glass:["captions", "graphics", "zooms", "blur", "sfx"], realestate:["captions", "bigwords", "graphics", "zooms", "sfx", "music", "grade"], rating:["captions", "graphics", "sfx"], versus:["captions", "graphics", "sfx"], podcast:["captions", "zooms"], tutorial:["captions", "graphics", "zooms", "sfx"], clean:["captions"], editorial:["captions", "blur", "music", "grade"], minimal:["captions"]};
 const STYLE_LOOK = {
+  "youtube-classic-style":{captions:"clean white type, short lines", graphics:"light full-screen graphics, a title lockup behind the speaker, a list that reframes the shot"},
+  "sales-videos":{captions:"clean and small, centred in the bottom band", graphics:"short scenes of real proof on a white stage, ad creatives in real ad frames, gradient charts"},
+  "clipping":{captions:"small words with one huge bold keyword per phrase, each word sliding up as it is spoken", graphics:"the video's own graphics over the speaker in the lower band, a burst of real ad creatives, an end card"},
+  "ecom-v1":{captions:"three caption styles placed off the face, key words landing on a soft spring", graphics:"white editorial cards with one big serif italic key word, product mock-ups that flip"},
+  "jake-hughes":{captions:"under the chin", graphics:"a big nested title on almost every beat, curved hand-drawn arrows to the thing shown"},
+  "vox-style":{captions:"plain white, two or three words at a time", graphics:"a white title box as the hook, numbered list boxes off the face, one paper sheet per reel"},
+  "david-senra":{captions:"boxed, under the chin, stepping aside when a graphic is up", graphics:"a white headline above the head for the first seconds, two or three moving glass graphics per reel"},
   bigcaps:{captions:"white, heavy, all caps, two or three words at a time, the key word lit", graphics:"one to three huge words on the claim, the pain point and the numbers"},
   glass:{captions:"sentence case in a frosted glass capsule, the spoken word brighter", graphics:"glass pills for names and places, glass cards for numbers, soft spring motion"},
   realestate:{captions:"white and bold, just below the middle of the frame", graphics:"big white caps on the claim, red for problems, green for numbers, a glass tag on each place"},
@@ -3698,7 +3712,7 @@ function composer(){
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
   // the style: a dropdown of the creator's own styles and the built-in ones
   const mine = customStyles().map(c => styleFrom(c));
-  const onStyle = sid => { d.styleId = sid; d.extras = null; render(); };
+  const onStyle = sid => { d.styleId = sid; d.extras = null; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; render(); };
   const stSel = h("select", {id:"ec-style", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "__new"){ e.target.value = d.styleId; openStyleBuilder(null, onStyle); return; } onStyle(v); }},
     mine.length ? h("optgroup", {label:"Your styles"}, mine.map(st => opt(st.id, st.name))) : null,
     h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name))),
