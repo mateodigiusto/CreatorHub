@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap">
 <script>document.documentElement.dataset.theme = "dark"; try { if (localStorage.getItem("ch-theme-2") === "light") { delete document.documentElement.dataset.theme; document.querySelector('meta[name="theme-color"]').content = "#f3f6fa"; } } catch (e) {}</script>
-<script>window.CH_CONFIG = {"brain":"https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio"};</script>
+<script>window.CH_CONFIG = {"brain":"https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio","auth":"https://knlkkdabdhficbzxtffb.supabase.co/auth/v1","authKey":"sb_publishable_I1FTk_MHQquyqGofxlCM3Q_Znk5FWCQ"};</script>
 <style>
 /* Layout: tree sidebar, breadcrumb bar, white cards on a cool grey page.
    The look is MDG Editor's: #f3f6fa page, #0c1018 ink, Helvetica Neue at tight tracking, black pill buttons, 22px cards. Black is the default; light is a choice in Settings. */
@@ -1318,6 +1318,19 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 .gate .err{margin:0;min-height:20px;font-size:13.5px;color:var(--bad)}
 .gate-foot{margin:0;text-align:center}
 .gate-foot a{color:var(--ink)}
+.btn.google{gap:10px;background:var(--card-solid);border-color:var(--line-2);font-weight:500}
+.gmark{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:800;font-size:12.5px;line-height:1;flex:none}
+.tile.sm .gmark{width:18px;height:18px;background:transparent;color:inherit;font-size:14px}
+.btn.primary.google{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary.google .gmark{background:var(--bg);color:var(--ink)}
+.gate-more{border-top:1px solid var(--line);padding-top:12px}
+.gate-more summary{cursor:pointer;font-size:13.5px;color:var(--ink-2);list-style:none;text-align:center}
+.gate-more summary::-webkit-details-marker{display:none}
+.gate-more summary:hover{color:var(--ink)}
+.gate-more-in{display:grid;gap:14px;margin-top:14px}
+.gate-or{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:12.5px;margin:-2px 0}
+.gate-or::before,.gate-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gate-note{margin:0;font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--glass-2);color:var(--ink-2)}
 
 /* the creator's own AI key */
 .ak.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
@@ -1433,6 +1446,8 @@ body.gated .app,body.gated .tabbar,body.gated #toast{display:none!important}
 @media (max-width:760px){.hm-makes,.hm-stats{grid-template-columns:1fr}}
 /* connectors: a tile for each tool */
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cx-tile[data-cx="meta"] .cx-ic b{color:#fff;font-size:22px;font-family:Helvetica,Arial,sans-serif}
+#cx-meta .cx-ic b{color:#fff;font-size:20px;font-family:Helvetica,Arial,sans-serif}
 .cx-tile{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card-bg);min-width:0;transition:border-color .2s,transform .25s cubic-bezier(.23,1,.32,1)}
 button.cx-tile{cursor:pointer}
 button.cx-tile:hover{border-color:var(--line-2);transform:translateY(-2px)}
@@ -2193,7 +2208,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -2238,6 +2253,7 @@ function claudeCopy(e){
   if (code === "cancelled") return "";
   if (code === "no_access") return "This invite isn’t valid. Ask for a new invite link.";
   if (code === "invite_off") return "This invite has been switched off.";
+  if (/^meta_/.test(code || "")) return e.message || "Facebook could not be reached just now. Try again in a minute.";
   if (code === "job_failed") return (e.message || "Claude Code couldn’t finish that.") + " Try again.";
   if (code === "queue_off") return "Running work through Claude Code is being switched on. Try again a little later.";
   if (code === "queue_full") return "A lot is already waiting. Let Claude Code finish some of it first.";
@@ -2255,6 +2271,9 @@ function claudeCopy(e){
   if (code === "invalid_json" || code === "too_long") return "The answer came back in an unexpected shape. Try again.";
   if (code === "too_large") return "That’s too much to send at once. Use fewer or smaller files.";
   if (code === "network") return "Couldn’t reach TheCreatorHub server. Check your connection and try again.";
+  if (code === "bad_token") return "Google did not confirm who you are. Try again.";
+  if (code === "not_linked") return e.message || "This Google account is not linked to a key yet.";
+  if (code === "google_taken") return e.message || "That Google account is already linked to another key.";
   return "That didn’t finish. Try again.";
 }
 
@@ -2343,7 +2362,7 @@ async function skillChat(skill, vars, tools, o){
 }
 /* Ask the server: is this invite good, and has Claude Code connected? */
 let brainRun = 0, brainRetryT = 0, brainRetries = 0;
-function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
+function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
 async function brainCheck(quiet){
   if (!BRAIN.url){ markClaude("absent"); return false; }
   if (!BRAIN.code){ markClaude("nocode"); return false; }
@@ -2583,8 +2602,57 @@ function themeButton(){
 /* ===================== Signing in: a username and a private key =====================
    Nothing of the app is drawn until TheCreatorHub server accepts the pair. The key is what people get when they buy;
    the first sign-in picks the username, and from then on the two must match. */
-const GATE = {prefill:"", msg:""};
+const GATE = {prefill:"", msg:"", gtoken:"", note:""};
 function loginInfo(){ const l = pref("login", null); return l && l.username && BRAIN.code && l.code === BRAIN.code ? l : null; }
+/* ---------- Signing in with Google ----------
+   Google is handled by Supabase Auth: the page goes to its authorize address and comes back here with a session token in the
+   URL. The token goes to TheCreatorHub server, which finds the key that Google account was linked to and hands it back, so the
+   rest of the app works exactly as after a key sign-in. The first time, the creator signs in with the key once and it links. */
+function authUrl(){ return String((window.CH_CONFIG && window.CH_CONFIG.auth) || "").replace(/\/$/, ""); }
+const GOOGLE = {on:false};
+function googleOn(){ return !!(authUrl() && BRAIN.url && GOOGLE.on); }
+/* Asks the sign-in service whether Google is switched on. Until it is, the sign-in screen shows the key only. */
+async function googleCheck(){
+  GOOGLE.on = pref("googleOn", false) === true;
+  const key = String((window.CH_CONFIG && window.CH_CONFIG.authKey) || ""); if (!authUrl() || !key) return;
+  try {
+    const r = await fetch(authUrl() + "/settings", {headers:{apikey:key}}); const j = await r.json();
+    const on = !!(j && j.external && j.external.google === true);
+    if (on !== GOOGLE.on){ GOOGLE.on = on; setPref("googleOn", on); if (gated()) showGate(); else if (S.view === "settings") render(); }
+  } catch (e){}
+}
+/* A plain letter mark, in the app's own style. */
+function googleMark(){ return h("span", {class:"gmark", "aria-hidden":"true", text:"G"}); }
+function googleStart(mode){
+  if (!googleOn()) return;
+  setPref("gflow", {mode:mode || "login", at:Date.now()});
+  const back = location.origin + location.pathname;
+  location.href = authUrl() + "/authorize?provider=google&redirect_to=" + encodeURIComponent(back);
+}
+/* Back from Google: the token is in the URL. Returns true when it took over the sign-in. */
+async function googleReturn(){
+  const raw = (location.hash || "").slice(1); if (!/(^|&)(access_token|error)=/.test(raw)) return false;
+  const p = new URLSearchParams(raw); const token = p.get("access_token") || ""; const flow = pref("gflow", null) || {}; setPref("gflow", null);
+  try { history.replaceState(null, "", location.pathname); } catch (e){}
+  if (!token){ GATE.msg = p.get("error_description") || "Google sign-in did not finish. Try again."; return true; }
+  // already signed in with the key: connect Google to this account
+  if (flow.mode === "link" && signedIn()){
+    try { const r = await brainPost("google_link", {token}); BRAIN.google = String(r.google || ""); toast("Google connected"); } catch (e){ toast(claudeCopy(e)); }
+    S.ui.settingsTab = "account"; try { history.replaceState(null, "", location.pathname + "#settings"); } catch (e){} return true;
+  }
+  try {
+    const r = await fetch(BRAIN.url + "/", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({skill:"login_google", vars:{token}})});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw j;
+    setInvite(String(j.code)); setPref("login", {username:j.username, code:String(j.code), at:new Date().toISOString(), google:j.email || ""}); BRAIN.google = String(j.email || ""); accountKeep(j.username, String(j.code));
+    GATE.prefill = ""; GATE.msg = ""; GATE.gtoken = ""; GATE.note = "";
+  } catch (e){
+    const c = e && e.code;
+    if (c === "not_linked"){ GATE.gtoken = token; GATE.note = "There is no access for " + (e.email || "this Google account") + " yet. Got a private key? Sign in with it once below and Google is connected from then on. No key? Ask for access on the website."; GATE.msg = ""; }
+    else GATE.msg = claudeCopy(e) || "Google sign-in did not finish. Try again.";
+  }
+  return true;
+}
 function signedIn(){ return !!loginInfo(); }
 function gated(){ return document.body.classList.contains("gated"); }
 /* Accounts on this browser: someone who runs several (their own, their clients') adds each once and switches from the top right.
@@ -2638,18 +2706,23 @@ function showGate(){
   const key = h("input", {id:"gate-key", class:"in", type:"password", autocomplete:"current-password", autocapitalize:"off", spellcheck:"false", placeholder:"CH-XXXXX-XXXXX-XXXXX", maxlength:"80"}); key.value = GATE.prefill || "";
   const show = h("button", {type:"button", class:"btn sm ghost", id:"gate-show", "aria-pressed":"false", onclick:e => { const on = key.type === "password"; key.type = on ? "text" : "password"; e.currentTarget.setAttribute("aria-pressed", String(on)); e.currentTarget.textContent = on ? "Hide" : "Show"; }}, "Show");
   const err = h("p", {class:"err", id:"gate-err", role:"alert", text:GATE.msg || ""});
-  const go = h("button", {type:"submit", class:"btn primary lg wide", id:"gate-go"}, "Sign in");
+  const go = h("button", {type:"submit", class:"btn primary lg wide", id:"gate-go"}, GATE.gtoken ? "Sign in and link Google" : "Sign in");
+  const gFirst = googleOn() && !GATE.gtoken;
+  const google = gFirst ? h("button", {type:"button", class:"btn primary lg wide google", id:"gate-google", onclick:() => googleStart("login")}, googleMark(), "Continue with Google") : null;
+  const keyPart = [fld("Username", user, "gate-user"),
+    h("div", {class:"f"}, h("label", {for:"gate-key", text:"Private key"}), h("div", {class:"gate-key"}, key, show), h("span", {class:"help", text:"Signing in for the first time? Pick your username now; it is saved with your key."})),
+    err, go];
   const form = h("form", {class:"gate-card", novalidate:true, "aria-labelledby":"gate-t"},
     h("a", {class:"gate-wm", href:"../index.html", title:"TheCreatorHub website"}, "The", h("b", {text:"Creator"}), "Hub"),
     h("h1", {id:"gate-t", text:"Sign in"}),
-    h("p", {class:"muted", text:"Your username and the private key you got with your access."}),
-    fld("Username", user, "gate-user"),
-    h("div", {class:"f"}, h("label", {for:"gate-key", text:"Private key"}), h("div", {class:"gate-key"}, key, show), h("span", {class:"help", text:"Signing in for the first time? Pick your username now; it is saved with your key."})),
-    err, go,
-    h("p", {class:"small muted gate-foot"}, "No key yet? ", h("a", {href:"../index.html#pricing", text:"Try TheCreatorHub"})));
+    GATE.note ? h("p", {class:"gate-note", id:"gate-note", text:GATE.note}) : h("p", {class:"muted", text:gFirst ? "Use the Google account your access was set up for." : "Your username and the private key you got with your access."}),
+    google,
+    gFirst ? h("details", Object.assign({class:"gate-more", id:"gate-more"}, GATE.prefill || GATE.msg ? {open:""} : {}), h("summary", {text:"Sign in with a private key instead"}), h("div", {class:"gate-more-in"}, keyPart)) : keyPart,
+    h("p", {class:"small muted gate-foot"}, gFirst ? "No access yet? " : "No key yet? ", h("a", {href:"../index.html#pricing", text:"Try TheCreatorHub"})),
+    h("p", {class:"small muted gate-foot", style:"margin-top:-6px"}, h("a", {href:"../privacy/", text:"Privacy"}), " · ", h("a", {href:"../terms/", text:"Terms"})));
   form.addEventListener("submit", e => { e.preventDefault(); signIn(user.value, key.value, go, err); });
   g.replaceChildren(form);
-  setTimeout(() => user.focus(), 30);
+  if (!gFirst || GATE.prefill || GATE.msg) setTimeout(() => user.focus(), 30);
 }
 async function signIn(username, key, go, err){
   username = String(username || "").trim().replace(/^@/, ""); key = String(key || "").trim();
@@ -2659,17 +2732,20 @@ async function signIn(username, key, go, err){
   go.disabled = true; go.textContent = "Signing in…"; err.textContent = "";
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const r = await fetch(BRAIN.url, {method:"POST", headers:{"content-type":"application/json", "x-studio-code":key}, body:JSON.stringify({skill:"login", vars:{username}}), signal:ctl.signal});
+    const vars = {username}; if (GATE.gtoken) vars.google_token = GATE.gtoken;
+    const r = await fetch(BRAIN.url, {method:"POST", headers:{"content-type":"application/json", "x-studio-code":key}, body:JSON.stringify({skill:"login", vars}), signal:ctl.signal});
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) throw j;
-    setInvite(key); setPref("login", {username:j.username, code:key, at:new Date().toISOString()}); accountKeep(j.username, key);
-    GATE.prefill = ""; GATE.msg = "";
+    setInvite(key); setPref("login", {username:j.username, code:key, at:new Date().toISOString(), google:j.google || ""}); if (j.google) BRAIN.google = String(j.google); accountKeep(j.username, key);
+    const linked = !!j.google; GATE.prefill = ""; GATE.msg = ""; GATE.gtoken = ""; GATE.note = "";
     hideGate(); render(); brainCheck(); pulse(); await syncStart();
-    if (j.first) toast("Welcome, " + j.username + ". That is your username from now on.");
+    if (j.first) toast("Welcome, " + j.username + ". That is your username from now on." + (linked ? " Google is connected." : ""));
+    else if (linked) toast("Google connected. Next time, Continue with Google is enough.");
   } catch (e){
     const c = e && e.code;
-    err.textContent = c === "no_access" ? "That key is not in the system. Check it, or get access on the website." : c === "invite_off" ? "This key has been switched off." : c && e.message ? e.message : "Couldn’t reach TheCreatorHub. Check your connection and try again.";
-  } finally { clearTimeout(t); go.disabled = false; go.textContent = "Sign in"; }
+    err.textContent = c === "no_access" ? "That key is not in the system. Check it, or get access on the website." : c === "invite_off" ? "This key has been switched off." : c === "bad_token" ? "Google did not confirm who you are. Press Continue with Google again." : c && e.message ? e.message : "Couldn’t reach TheCreatorHub. Check your connection and try again.";
+    if (c === "bad_token"){ GATE.gtoken = ""; GATE.note = ""; }
+  } finally { clearTimeout(t); go.disabled = false; go.textContent = GATE.gtoken ? "Sign in and link Google" : "Sign in"; }
 }
 
 
@@ -5020,7 +5096,50 @@ function blankDashboard(){
       h("div", {class:"toolbar", style:"justify-content:center"}, h("span", {class:"chip"}, icon("tiktok"), "TikTok soon"), h("span", {class:"chip"}, icon("youtube"), "YouTube soon"))));
 }
 /* One way in for the creator's own numbers: the server when it can, Claude Code when it cannot. */
+function metaLinked(){ const m = BRAIN.meta; return !!(m && m.on && m.connected && !m.expired && (m.accounts || []).some(a => a.igId)); }
+function metaAccount(){ const m = BRAIN.meta || {}; const list = (m.accounts || []).filter(a => a.igId); const hd = igHandle().toLowerCase(); return list.find(a => String(a.username || "").toLowerCase() === hd) || list[0] || null; }
+/* Back from Facebook: the server has already saved the connection and says how it went in the address. */
+function metaReturn(){
+  const m = /(^#|&)meta=([a-z]+)/.exec(location.hash || ""); if (!m) return false;
+  try { history.replaceState(null, "", location.pathname); } catch (e){}
+  const why = m[2];
+  S.ui.metaNote = why === "ok" ? "" : why === "noig" ? "Facebook is connected, but no Instagram professional account is linked to your Facebook Pages. In Instagram, switch to a Creator or Business account, link it to your Page, then connect again." : why === "cancelled" ? "Facebook was not connected. You closed the window or said no." : why === "expired" ? "That took too long. Press Connect Facebook again." : why === "off" ? "Connecting Facebook is not switched on yet." : "Facebook could not be connected just now. Try again in a minute.";
+  if (!signedIn()) return true;
+  S.view = "connectors";
+  setTimeout(async () => {
+    try { const r = await brainPost("meta_status", {}); BRAIN.meta = r.meta || null; brainSave(); } catch (e){}
+    if (why === "ok"){ const a = metaAccount(); if (a && !igHandle() && S.profile) setProfile({handle:"@" + a.username}); toast("Facebook connected" + (a ? ". Loading @" + a.username + "…" : "")); render(); if (a && igHandle()) syncInstagram(); }
+    else render();
+  }, 50);
+  return true;
+}
+async function metaConnect(){
+  try { const r = await brainPost("meta_start", {back:location.origin + location.pathname}); location.href = r.url; }
+  catch (e){ toast(claudeCopy(e) || "Facebook could not be reached just now."); }
+}
+async function metaDisconnect(){
+  try { const r = await brainPost("meta_disconnect", {}); BRAIN.meta = r.meta || null; brainSave(); S.ui.metaNote = ""; toast("Facebook disconnected"); render(); }
+  catch (e){ toast(claudeCopy(e) || "Facebook could not be reached just now."); }
+}
+function metaCard(){
+  const m = BRAIN.meta; if (!m || !m.on) return null;
+  const igs = (m.accounts || []).filter(a => a.igId); const live = m.connected && !m.expired;
+  return h("div", {class:"card stack-s", id:"cx-meta"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"cx-ic", style:"background:#1877f2;color:#fff"}, h("b", {text:"f"})),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Instagram tracking (Meta)" + (m.connected && m.name ? " · " + m.name : "")}),
+        h("div", {class:"meta", text:!m.connected ? "Connect once and your Instagram numbers come straight from Instagram: views, reach, saves and shares, for private accounts too." : m.expired ? "The connection has run out. Connect again to keep your numbers loading." : igs.length ? "Numbers load from " + igs.map(a => "@" + a.username).join(", ") + "." : "Connected, but no Instagram professional account was found on your Facebook Pages."})),
+      live ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
+    S.ui.metaNote ? h("p", {class:"gate-note", id:"cx-meta-note", text:S.ui.metaNote}) : null,
+    h("div", {class:"toolbar"}, live ? null : btn(m.connected ? "Connect again" : "Connect with Facebook", {class:"btn sm primary", id:"cx-meta-go", onclick:metaConnect}),
+      live && igs.length ? syncButton("Update now", "btn sm primary", "cx-meta-sync") : null,
+      m.connected ? btn("Disconnect", {class:"btn sm ghost", id:"cx-meta-off", onclick:() => confirmModal("Disconnect Facebook", "TheCreatorHub forgets your Facebook connection and removes itself from your Facebook account. Posts already loaded stay.", "Disconnect", metaDisconnect)}) : null),
+    h("p", {class:"meta", style:"margin:0", text:"It only reads your numbers. It never posts, messages or changes anything. Your Instagram must be a Creator or Business account linked to a Facebook Page."}));
+}
 async function readInstagram(handle){
+  if (metaLinked()){
+    const a = metaAccount();
+    try { return (await brainPost("meta_numbers", {igId:a.igId, handle, days:90})).json || {}; }
+    catch (e){ if (e && e.code === "meta_expired" && BRAIN.meta){ BRAIN.meta.expired = true; brainSave(); } if (!(e && /^meta_/.test(e.code || "")) || !(BRAIN.apify || claudeOK())) throw e; }
+  }
   if (BRAIN.apify){
     try { return (await brainPost("ig_pull", {handle, days:90})).json || {}; }
     catch (e){ if (!(e && e.code === "no_apify" && claudeOK())) throw e; BRAIN.apify = false; }
@@ -5640,6 +5759,7 @@ Views.connectors = {
     const list = [
       {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
       {id:"instagram", name:"Instagram", note:"Your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
+      {id:"meta", name:"Instagram tracking", note:"Real views, reach, saves and shares, through Meta", bg:"#1877f2", fg:"#fff", mark:"f", on:metaLinked(), soon:!(BRAIN.meta && BRAIN.meta.on), go:() => BRAIN.meta && BRAIN.meta.connected ? jump("cx-meta")() : metaConnect()},
       {id:"premiere", name:"Premiere Pro", note:"Editing", bg:"#00005b", fg:"#9999ff", mark:"Pr", on:codeSeen() && eng === "premiere", ready:codeSeen(), go:jump("cx-setup")},
       {id:"hyperframes", name:"HyperFrames", note:"Editing with no editing app", bg:"#111", fg:"#fff", mark:"HF", on:codeSeen() && eng !== "premiere", ready:codeSeen(), go:jump("cx-setup")},
       {id:"resolve", name:"DaVinci Resolve", note:"Editing", bg:"#1b2733", fg:"#f5a35c", mark:"Re", soon:true},
@@ -5657,7 +5777,7 @@ Views.connectors = {
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
       h("div", {class:"card-h", style:"margin-top:6px"}, h("h2", {text:"Add connectors"})), h("div", {class:"cx-grid", id:"cx-add"}, rest.map(tile)),
-      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, h("div", {id:"cx-setup"}, connectionsSection()));
+      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", h("div", {id:"cx-setup"}, connectionsSection()));
   },
 };
 Views.settings = {
@@ -5671,7 +5791,7 @@ Views.settings = {
       S.profile ? sec("brand", "Profile", "Every script, post and analysis starts from this", brandSection()) : null,
       S.profile ? sec("style", "Style", "How your content sounds and how your videos look", styleSection()) : null,
       sec("integrations", "Connections", "Claude does the work behind TheCreatorHub", connectionsSection()),
-      sec("account", "Account", "Signed in with your username and private key", accountSection()),
+      sec("account", "Account", googleOn() ? "Your username, your private key and Google" : "Signed in with your username and private key", accountSection()),
       sec("look", "Appearance", "Light or dark, for the whole app", appearanceSection()),
       sec("data", "Data", "Saved in this browser", dataSection()));
     const want = S.ui.settingsTab || "brand";
@@ -5750,7 +5870,9 @@ function accountSection(){
   const l = loginInfo() || {};
   return h("div", {class:"card stack", style:"gap:12px"},
     h("div", {class:"toolbar"}, h("span", {class:"tile sm"}, icon("user")), h("div", {class:"grow"}, h("b", {id:"acct-user", text:l.username ? "@" + l.username : "Not signed in"}), h("div", {class:"meta", text:l.at ? "Signed in on this browser since " + fmtD(String(l.at).slice(0, 10), {day:"numeric", month:"long", year:"numeric"}) : ""})),
-      btn("Sign out", {class:"btn", id:"acct-out", onclick:() => confirmModal("Sign out of TheCreatorHub", "Your work is saved to your account. Sign in again with your username and private key, on this device or any other, and it is all there.", "Sign out", () => signOut(""))}, "logout")),
+      btn("Sign out", {class:"btn", id:"acct-out", onclick:() => confirmModal("Sign out of TheCreatorHub", "Your work is saved to your account. Sign in again" + (BRAIN.google ? " with Google or" : " with") + " your username and private key, on this device or any other, and it is all there.", "Sign out", () => signOut(""))}, "logout")),
+    googleOn() ? h("div", {class:"toolbar", id:"acct-google"}, h("span", {class:"tile sm"}, googleMark()), h("div", {class:"grow"}, h("b", {text:BRAIN.google ? "Google: " + BRAIN.google : "Google not connected"}), h("div", {class:"meta", text:BRAIN.google ? "Continue with Google signs you in without the key." : "Connect it once and sign in with one tap, no key to paste."})),
+      BRAIN.google ? btn("Disconnect", {class:"btn sm ghost", id:"acct-google-off", onclick:async () => { try { await brainPost("google_unlink", {}); BRAIN.google = ""; toast("Google disconnected"); render(); } catch (e){ toast(claudeCopy(e)); } }}) : btn("Connect Google", {class:"btn sm", id:"acct-google-on", onclick:() => googleStart("link")})) : null,
     h("p", {class:"small", id:"acct-saved", style:"margin:0", text:syncLine()}),
     h("p", {class:"muted small", style:"margin:0", text:"Keep your private key to yourself. Anyone with your username and key can sign in as you."}));
 }
@@ -5798,10 +5920,14 @@ function maybeAutopilot(){
   setTimeout(() => { fillQueue(7, {limit:3}); }, 1500);
 }
 (async function boot(){
-  brainLoad(); inviteFromUrl();
+  brainLoad(); GOOGLE.on = pref("googleOn", false) === true; await googleReturn(); inviteFromUrl(); const fromMeta = /(^#|&)meta=[a-z]+/.test(location.hash || "");
   if (!signedIn()){ if (!GATE.prefill && BRAIN.code) GATE.prefill = BRAIN.code; showGate(); }
-  readHash();
-  window.addEventListener("hashchange", () => { if (inviteFromUrl() && !signedIn()){ showGate(); return; } readHash(); closeAllLayers(); render(); window.scrollTo(0, 0); });
+  googleCheck();
+  if (fromMeta) metaReturn(); else readHash();
+  window.addEventListener("hashchange", async () => {
+    if (/(^#|&)(access_token|error)=/.test(location.hash || "") && await googleReturn()){ if (signedIn()){ hideGate(); render(); brainCheck(); pulse(); syncStart(); } else showGate(); return; }
+    if (metaReturn()){ render(); return; }
+    if (inviteFromUrl() && !signedIn()){ showGate(); return; } readHash(); closeAllLayers(); render(); window.scrollTo(0, 0); });
   document.addEventListener("keydown", e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){ e.preventDefault(); if (S.profile && apiOK()) openAssistant(); }
     if (e.key === "Escape" && Layers.stack.length) closeLayer();

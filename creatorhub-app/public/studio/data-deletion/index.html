@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your data | TheCreatorHub</title>
+<meta name="description" content="How to disconnect Facebook and Instagram from TheCreatorHub and have your data deleted.">
+<meta name="theme-color" content="#09090a">
+<style>
+:root{--bg:#09090a;--panel:#111113;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#6e6e73;--line:rgba(255,255,255,.085);--blue:#4c8dff;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.wm{color:var(--ink);text-decoration:none;font-size:17px;letter-spacing:-.02em}.wm b{font-weight:700}
+header nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:18px}header nav a:hover,header nav a[aria-current]{color:var(--ink)}
+main{padding:56px 0 80px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 10px}
+.when{color:var(--faint);font-size:14px;margin:0 0 36px}
+h2{font-size:20px;letter-spacing:-.015em;margin:40px 0 10px}
+p,li{color:var(--muted)}p{margin:0 0 14px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:0 0 6px}
+b,strong{color:var(--ink);font-weight:600}a{color:var(--blue)}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:18px 20px;margin:0 0 24px}.box p:last-child{margin:0}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--faint);font-size:13.5px}footer a{color:var(--muted);margin-right:16px;text-decoration:none}footer a:hover{color:var(--ink)}
+@media (max-width:520px){header nav a{margin-left:12px;font-size:13px}main{padding:40px 0 60px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="wm" href="../index.html">The<b>Creator</b>Hub</a><nav aria-label="Legal"><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="../data-deletion/" aria-current="page">Delete your data</a></nav></div></header>
+<main><div class="wrap">
+<h1>Delete your data</h1>
+<p class="when">Last updated 8 December 2026</p>
+<div class="box" id="done" hidden><p><b>Your Facebook connection has been deleted.</b></p><p>Request code: <b id="code"></b>. The access token and the Facebook and Instagram details stored for this connection were removed from TheCreatorHub when Meta sent us your request.</p></div>
+<p>You can remove your Facebook and Instagram data from TheCreatorHub in any of these ways.</p>
+
+<h2>1. Disconnect in the app</h2>
+<ol>
+<li>Sign in at <a href="../app/index.html">thecreatorhub.app/app</a>.</li>
+<li>Open <b>Connectors</b>.</li>
+<li>On the Instagram tracking (Meta) card, press <b>Disconnect</b>.</li>
+</ol>
+<p>This deletes the stored access token and the list of your Pages and Instagram accounts from our server straight away, and removes TheCreatorHub from your Facebook account.</p>
+
+<h2>2. Remove the app on Facebook</h2>
+<ol>
+<li>On Facebook, open <b>Settings and privacy</b>, then <b>Settings</b>.</li>
+<li>Open <b>Apps and websites</b>.</li>
+<li>Find <b>TheCreatorHub</b> and press <b>Remove</b>.</li>
+</ol>
+<p>Facebook tells us when you do this, and we delete your connection automatically. If you also choose to send a deletion request there, Facebook gives you a link back to this page with a request code.</p>
+
+<h2>3. Delete your whole account</h2>
+<p>To delete your TheCreatorHub account and everything in it (profile, scripts, posts, photos, loaded Instagram numbers), write to <a href="mailto:mateo@mdg-growth.com?subject=Delete%20my%20TheCreatorHub%20account">mateo@mdg-growth.com</a> from the email address on your account, or include your username. We delete it within 30 days and confirm by email.</p>
+
+<h2>What is deleted</h2>
+<ul>
+<li>Disconnecting: the Facebook access token, your Facebook name and ID, and the list of your Pages and Instagram accounts.</li>
+<li>Deleting your account: all of the above plus your workspace and your sign-in.</li>
+</ul>
+<p>More detail is in the <a href="../privacy/">privacy policy</a>.</p>
+</div></main>
+<footer><div class="wrap"><a href="../index.html">Home</a><a href="../app/index.html">Log in</a><a href="mailto:mateo@mdg-growth.com">mateo@mdg-growth.com</a><div style="margin-top:10px">© 2026 MDG Growth LLC.</div></div></footer>
+<script>
+(function(){var m=/[?&]code=([A-Z0-9]{6,20})/.exec(location.search);if(!m)return;document.getElementById("code").textContent=m[1];document.getElementById("done").hidden=false;})();
+</script>
+</body>
+</html>
