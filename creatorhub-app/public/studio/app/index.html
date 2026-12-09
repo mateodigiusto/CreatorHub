@@ -1280,7 +1280,7 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .st-need{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-2);padding:9px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line)}
 .st-need svg{width:15px;height:15px;flex:none;color:var(--ink-3)}
 .st-need span{flex:1;min-width:200px}
-.sm{border:1px solid var(--line-2);border-radius:16px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden;max-width:560px;animation:smIn .18s cubic-bezier(.23,1,.32,1)}
+.sm{border:1px solid var(--line-2);border-radius:16px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden;animation:smIn .18s cubic-bezier(.23,1,.32,1)}
 @keyframes smIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .sm-list{max-height:min(54vh,430px);overflow-y:auto;padding:6px;display:grid;gap:2px;overscroll-behavior:contain}
 .sm-h{font-size:11.5px;font-weight:600;color:var(--ink-3);padding:10px 10px 4px}
@@ -1320,6 +1320,16 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .sv-tutorial .b{display:block;left:8%;top:8%;width:30%;height:7%;border-radius:99px}
 .sv-editorial .a{left:20%;right:20%;top:68%;height:3%;background:#e8d9b5}.sv-minimal .a{left:30%;right:30%;top:78%;height:2%;opacity:.8}
 @media (prefers-reduced-motion:reduce){.sm{animation:none}}
+.rep-top{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
+.rep-top li{display:flex;justify-content:space-between;gap:12px;color:var(--ink-2)}
+.rep-top li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.rep-top li b{flex:none;font-weight:600;color:var(--ink)}
+.rep-why{display:grid;gap:8px}
+.rep-why .lbl{font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.rep-why > div{display:grid;gap:2px;font-size:12.5px;line-height:1.45}
+.rep-why > div b{font-weight:600}
+.rep-why > div span{color:var(--ink-2)}
+.rep-why ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
 .pb-effort{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pb-effort .lbl{font-size:13px;color:var(--ink-3)}
 .pb-effort .meta{flex:1;min-width:220px}
@@ -3607,7 +3617,7 @@ const ENGINES = [
   {id:"capcut", name:"CapCut", short:"Layers for CapCut", desc:"The AI makes the cut, the captions and the graphics as layers you drop into CapCut and finish there."}];
 /* How hard the editor works. The level picks the model on the server; the page only names the level. */
 const EFFORTS = [["low", "Low", "Fast and light. Good for a clean cut with captions."], ["standard", "Standard", "Thinks longer about the cut and the graphics. A good default for most videos."], ["high", "High", "Works through every choice in detail. Slower, and uses more of your allowance."], ["ultimate", "Ultimate", "The most capable model. Slowest, and uses the most of your allowance."]];
-function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "low"; }
+function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "standard"; }
 function effortName(e){ return EFFORTS.find(x => x[0] === effortId(e))[1]; }
 function engineId(e){ return ENGINES.some(x => x.id === e) ? e : "hyperframes"; }
 const FORMATS = [["9:16","Vertical · Reels, TikTok, Shorts"],["16:9","Horizontal · YouTube"],["4:5","Instagram feed post"],["1:1","Square"]];
@@ -5570,11 +5580,15 @@ Views.reports = {
   crumb(){ return ""; },
   mount(root){ this.update(root); },
   update(root){
-    const posts = listCol("posts"); const comps = listCol("competitors"); const t = todayStr();
+    const rawPosts = listCol("posts"); const comps = listCol("competitors"); const t = todayStr();
+    const noViews = rawPosts.length > 0 && !rawPosts.some(p => Number(p.views) > 0); RP.cap = noViews ? "Likes and comments" : "Views"; RP.low = noViews ? "likes and comments" : "views";
+    const posts = noViews ? rawPosts.map(p => ({...p, views:(Number(p.likes) || 0) + (Number(p.comments) || 0)})) : rawPosts;
+    if (!RP.rangeSet && posts.length){ const has = d => posts.some(p => p.date && p.date >= addDays(t, -d + 1)); RP.range = has(30) ? 30 : has(90) ? 90 : 0; }
     const dated = posts.map(p => p.date).filter(Boolean).sort();
     const from = RP.range ? addDays(t, -RP.range + 1) : (dated[0] || t);
     const inRange = posts.filter(p => RP.range === 0 || (p.date && p.date >= from)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     const actions = [
+      comps.length ? btn(RP.busy || "Update the report", {class:"btn ai", id:"rep-update", disabled:!!RP.busy || !igReady(), onclick:reportRefresh}, RP.busy ? null : "refresh") : null,
       btn("Save as PDF", {class:"btn primary", id:"rep-pdf", disabled:!posts.length && !comps.length, onclick:() => printReport()}, "download"),
       btn("Posts as CSV", {class:"btn ghost", id:"rep-csv", disabled:!inRange.length, onclick:() => downloadCSV("creatorhub-posts-" + t + ".csv", postsRows(inRange))}, "file"),
       comps.length ? btn("Competitors as CSV", {class:"btn ghost", id:"rep-csv-comp", onclick:() => downloadCSV("creatorhub-competitors-" + t + ".csv", competitorRows(comps))}, "file") : null];
@@ -5584,7 +5598,7 @@ Views.reports = {
           [btn("Go to Performance", {class:"btn primary", onclick:() => go("performance")}, "chart"), btn("Go to Competitors", {class:"btn", onclick:() => go("competitors", {competitor:null})}, "users")]));
       return;
     }
-    const range = segmented("repRange", [["7","7 days"],["30","30 days"],["90","90 days"],["0","All time"]], () => { RP.range = Number(S.ui.repRange); render(); });
+    const range = segmented("repRange", [["7","7 days"],["30","30 days"],["90","90 days"],["0","All time"]], () => { RP.range = Number(S.ui.repRange); RP.rangeSet = true; render(); });
     range.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", String(["7","30","90","0"][i] === String(RP.range))));
     root.replaceChildren(
       pageHead("Reports", "Your numbers and your competitors on one page. Save it as a PDF or send it.", actions),
@@ -5592,6 +5606,25 @@ Views.reports = {
       reportBody(inRange, comps, from, t));
   }
 };
+/* One press: read each competitor's best recent posts, then work out what is carrying them and how to use it. */
+async function reportRefresh(){
+  if (RP.busy) return; const seen = new Set(); let n = 0;
+  const todo = listCol("competitors").filter(c => { const hd = cpHandle(c).toLowerCase(); if (!/^[a-z0-9._]{1,30}$/.test(hd) || seen.has(hd)) return false; seen.add(hd); return true; });
+  if (!todo.length){ toast("Add a competitor with their Instagram handle first."); return; }
+  try {
+    for (const c of todo){
+      n++; const cur = getDoc("competitors", c.id) || c; const stale = !(cur.posts || []).length || !cur.lastRead || Date.now() - Date.parse(cur.lastRead) > 7 * 864e5;
+      if (stale){
+        RP.busy = "Reading @" + cpHandle(c) + " (" + n + " of " + todo.length + ")…"; render();
+        CP.pick = "month"; CP.count = 8; await readCompetitor(c.id);
+        if (!((getDoc("competitors", c.id) || {}).posts || []).length){ CP.pick = "alltime"; await readCompetitor(c.id); }
+      }
+      const now = getDoc("competitors", c.id);
+      if (now && (now.posts || []).length && claudeOK() && !now.analysis){ RP.busy = "Working out what works for @" + cpHandle(c) + "…"; render(); try { await analyzeCompetitor(c.id, true); } catch (e){} }
+    }
+    toast("Report updated");
+  } finally { RP.busy = ""; CP.err = ""; render(); }
+}
 function reportBody(posts, comps, from, t){
   const sum = (list, k) => list.reduce((s, p) => s + (Number(p[k]) || 0), 0);
   const views = sum(posts, "views"); const eng = views ? (sum(posts, "likes") + sum(posts, "comments") + sum(posts, "saves") + sum(posts, "shares")) / views * 100 : 0;
@@ -5607,26 +5640,29 @@ function reportBody(posts, comps, from, t){
       h("span", {class:"muted small", text:"Made " + fmtD(t, {day:"numeric", month:"long", year:"numeric"})})),
     h("section", {class:"rep-sec", id:"rep-perf"}, h("h3", {text:"Performance"}),
       posts.length ? [
-        h("div", {class:"row5"}, stat("Posts", String(posts.length)), stat("Views", compact(views)), stat("Average views per post", compact(myAvg)), stat("Engagement rate", views ? (Math.round(eng * 10) / 10) + "%" : "—", "likes, comments, saves, shares ÷ views"), stat("Saves", compact(sum(posts, "saves")))),
-        card("Views per week", null, barChart({data:weekly(posts, w => sum(w, "views")), height:200})),
+        h("div", {class:"row5"}, stat("Posts", String(posts.length)), stat(RP.cap, compact(views)), stat("Average " + RP.low + " per post", compact(myAvg)), stat("Engagement rate", views && RP.cap === "Views" ? (Math.round(eng * 10) / 10) + "%" : "—", "likes, comments, saves, shares ÷ views"), stat("Saves", compact(sum(posts, "saves")))),
+        card(RP.cap + " per week", null, barChart({data:weekly(posts, w => sum(w, "views")), height:200})),
         h("div", {class:"grid2"},
-          card("Views by hook type", "average per post", barChart({data:groupAvg(posts, "hookType", "views").map(g => ({label:g.key || "Untagged", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true})),
-          card("Views by format", "average per post", barChart({data:groupAvg(posts, "type", "views").map(g => ({label:g.key || "—", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true}))),
-        card("Top posts", "by views", h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"}, h("thead", null, h("tr", null, h("th", {text:"#"}), h("th", {text:"Post"}), h("th", {text:"Date"}), h("th", {class:"num", text:"Views"}), h("th", {class:"num", text:"Likes"}), h("th", {class:"num", text:"Comments"}), h("th", {class:"num", text:"Saves"}))),
+          card(RP.cap + " by hook type", "average per post", barChart({data:groupAvg(posts, "hookType", "views").map(g => ({label:g.key || "Untagged", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true})),
+          card(RP.cap + " by format", "average per post", barChart({data:groupAvg(posts, "type", "views").map(g => ({label:g.key || "—", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true}))),
+        card("Top posts", "by " + RP.low, h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"}, h("thead", null, h("tr", null, h("th", {text:"#"}), h("th", {text:"Post"}), h("th", {text:"Date"}), h("th", {class:"num", text:RP.cap === "Views" ? "Views" : "Likes + comments"}), h("th", {class:"num", text:"Likes"}), h("th", {class:"num", text:"Comments"}), h("th", {class:"num", text:"Saves"}))),
           h("tbody", null, best.slice(0, 10).map((p, i) => h("tr", null, h("td", {class:"rk", text:String(i + 1)}), h("td", null, h("b", {style:"font-weight:500", text:p.title}), h("div", {class:"muted small", text:[p.type, p.platform, p.hookType].filter(Boolean).join(" · ")})), h("td", {text:p.date ? fmtD(p.date, {day:"numeric", month:"short"}) : ""}), h("td", {class:"num", text:full(p.views)}), h("td", {class:"num", text:full(p.likes)}), h("td", {class:"num", text:full(p.comments)}), h("td", {class:"num", text:full(p.saves)}))))))),
         latest ? card("What’s working", "read " + fmtD(latest.at.slice(0, 10), {day:"numeric", month:"short"}), h("div", {class:"stack-s"}, h("p", {style:"font-weight:600;font-size:15px;line-height:1.4;margin:0", text:latest.headline}),
           (latest.recommendations || []).length ? h("ol", {class:"prose", style:"margin:0"}, latest.recommendations.map(r => h("li", {text:r}))) : null)) : null]
-      : h("p", {class:"muted", text:"No posts in this period. Pick a longer period above, or add screenshots on Performance."})),
+      : h("p", {class:"muted", text:listCol("posts").length ? "No posts in this period. Pick a longer period above." : "No posts yet. Add your Instagram handle on Performance and your posts load by themselves."})),
     comps.length ? h("section", {class:"rep-sec", id:"rep-comp"}, h("h3", {text:"Competitors"}),
-      card("Average views per post", "you in this period, them across the posts you added", barChart({data:[{label:"You", value:Math.round(myAvg), hint:posts.length + " posts"}, ...comps.map(c => { const ps = c.posts || []; return {label:c.name, value:ps.length ? Math.round(sum(ps, "views") / ps.length) : 0, hint:ps.length + " posts"}; })], horizontal:true})),
+      !comps.some(c => (c.posts || []).length) ? h("div", {class:"banner", id:"rep-comp-empty"}, icon("info"), h("span", {class:"grow", text:"Nothing has been read from your competitors yet. Press Update the report: it reads their best recent posts and works out what is carrying them."})) : null,
+      card("Average views per post", RP.cap === "Views" ? "you in this period, them across their posts" : "theirs are views; yours are likes and comments, since your posts have no view counts", barChart({data:[{label:"You", value:Math.round(myAvg), hint:posts.length + " posts"}, ...comps.filter(c => (c.posts || []).length).map(c => { const ps = c.posts || []; return {label:c.name, value:ps.length ? Math.round(sum(ps, "views") / ps.length) : 0, hint:ps.length + " posts"}; })], horizontal:true})),
       h("div", {class:"grid2"}, comps.map(c => {
         const ps = c.posts || []; const top = [...ps].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0))[0]; const an = c.analysis;
         return h("div", {class:"card rep-comp"},
           h("div", {class:"top"}, h("span", {class:"avi", style:"width:36px;height:36px;border-radius:10px", text:initials(c.name)}), h("div", null, h("b", {text:c.name}), h("div", {class:"muted small", text:[c.handle, c.platform, ps.length + " posts"].filter(Boolean).join(" · ")}))),
           top ? h("p", {class:"small", style:"margin:0"}, h("span", {class:"muted", text:"Best post: "}), top.title + " (" + compact(top.views) + " views)") : null,
-          an && an.summary ? h("p", {class:"small", style:"margin:0", text:an.summary}) : h("p", {class:"muted small", style:"margin:0", text:"Not analyzed yet."}),
-          an && (an.hookTypes || []).length ? h("p", {class:"small", style:"margin:0"}, h("span", {class:"muted", text:"Their best openings: "}), an.hookTypes.slice(0, 3).map(x => x.type).join(", ")) : null,
-          an && (an.steal || []).length ? h("ul", null, an.steal.slice(0, 3).map(x => h("li", {text:x}))) : null);
+          ps.length > 1 ? h("ol", {class:"rep-top"}, [...ps].sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)).slice(1, 4).map(p => h("li", null, h("span", {text:p.title}), h("b", {text:p.views != null ? compact(p.views) : compact(p.likes) + " likes"})))) : null,
+          an && an.summary ? h("p", {class:"small", style:"margin:0", text:an.summary}) : h("p", {class:"muted small", style:"margin:0", text:ps.length ? "Not studied yet. Press Update the report." : /^[A-Za-z0-9._]{1,30}$/.test(cpHandle(c)) ? "Nothing read yet. Press Update the report." : "Their Instagram handle is missing or has a space in it. Fix it on Competitors."}),
+          an && (an.working || []).length ? h("div", {class:"rep-why"}, h("span", {class:"lbl", text:"What is working for them, and why"}), an.working.slice(0, 3).map(w => h("div", null, h("b", {text:"“" + w.hook + "”" + (w.views ? " · " + compact(w.views) + " views" : "")}), h("span", {text:w.why})))) : null,
+          an && (an.hookTypes || []).length ? h("p", {class:"small", style:"margin:0"}, h("span", {class:"muted", text:"Their best openings: "}), an.hookTypes.slice(0, 3).map(x => x.type + (x.avgViews ? " (" + compact(x.avgViews) + " avg)" : "")).join(", ")) : null,
+          an && ((an.apply || []).length || (an.steal || []).length) ? h("div", {class:"rep-why"}, h("span", {class:"lbl", text:"What to take from it"}), h("ul", null, ((an.apply || []).length ? an.apply : an.steal).slice(0, 3).map(x => h("li", {text:x})))) : null);
       }))) : null);
 }
 /* The browser's print window saves a PDF. The report prints on white, whatever the theme. */
