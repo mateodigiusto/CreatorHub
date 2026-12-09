@@ -575,6 +575,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
 .tbl tr.rowbtn:hover td{background:var(--hover)}
 .viz{display:grid;gap:8px;min-width:0}
 .viz svg{width:100%;height:auto;display:block;overflow:visible}
+.viz svg.still .bar{animation:none}
 .viz .bar{fill:var(--series-1)}
 .viz .grid{stroke:var(--grid);stroke-width:1}
 .viz .axis{fill:var(--ink-3);font-size:11px;font-family:var(--f)}
@@ -2228,11 +2229,11 @@ function barChart({data, height, fmt, horizontal, note}){
   const max = Math.max(1, ...data.map(d => d.value || 0));
   const ticks = niceTicks(max, 4);
   const top = ticks[ticks.length - 1] || max;
-  let svg;
+  const build = W => { let svg;
   if (!horizontal){
-    const W = 600, H = height || 200, padL = 42, padB = 26, padT = 10, padR = 8;
+    const H = height || 200, padL = 42, padB = 26, padT = 10, padR = 8;
     const iw = W - padL - padR, ih = H - padT - padB;
-    const slot = iw / data.length, bw = Math.min(24, slot * 0.6);
+    const slot = iw / data.length, bw = Math.max(3, Math.min(34, slot * 0.6));
     svg = svgEl("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Bar chart"});
     ticks.forEach(t => { const y = padT + ih - ih * t / top; svg.append(svgEl("line", {class:"grid", x1:padL, x2:W - padR, y1:y, y2:y})); svg.append(svgEl("text", {class:"axis", x:padL - 6, y:y + 4, "text-anchor":"end"}, fmt(t))); });
     data.forEach((d, i) => {
@@ -2240,13 +2241,13 @@ function barChart({data, height, fmt, horizontal, note}){
       const g = svgEl("g");
       g.append(svgEl("rect", {class:"hit", x:padL + slot * i, y:padT, width:slot, height:ih}));
       g.append(svgEl("path", {class:"bar", d:roundTop(x, y, bw, bh, 4), style:`transform-origin:${x + bw / 2}px ${padT + ih}px`}));
-      if (d.label) svg.append(svgEl("text", {class:"axis", x:padL + slot * i + slot / 2, y:H - 8, "text-anchor":"middle"}, trunc(d.label, Math.max(3, Math.floor(slot / 7)))));
+      if (d.label && i % Math.max(1, Math.ceil(54 / slot)) === 0) svg.append(svgEl("text", {class:"axis", x:padL + slot * i + slot / 2, y:H - 8, "text-anchor":"middle"}, trunc(d.label, 10)));
       g.addEventListener("mousemove", e => showTip(e, () => [h("b", {text:d.label}), h("br"), fmt(d.value), d.hint ? h("div", {text:d.hint}) : ""]));
       g.addEventListener("mouseleave", hideTip);
       svg.append(g);
     });
   } else {
-    const W = 600, rowH = 26, padL = 150, padR = 56, H = data.length * rowH + 8;
+    const rowH = 26, padL = Math.min(150, Math.round(W * 0.34)), padR = 56, H = data.length * rowH + 8;
     const iw = W - padL - padR;
     svg = svgEl("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Bar chart"});
     data.forEach((d, i) => {
@@ -2261,7 +2262,9 @@ function barChart({data, height, fmt, horizontal, note}){
       svg.append(g);
     });
   }
-  wrap.append(svg);
+  return svg; };
+  let svg = build(600), drawn = 600; wrap.append(svg);
+  if (window.ResizeObserver) new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w > 120 && Math.abs(w - drawn) > 6){ drawn = w; const n = build(w); n.classList.add("still"); svg.replaceWith(n); svg = n; } }).observe(wrap);
   const tbl = h("div", {class:"tbl-wrap", hidden:true}, h("table", {class:"tbl", style:"min-width:0"}, h("thead", null, h("tr", null, h("th", {text:"Label"}), h("th", {class:"num", text:"Value"}))),
     h("tbody", null, data.map(d => h("tr", null, h("td", {text:d.label}), h("td", {class:"num", text:fmt(d.value)}))))));
   const tog = btn("Table", {class:"btn sm ghost", onclick:() => { tbl.hidden = !tbl.hidden; tog.textContent = tbl.hidden ? "Table" : "Chart"; }});
@@ -3145,7 +3148,7 @@ function renderRail(){
   const openGroups = pref("navOpen", {}) || {};
   for (const [label, views] of NAV_GROUPS){
     // A group is open when the creator opened it, or when the screen they are on lives in it.
-    const open = !label || openGroups[label] === true || views.includes(S.view); const total = views.reduce((n, v) => n + ((counts[v] && counts[v].n) || 0), 0);
+    const open = !label || openGroups[label] !== false || views.includes(S.view); const total = views.reduce((n, v) => n + ((counts[v] && counts[v].n) || 0), 0);
     const g = h("div", {class:"tree-g" + (label ? " fold" : " lead")}, label ? h("button", {type:"button", class:"tree-gl", "aria-expanded":String(open), onclick:() => { const o = pref("navOpen", {}) || {}; o[label] = !open; setPref("navOpen", o); renderRail(); }}, h("span", {text:label}), !open && total ? h("span", {class:"count", text:String(total)}) : null, icon("chevR")) : null);
     if (!open){ tree.append(g); continue; }
     for (const v of views){
@@ -5333,11 +5336,10 @@ const SYNC_HOW = "Claude Code opens Instagram in Chrome on your computer, where 
 const SYNC_HOW_SERVER = "Your public posts, their dates and their numbers are read for you. Nothing to install and nothing to keep open. It only reads; it never posts or changes anything. Your account needs to be public.";
 function connectCards(all){
   const p = S.profile || {};
-  return h("div", {class:"card pad-s connect connects", id:"perf-card"}, h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram")),
+  return h("div", {class:"card pad-s connect connects", id:"perf-card", style:"display:flex;align-items:center;gap:14px;flex-wrap:wrap"}, h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram")),
     h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:(igHandle() ? "@" + igHandle() + " · " : "") + all.length + " post" + (all.length === 1 ? "" : "s") + (p.followers ? " · " + compact(p.followers) + " followers" : "")}),
-      h("div", {class:"meta", text:p.igSyncedAt ? "Updated " + ago(p.igSyncedAt) + " from your Instagram." : "Update from your Instagram whenever you like."}), syncNote(),
-      h("label", {class:"check small", style:"margin-top:6px"}, h("input", {type:"checkbox", id:"perf-auto", checked:!!p.igAuto, onchange:e => setProfile({igAuto:e.target.checked})}), " Update by itself every week")),
-    syncButton("Update now", "btn sm primary", "perf-sync"));
+      h("div", {class:"meta", text:(p.igSyncedAt ? "Updated " + ago(p.igSyncedAt) + ". " : "") + "It updates by itself once a day."}), syncNote()),
+    syncButton("Update now", "btn sm ghost", "perf-sync"));
 }
 /* Before there are numbers: the charts are there, empty, and there is one obvious thing to do. */
 function blankDashboard(){
@@ -5449,7 +5451,7 @@ function numbersSection(all){
     h("div", {class:"row4"},
       stat("eye", PF.cap, posts.length ? compact(views) : "—", deltaPill(views, pv, PF.range ? " vs previous " + PF.range + " days" : ""), wkViews),
       stat("target", "Average " + PF.low + " per post", posts.length ? compact(views / posts.length) : "—", deltaPill(posts.length ? views / posts.length : 0, prevPosts.length ? pv / prevPosts.length : 0, ""), wkAvg),
-      stat("bolt", "Engagement rate", views ? pct(eng) : "—", h("span", {class:"d " + (peng && eng > peng ? "up" : peng && eng < peng ? "down" : ""), text:peng ? signed(eng - peng, " pts") : "likes, comments, saves, shares ÷ views"}), wkEng),
+      stat("bolt", "Engagement rate", views && PF.cap === "Views" ? pct(eng) : "—", h("span", {class:"d " + (peng && eng > peng ? "up" : peng && eng < peng ? "down" : ""), text:peng ? signed(eng - peng, " pts") : "likes, comments, saves, shares ÷ views"}), wkEng),
       stat("save", "Saves", posts.length ? compact(sum(posts, "saves")) : "—", deltaPill(sum(posts, "saves"), sum(prevPosts, "saves"), ""), wkSaves)),
     card(PF.cap + " over time", "per week", barChart({data:wkViews, height:220})),
     h("div", {class:"grid2"},
@@ -5555,8 +5557,8 @@ async function readNumbers(silent){
 
 /* Once a week, when switched on and Claude Code is connected, the numbers update by themselves. */
 function autoSync(){
-  const p = S.profile; if (!p || !p.igAuto || PF.syncing || !igReady() || !igHandle() || gated()) return;
-  if (p.igSyncedAt && Date.now() - Date.parse(p.igSyncedAt) < 7 * 864e5) return;
+  const p = S.profile; if (!p || p.igAuto === false || PF.syncing || !igReady() || !igHandle() || gated() || BRAIN.pending) return;
+  if (p.igSyncedAt && Date.now() - Date.parse(p.igSyncedAt) < 864e5) return;
   syncInstagram();
 }
 
