@@ -128,7 +128,7 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
       var track = el("div", { class: "track", title: ob.at ? "Last setup activity " + ago(ob.at) : "" }, marks.map(function (m) { return el("span", { class: "tk" + (m[1] ? " on" : m[2] ? " mid" : ""), text: m[0] }); }));
       var how = k.source === "signup" ? el("span", { class: "pill new", text: "Signed up alone" }) : null;
       var by = k.referred_by_name ? el("span", { class: "pill", text: "Referred by " + k.referred_by_name }) : null;
-      var refs = Number(k.referrals) > 0 ? el("span", { class: "pill ed", text: "Referred " + k.referrals }) : null;
+      var refs = Number(k.referrals) > 0 ? el("span", { class: "pill ed", text: "Referred " + k.referrals + " · " + Math.min(100, Number(k.referrals) * 10) + "% off" }) : null;
       if (!k.username) return el("div", { class: "meta who" }, track, how, by, g);
       if (!p || !p.name) return el("div", { class: "meta who" }, track, how, by, refs, g);
       var mail = p.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email) ? p.email : "";

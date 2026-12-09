@@ -6011,15 +6011,15 @@ async function refLoad(){
 }
 function referSection(){
   const r = REF.data; if (!r && !REF.busy && !REF.err) refLoad();
-  const pct = (r && r.percent) || 10;
+  const pct = (r && r.percent) || 10; const max = (r && r.max) || 100; const off = r ? Number(r.off) || 0 : 0; const left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
   return h("div", {class:"card stack", style:"gap:12px", id:"refer-card"},
-    h("p", {class:"prose", style:"margin:0", text:"Share your link. You earn " + pct + "% of what everyone who joins through it pays, and they get " + pct + "% off."}),
+    h("p", {class:"prose", style:"margin:0", text:"Share your link. Every person who joins through it makes your own plan " + pct + "% cheaper: one person is " + pct + "% off, two is " + (2 * pct) + "%, and so on" + (max >= 100 ? ", until it is free." : ", up to " + max + "% off.")}),
     r ? copyBox("ref", "Your link", r.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Loading your link…"}),
-    r ? h("div", {class:"toolbar"}, h("b", {id:"refer-n", text:String(r.joined)}), h("span", {class:"meta grow", text:r.joined === 1 ? "person has joined through your link" : "people have joined through your link"}),
-      navigator.share ? btn("Share", {class:"btn sm", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content. " + pct + "% off through my link:", url:r.link}).catch(() => {}); }}, "send") : null,
+    r ? h("div", {class:"toolbar"}, h("b", {id:"refer-n", text:off + "% off"}), h("span", {class:"meta grow", text:(r.joined === 1 ? "1 person has joined through your link." : r.joined + " people have joined through your link.") + (left ? " " + left + " more and it is " + (max >= 100 ? "free." : max + "% off.") : "")}),
+      navigator.share ? btn("Share", {class:"btn sm", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content:", url:r.link}).catch(() => {}); }}, "send") : null,
       btn("Refresh", {class:"btn sm ghost", onclick:() => { REF.data = null; refLoad(); }}, "refresh")) : REF.err ? h("div", {class:"toolbar"}, btn("Try again", {class:"btn sm", onclick:refLoad}, "refresh")) : null,
     r && r.people && r.people.length ? h("ul", {class:"refer-list"}, r.people.slice(0, 12).map(p => h("li", null, h("span", {text:p.username ? "@" + p.username : "Setting up"}), h("span", {class:"meta", text:"joined " + ago(p.since)})))) : null,
-    h("p", {class:"meta", style:"margin:0", text:"Earnings are added up by the TheCreatorHub team and paid out by hand for now. Write to us to get paid."}));
+    h("p", {class:"meta", style:"margin:0", text:"Your discount is taken off your next payment by the TheCreatorHub team."}));
 }
 function accountSection(){
   const l = loginInfo() || {};
