@@ -1259,6 +1259,13 @@ textarea.brief-out.edit:focus{outline:none;border-color:var(--accent);box-shadow
 .pb-menu small{display:block;font-size:11.5px;color:var(--ink-3)}
 .pb-style{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--glass-2);font-size:13px;color:var(--ink-3);min-width:0}
 .pb-style b{color:var(--ink);font-weight:500;font-size:13.5px;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+button.pb-style{cursor:pointer;font:inherit}
+button.pb-style svg{width:13px;height:13px;margin-left:-4px;margin-right:6px;color:var(--ink-3);transition:transform .2s}
+button.pb-style[aria-expanded="true"] svg{transform:rotate(90deg)}
+button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
+.st-need{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-2);padding:9px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line)}
+.st-need svg{width:15px;height:15px;flex:none;color:var(--ink-3)}
+.st-need span{flex:1;min-width:200px}
 .st-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .st-tile{all:unset;box-sizing:border-box;flex:none;width:92px;display:grid;gap:6px;align-content:start;cursor:pointer;color:var(--ink-3);scroll-snap-align:start}
 .st-tile.wide{width:148px}
@@ -1744,7 +1751,7 @@ const VIEWS = ["connectors","home","brain","performance","editor","tracker","scr
 const VIEW_META = {
   connectors:{label:"Connectors", icon:"plug", hint:"Instagram, the AI and Claude Code"},
   home:{label:"Home", icon:"home", hint:"Today at a glance"},
-  brain:{label:"Your Brain", icon:"brain", hint:"What the AI knows about you"},
+  brain:{label:"About you", icon:"brain", hint:"What the AI knows about you"},
   performance:{label:"Performance", icon:"chart", hint:"Your numbers and what works"},
   photos:{label:"Photo library", icon:"image", hint:"Your photos, for stories and carousels"},
   stories:{label:"Story sequencing", icon:"phone", hint:"Story frames, written and designed"},
@@ -2740,7 +2747,7 @@ function accountAdd(){
     try { const name = await login(u, k); closeLayer(); await accountSwitch({username:name, code:k}); } catch (e){ fail(e); } finally { busy = false; } };
   const make = async () => { if (busy) return; const u = user.value.trim().replace(/^@/, "").toLowerCase(); if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)){ err.textContent = "Type a username for the new account first: 3 to 30 letters, numbers, dots or dashes."; return; } busy = true; err.textContent = "";
     try { const r = await brainPost("admin_approve", {label:u}); const name = await login(u, r.code); closeLayer(); await accountSwitch({username:name, code:r.code}); } catch (e){ if (e && e.code === "no_access") err.textContent = "Only the owner can create accounts. Ask for a key instead."; else fail(e); } finally { busy = false; } };
-  const body = h("div", {class:"stack-s"}, h("p", {class:"prose", text:"Each account has its own workspace: its own Brain, photos, posts and numbers. Add one here and switch between them from the top right."}), fld("Username", user, "ac-user"), fld("Private key", key, "ac-key", "The key that belongs to that account."));
+  const body = h("div", {class:"stack-s"}, h("p", {class:"prose", text:"Each account has its own workspace: its own profile, photos, posts and numbers. Add one here and switch between them from the top right."}), fld("Username", user, "ac-user"), fld("Private key", key, "ac-key", "The key that belongs to that account."));
   const owner = btn("Create a new account", {class:"btn ghost", id:"ac-make", onclick:make}, "plus"); owner.hidden = true;
   openModal({title:"Add an account", body, actions:[err, owner, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Add account", {class:"btn primary", id:"ac-add", onclick:add})]});
   brainPost("admin_overview", {}).then(() => { owner.hidden = false; key.closest(".f").querySelector(".help").textContent = "The key that belongs to that account. To start a brand new one, type only a username and press Create a new account."; }).catch(() => {});
@@ -3257,12 +3264,14 @@ function wizardUpdate(root, el){
       styleGallery(d.editingStyle, sid => { d.editingStyle = sid; wizardUpdate(null, wrap); }, {noCreate:true, noEdit:true})];
   }
   const connected = claudeOK() || S.claude.status === "absent";
-  const next = () => {
+  const next = () => { const quick = WZ.quick === true; WZ.quick = false;
     if (step === 1){ const miss = !d.name.trim() ? ["name", "Add your name first."] : !EMAIL_OK.test(String(d.email || "").trim()) ? ["email", "Add your email, so we can reach you about your account."] : d.role === "editor" && !String(d.client || "").trim() ? ["client", "Add who you edit for."] : null;
       if (miss){ err.textContent = miss[1]; const n = wrap.querySelector("#wz-" + miss[0]); if (n) n.focus(); return; } }
+    if (quick && step === 1){ finishWizard(); return; }
     WZ.step++; wzTrack(); wizardUpdate(null, wrap); wrap.scrollIntoView({block:"start"}); };
   const foot = h("div", {class:"wz-foot"}, step > 0 ? btn("Back", {class:"btn ghost", onclick:() => { WZ.step--; wzTrack(); wizardUpdate(null, wrap); }}, "chevL") : null, err,
-    step < 3 ? btn(step === 0 && !connected ? "Skip for now" : "Continue", {class:"btn " + (step === 0 && !connected ? "" : "primary"), id:"wz-next", onclick:next}, "chevR") :
+    step === 1 ? btn("Start editing", {class:"btn primary", id:"wz-quick", onclick:() => { WZ.quick = true; next(); }}, "play") : null,
+    step < 3 ? btn(step === 1 ? "Tell it more first" : step === 0 && !connected ? "Skip for now" : "Continue", {class:"btn " + (step === 1 || (step === 0 && !connected) ? "" : "primary"), id:"wz-next", onclick:next}, "chevR") :
       btn("Create my workspace", {class:"btn primary", onclick:finishWizard}, "check"));
   wrap.replaceChildren(side, h("div", {class:"wz-body"}, ...body, foot));
 }
@@ -3277,8 +3286,8 @@ async function finishWizard(){
   if (WZ.igPosts && WZ.igPosts.length){ savePosts(WZ.igPosts, "Instagram"); setProfile({igSyncedAt:new Date().toISOString(), igAuto:true}); }
   wzTrack(true);
   WZ.draft = null; WZ.step = 0; WZ.shots = []; WZ.scanMsg = ""; WZ.igPosts = []; WZ.pulled = "";
-  toast("Workspace ready. Welcome, " + firstName() + ".");
-  go("home");
+  toast("You are in, " + firstName() + ". Drop a video here to start.");
+  go("editor");
 }
 async function seedExamples(){
   const ws = exampleWorkspace();
@@ -3562,6 +3571,14 @@ function styleTile(st, picked, onPick){
     if (picked && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 60); }
   return b;
 }
+/* What a style needs beyond the editor itself, said before the edit starts and not after it fails. */
+const STYLE_NEEDS = {"youtube-classic-style":"premiere", "sales-videos":"premiere", "clipping":"premiere", "david-senra":"premiere", "vox-style":"higgsfield"};
+function styleNeeds(id){
+  const need = STYLE_NEEDS[styleBase(id)]; const d = EDJ.draft; if (!need) return null;
+  if (need === "premiere"){ if (d && d.engine === "premiere") return null;
+    return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:styleById(id).name + " is built for Premiere Pro. It still runs without it, but closer to the original with Premiere."}), btn("Use Premiere Pro", {class:"btn sm", onclick:() => { d.engine = "premiere"; render(); }})); }
+  return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:"The full paper-collage look of VOX Style uses generated pictures (Higgsfield). Without them it makes the calm version: white boxes, plain captions and one paper sheet."}));
+}
 function styleStrip(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const strip = h("div", {class:"st-strip", id:"ec-styles", role:"group", "aria-label":"Style"}, [...mine, ...EDITING_STYLES].map(st => styleTile(st, st.id === id, onPick)),
@@ -3805,7 +3822,7 @@ function composer(){
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
   // the style: a dropdown of the creator's own styles and the built-in ones
   const mine = customStyles().map(c => styleFrom(c));
-  const onStyle = sid => { d.styleId = sid; d.extras = null; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; render(); };
+  const onStyle = sid => { d.styleId = sid; d.extras = null; EDJ.stylesOpen = false; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; render(); };
   const stSel = h("select", {id:"ec-style", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "__new"){ e.target.value = d.styleId; openStyleBuilder(null, onStyle); return; } onStyle(v); }},
     mine.length ? h("optgroup", {label:"Your styles"}, mine.map(st => opt(st.id, st.name))) : null,
     h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name))),
@@ -3829,8 +3846,8 @@ function composer(){
     brief,
     EDJ.linkOpen ? h("div", {class:"pb-link"}, src, h("button", {type:"button", class:"btn sm ghost", "aria-label":"Close the link box", onclick:() => { EDJ.linkOpen = false; edRedraw(); }}, icon("close"))) : null,
     h("p", {class:"err", id:"ec-mic-msg", "aria-live":"polite", hidden:!EDJ.micMsg, text:EDJ.micMsg || ""}),
-    h("div", {class:"pb-bar"}, plus, pick, h("span", {class:"pb-style", id:"ec-style-now"}, "Style", h("b", {text:styleById(d.styleId).name})), mic),
-    styleStrip(d.styleId, onStyle),
+    h("div", {class:"pb-bar"}, plus, pick, h("button", {type:"button", class:"pb-style", id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, "Style", h("b", {text:styleById(d.styleId).name}), icon("chevR")), mic),
+    EDJ.stylesOpen ? styleStrip(d.styleId, onStyle) : null, styleNeeds(d.styleId),
     chips,
     h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
       h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
@@ -3843,7 +3860,7 @@ function composer(){
   });
   const more = h("details", {class:"pb-more", id:"ec-more", }, h("summary", {text:"More options"}),
     scripts.length ? step("Filmed from a script?", null, h("div", {class:"toolbar"}, sel)) : null,
-    step("Going for a specific look?", "Show it an edit you like",
+    step("Have an edit you want it to look like?", "Paste a link to someone's video, or add screenshots of it",
       h("div", {class:"ec-insp"}, h("div", {class:"toolbar"}, h("div", {class:"grow"}, insp), h("label", {class:"btn", for:"ec-shots"}, icon("image"), "Add screenshots", shots)),
         sourceChips(d.insp),
         d.shots.length ? h("div", {class:"ec-shots"}, d.shots.map((f, i) => { const img = h("img", {alt:"Inspiration " + (i + 1)}); img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src); return h("span", {class:"shot"}, img, h("button", {type:"button", class:"x", "aria-label":"Remove screenshot " + (i + 1), onclick:() => { d.shots.splice(i, 1); edRedraw(); }}, icon("close"))); })) : null)),
@@ -4696,7 +4713,7 @@ Views.carousels = psView("carousel"); Views.stories = psView("story");
 const HK = {form:{topic:"", type:"Reel", cta:"", framework:"", useTop:true}, busy:false, result:null, thinkAt:0, thinkT:0, typing:null, typingOn:false, typeStop:null};
 /* While a script is being written the page shows what is being worked on, and the finished script is written out
    line by line instead of landing all at once. People who ask their device for less motion get it straight away. */
-const THINK_STEPS = [[0, "Reading your Brain and your topic"], [1600, "Looking at what your audience responds to"], [3600, "Trying three ways to open"], [6200, "Laying out the beats"], [9400, "Writing the call to action and the caption"]];
+const THINK_STEPS = [[0, "Reading what it knows about you and your topic"], [1600, "Looking at what your audience responds to"], [3600, "Trying three ways to open"], [6200, "Laying out the beats"], [9400, "Writing the call to action and the caption"]];
 function calmMotion(){ try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e){ return false; } }
 function thinkStart(){ HK.thinkAt = Date.now(); clearInterval(HK.thinkT); HK.thinkT = setInterval(() => { if (!HK.busy){ clearInterval(HK.thinkT); return; } if (S.view === "scripts") scheduleRender(); }, 700); }
 function thinkCard(){
@@ -5260,8 +5277,8 @@ function metaCard(){
   const m = BRAIN.meta; if (!m || !m.on) return null;
   const igs = (m.accounts || []).filter(a => a.igId); const live = m.connected && !m.expired;
   return h("div", {class:"card stack-s", id:"cx-meta"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"cx-ic", style:"background:#1877f2;color:#fff"}, h("b", {text:"f"})),
-      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Instagram tracking (Meta)" + (m.connected && m.name ? " · " + m.name : "")}),
-        h("div", {class:"meta", text:!m.connected ? "Connect once and your Instagram numbers come straight from Instagram: views, reach, saves and shares, for private accounts too." : m.expired ? "The connection has run out. Connect again to keep your numbers loading." : igs.length ? "Numbers load from " + igs.map(a => "@" + a.username).join(", ") + "." : "Connected, but no Instagram professional account was found on your Facebook Pages."})),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Exact numbers" + (m.connected && m.name ? " · " + m.name : "")}),
+        h("div", {class:"meta", text:!m.connected ? "The public read above cannot see everything. Connect the Facebook login of your Instagram once and you also get reach, saves, shares and the views of every post." : m.expired ? "The connection has run out. Connect again to keep your numbers loading." : igs.length ? "Numbers load from " + igs.map(a => "@" + a.username).join(", ") + "." : "Connected, but no Instagram professional account was found on your Facebook Pages."})),
       live ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
     S.ui.metaNote ? h("p", {class:"gate-note", id:"cx-meta-note", text:S.ui.metaNote}) : null,
     h("div", {class:"toolbar"}, live ? null : btn(m.connected ? "Connect again" : "Connect with Facebook", {class:"btn sm primary", id:"cx-meta-go", onclick:metaConnect}),
@@ -5602,7 +5619,7 @@ function brainEdit(n){
     const v = ta.value.trim();
     if (n.brain) setProfile({brain:{...((S.profile && S.profile.brain) || {}), [n.brain]:v.slice(0, 4000)}});
     else setProfile({[n.field]:n.list ? v.split(/\n|,/).map(x => x.trim()).filter(Boolean).slice(0, 8) : v.slice(0, 600)});
-    closeLayer(); toast("Saved to your Brain");
+    closeLayer(); toast("Saved");
   };
   openModal({title:n.label, body:h("div", {class:"stack-s"}, h("p", {class:"prose", text:n.ask}), ta, h("p", {class:"meta", style:"margin:0", text:"Write it the way you would say it. Rough is fine."})),
     actions:[btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Save", {class:"btn primary", id:"br-save", onclick:save})]});
@@ -5612,7 +5629,7 @@ function brainEdit(n){
 function brainMap(){
   const NS = "http://www.w3.org/2000/svg"; const W = 860, H = 470, cx = W / 2, cy = H / 2, rx = 318, ry = 172;
   const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
-  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, class:"br-map", role:"group", "aria-label":"Your Brain: what the AI knows about you"});
+  const svg = el("svg", {viewBox:`0 0 ${W} ${H}`, class:"br-map", role:"group", "aria-label":"About you: what the AI knows about you"});
   const pct = brainStrength(); const lines = el("g", {}), nodes = el("g", {});
   BR_NODES.forEach((n, i) => {
     const a = -Math.PI / 2 + i * 2 * Math.PI / BR_NODES.length; const x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
@@ -5627,13 +5644,13 @@ function brainMap(){
   const core = el("g", {class:"br-core"});
   core.append(el("circle", {cx, cy, r:R + 16, class:"halo"}), el("circle", {cx, cy, r:R, class:"body"}), el("circle", {cx, cy, r:R - 7, class:"track"}),
     el("circle", {cx, cy, r:R - 7, class:"ring", "stroke-dasharray":`${C * pct / 100} ${C}`, transform:`rotate(-90 ${cx} ${cy})`}),
-    el("text", {x:cx, y:cy + 2, class:"pct", "text-anchor":"middle"}, pct + "%"), el("text", {x:cx, y:cy + 26, class:"lbl", "text-anchor":"middle"}, "Your Brain"));
+    el("text", {x:cx, y:cy + 2, class:"pct", "text-anchor":"middle"}, pct + "%"), el("text", {x:cx, y:cy + 26, class:"lbl", "text-anchor":"middle"}, "You"));
   svg.append(lines, core, nodes);
   return svg;
 }
 function brainStrip(){
   const n = brainFilled(), t = BR_NODES.length;
-  return h("button", {type:"button", class:"br-strip", id:"br-strip", onclick:() => go("brain")}, icon("brain"), h("span", {class:"grow"}, h("b", {text:"Written from your Brain"}), h("span", {class:"meta", text:" · " + n + " of " + t + " filled in" + (n < t ? ". Add more and scripts get closer to you." : ".")})), h("span", {class:"bar"}, h("i", {style:"width:" + Math.round(n / t * 100) + "%"})), icon("chevR"));
+  return h("button", {type:"button", class:"br-strip", id:"br-strip", onclick:() => go("brain")}, icon("brain"), h("span", {class:"grow"}, h("b", {text:"Written from what it knows about you"}), h("span", {class:"meta", text:" · " + n + " of " + t + " filled in" + (n < t ? ". Add more and scripts get closer to you." : ".")})), h("span", {class:"bar"}, h("i", {style:"width:" + Math.round(n / t * 100) + "%"})), icon("chevR"));
 }
 Views.brain = {
   crumb(){ return ""; },
@@ -5641,7 +5658,7 @@ Views.brain = {
   update(root){
     const pct = brainStrength(); const auto = [["Your top posts", listCol("posts").length, "performance"], ["Competitors studied", listCol("competitors").length, "competitors"], ["Scripts written", listCol("scripts").length, "scripts"], ["Editing styles", listCol("styles").length, "editor"]];
     root.replaceChildren(
-      pageHead("Your Brain", "Everything the AI knows about you. Every script, answer and analysis starts here, so the more you give it, the more it sounds like you."),
+      pageHead("About you", "Everything the AI knows about you. Every script, answer and analysis starts here, so the more you give it, the more it sounds like you."),
       h("div", {class:"card br-hero"}, brainMap(),
         h("div", {class:"br-meter"}, h("div", null, h("b", {id:"br-pct", text:pct + "% · " + brainWord(pct)}), h("div", {class:"meta", text:brainFilled() + " of " + BR_NODES.length + " filled in. Tap anything to add or change it."})), h("span", {class:"bar"}, h("i", {style:"width:" + pct + "%"})))),
       h("div", {class:"br-grid"}, BR_NODES.map(n => { const v = brainValue(n).trim(); return h("button", {type:"button", class:"br-card" + (v ? " on" : ""), "data-node":n.id, onclick:() => brainEdit(n)}, h("span", {class:"hd"}, h("span", {class:"dot"}), h("b", {text:n.label}), h("span", {class:"act", text:v ? "Change" : "Add"})), h("span", {class:"tx", text:v ? trunc(v.replace(/\n/g, " · "), 150) : n.ask})); })),
@@ -5893,17 +5910,14 @@ Views.connectors = {
     const jump = id => () => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth", block:"center"}); };
     const list = [
       {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
-      {id:"instagram", name:"Instagram", note:"Your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
-      {id:"meta", name:"Instagram tracking", note:"Real views, reach, saves and shares, through Meta", bg:"#1877f2", fg:"#fff", mark:"f", on:metaLinked(), soon:!(BRAIN.meta && BRAIN.meta.on), go:() => BRAIN.meta && BRAIN.meta.connected ? jump("cx-meta")() : metaConnect()},
+      {id:"instagram", name:"Instagram", note:"Your posts, your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
       {id:"premiere", name:"Premiere Pro", note:"Editing", bg:"#00005b", fg:"#9999ff", mark:"Pr", on:codeSeen() && eng === "premiere", ready:codeSeen(), go:jump("cx-setup")},
       {id:"hyperframes", name:"HyperFrames", note:"Editing with no editing app", bg:"#111", fg:"#fff", mark:"HF", on:codeSeen() && eng !== "premiere", ready:codeSeen(), go:jump("cx-setup")},
       {id:"resolve", name:"DaVinci Resolve", note:"Editing", bg:"#1b2733", fg:"#f5a35c", mark:"Re", soon:true},
       {id:"capcut", name:"CapCut", note:"Editing", bg:"#fff", fg:"#000", mark:"Cc", soon:true},
-      {id:"youtube", name:"YouTube", note:"Numbers", bg:"#fff", fg:"#ff0000", ic:"youtube", soon:true},
-      {id:"tiktok", name:"TikTok", note:"Numbers", bg:"#fff", fg:"#000", ic:"tiktok", soon:true},
       {id:"higgsfield", name:"Higgsfield", note:"AI clips", bg:"#d1fe17", fg:"#000", mark:"Hf", soon:true},
       {id:"fathom", name:"Fathom", note:"Reads your sales calls", bg:"#0b0b0f", fg:"#00beff", mark:"Fa", soon:true},
-      {id:"notion", name:"Notion", note:"Syncs your Brain", bg:"#fff", fg:"#000", mark:"N", soon:true}];
+      {id:"notion", name:"Notion", note:"Syncs your notes", bg:"#fff", fg:"#000", mark:"N", soon:true}];
     const tile = c => h(c.soon ? "div" : "button", Object.assign({class:"cx-tile" + (c.on ? " on" : "") + (c.soon ? " soon" : ""), "data-cx":c.id}, c.soon ? {} : {type:"button", onclick:c.go}),
       h("span", {class:"cx-ic" + (c.id === "premiere" || c.id === "higgsfield" ? " full" : ""), style:"background:" + (CX_LOGOS[c.id] || ["", c.bg])[1]}, CX_LOGOS[c.id] ? h("img", {src:CX_LOGOS[c.id][0], alt:""}) : h("b", {text:c.mark})),
       h("span", {class:"cx-tx"}, h("b", {text:c.name}), h("span", {class:"meta", text:c.note})),
