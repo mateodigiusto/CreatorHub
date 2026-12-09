@@ -73,14 +73,19 @@ export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY" CLAUDE_CODE_
 unset ANTHROPIC_API_KEY
 ask() { curl -sS -m 40 -X POST "$URL/" -H 'content-type: application/json' -H "x-studio-code: $KEY" -d "$1"; }
 while true; do
-  resp="$(ask '{"skill":"helper_claim","vars":{"plain":true}}')" || { sleep 20; continue; }
+  resp="$(ask '{"skill":"helper_claim","vars":{"plain":true,"v":2}}')" || { sleep 20; continue; }
   first="$(printf '%s\n' "$resp" | head -1)"
   case "$first" in
     "JOB "*)
       id="${first#JOB }"; folder="$(printf '%s\n' "$resp" | sed -n 2p)"; folder="${folder#FOLDER }"
+      model="$(printf '%s\n' "$resp" | sed -n 3p)"; effort="$(printf '%s\n' "$resp" | sed -n 4p)"
+      case "$model" in "MODEL claude-"*) model="${model#MODEL }" ;; *) model="" ;; esac
+      case "$effort" in "EFFORT low"|"EFFORT medium"|"EFFORT high"|"EFFORT xhigh"|"EFFORT max") effort="${effort#EFFORT }" ;; *) effort="" ;; esac
+      skip=3; [ -n "$model" ] && skip=5; [ -n "$model" ] || model="claude-sonnet-5-5"
+      eff=""; [ -n "$effort" ] && claude --help 2>/dev/null | grep -q -- "--effort" && eff="--effort $effort"
       work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub"; mkdir -p "$work"
-      echo "$(date '+%F %T') start $id in $work" >> "$DIR/editor.log"
-      ( cd "$work" && printf '%s\n' "$resp" | tail -n +3 | claude -p --output-format stream-json --verbose --model claude-sonnet-5-5 --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
+      echo "$(date '+%F %T') start $id in $work with $model $effort" >> "$DIR/editor.log"
+      ( cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;

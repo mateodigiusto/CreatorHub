@@ -115,6 +115,19 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tree-item{display:flex;align-items:center;gap:9px;padding:7px 10px;border:0;background:none;border-radius:8px;color:var(--ink-2);font-weight:500;font-size:13px;text-align:left;width:100%;position:relative;transition:background .12s,color .12s}
 .tree-item svg{color:var(--ink-3);width:17px;height:17px}
 .tree-item:hover{background:var(--hover);color:var(--ink)}
+.tree-g.lead{margin-bottom:6px}
+.tree-item.star{padding:11px 12px;font-size:14.5px;font-weight:600;color:var(--ink);border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));box-shadow:var(--inset),0 0 0 1px var(--line-2)}
+.tree-item.star svg{color:var(--ink)}
+.tree-item.star[aria-current="page"]{background:var(--ink);color:var(--bg);box-shadow:none}
+.tree-item.star[aria-current="page"] svg{color:var(--bg)}
+.tree-item.star[aria-current="page"]::after{display:none}
+.tree-item.star[aria-current="page"] .count{background:rgba(0,0,0,.15);color:inherit}
+button.tree-gl{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;padding:8px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
+button.tree-gl:hover{color:var(--ink);background:var(--hover)}
+button.tree-gl:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button.tree-gl > span:first-child{flex:1}
+button.tree-gl svg{width:12px;height:12px;transition:transform .2s}
+button.tree-gl[aria-expanded="true"] svg{transform:rotate(90deg)}
 .tree-item[aria-current="page"]{background:linear-gradient(90deg,rgba(255,255,255,.11),rgba(255,255,255,.04));color:var(--ink);box-shadow:var(--inset),0 0 0 1px var(--line)}
 .tree-item[aria-current="page"]::after{content:"";position:absolute;right:8px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--ink);opacity:.7}
 .tree-item[aria-current="page"] svg{color:var(--ink)}
@@ -1266,6 +1279,49 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .st-need{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-2);padding:9px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line)}
 .st-need svg{width:15px;height:15px;flex:none;color:var(--ink-3)}
 .st-need span{flex:1;min-width:200px}
+.sm{border:1px solid var(--line-2);border-radius:16px;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden;max-width:560px;animation:smIn .18s cubic-bezier(.23,1,.32,1)}
+@keyframes smIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sm-list{max-height:min(54vh,430px);overflow-y:auto;padding:6px;display:grid;gap:2px;overscroll-behavior:contain}
+.sm-h{font-size:11.5px;font-weight:600;color:var(--ink-3);padding:10px 10px 4px}
+.sm-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:11px;cursor:pointer;min-width:0}
+.sm-row:hover,.sm-row:focus-visible{background:var(--hover)}
+.sm-row[aria-selected="true"]{background:var(--glass-2)}
+.sm-row > svg{width:15px;height:15px;flex:none;color:var(--ink)}
+.sm-tx{flex:1;min-width:0;display:grid;gap:2px}
+.sm-tx b{font-size:13.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sm-tx b em{font-style:normal;font-size:10.5px;font-weight:500;color:var(--ink-3);border:1px solid var(--line-2);border-radius:99px;padding:1px 7px}
+.sm-tx > span{font-size:12px;line-height:1.4;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sm-new{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:11px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2);cursor:pointer}
+.sm-new:hover{color:var(--ink);background:var(--hover)}
+.sm-new svg{width:14px;height:14px}
+.sv{position:relative;flex:none;width:44px;height:78px;border-radius:7px;overflow:hidden;background:linear-gradient(170deg,#46505f,#1b2029 70%);display:block}
+.sv.wide{width:96px;height:54px}
+.sv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv i{position:absolute;display:block}
+.sv .p{left:50%;bottom:-8%;width:62%;height:46%;margin-left:-31%;border-radius:46% 46% 0 0;background:#0e1116}
+.sv .p::before{content:"";position:absolute;left:50%;top:-52%;width:44%;padding-top:44%;margin-left:-22%;border-radius:50%;background:#c9a58c}
+.sv.wide .p{width:30%;margin-left:-15%;height:58%}
+.sv .a,.sv .b,.sv .c{border-radius:2px;background:#fff}
+.sv .a{left:22%;right:22%;top:64%;height:4%}.sv .b,.sv .c{display:none}
+.sv-youtube-classic-style .p{left:68%}.sv-youtube-classic-style .a{left:8%;right:52%;top:30%;height:11%}.sv-youtube-classic-style .b{display:block;left:8%;right:62%;top:47%;height:7%;opacity:.7}.sv-youtube-classic-style .c{display:block;left:8%;width:14%;top:62%;height:5%;background:#e5252a}
+.sv-sales-videos .a{left:28%;right:28%;top:70%;height:20%;border-radius:4px;background:#f4f4f2}.sv-sales-videos .b{display:block;left:33%;width:5%;top:80%;height:6%;background:#1f8f4d;box-shadow:7px -3px 0 #1f8f4d,14px -7px 0 #1f8f4d}
+.sv-clipping .a{left:18%;right:44%;top:60%;height:3.5%}.sv-clipping .b{display:block;left:14%;right:14%;top:66%;height:11%;border-radius:3px}.sv-clipping .c{display:block;left:0;right:0;bottom:0;height:26%;background:linear-gradient(transparent,rgba(0,0,0,.7));border-radius:0}
+.sv-ecom-v1{background:linear-gradient(170deg,#6a5a4c,#2a2019 70%)}.sv-ecom-v1 .a{left:10%;right:10%;top:8%;height:30%;border-radius:4px;background:#faf8f3}.sv-ecom-v1 .b{display:block;left:18%;right:34%;top:24%;height:7%;background:#1b1b1b;transform:skewX(-12deg)}.sv-ecom-v1 .c{display:block;left:26%;right:26%;top:74%;height:4%}
+.sv-jake-hughes .a{left:12%;right:12%;top:10%;height:14%;border-radius:3px}.sv-jake-hughes .b{display:block;left:26%;right:26%;top:66%;height:4%}.sv-jake-hughes .c{display:block;left:58%;top:27%;width:22%;height:16%;background:none;border:2px solid #fff;border-color:transparent #fff #fff transparent;border-radius:0 0 12px 0}
+.sv-vox-style{background:#e9dfc8}.sv-vox-style .p{background:#2a2a2a}.sv-vox-style .a{left:10%;right:10%;top:9%;height:15%;border-radius:3px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25)}.sv-vox-style .b{display:block;left:20%;right:36%;top:30%;height:7%;background:#f2c200;transform:rotate(-3deg)}.sv-vox-style .c{display:block;left:24%;right:24%;top:72%;height:4%;background:#1b1b1b}
+.sv-david-senra .a{left:10%;right:10%;top:9%;height:9%}.sv-david-senra .b{display:block;left:22%;right:22%;top:66%;height:7%;border-radius:3px;background:#111;box-shadow:0 0 0 1px rgba(255,255,255,.5)}.sv-david-senra .c{display:block;left:16%;right:16%;top:76%;height:14%;border-radius:4px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.sv-bigcaps .a{left:14%;right:14%;top:56%;height:9%}.sv-bigcaps .b{display:block;left:22%;right:22%;top:68%;height:4%;background:#5b9bff}
+.sv-glass .a,.sv-rating .a,.sv-versus .a{left:14%;right:14%;top:70%;height:9%;border-radius:99px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.sv-realestate .a{left:10%;right:10%;top:14%;height:12%}.sv-realestate .b{display:block;left:24%;right:24%;top:60%;height:5%;background:#34d399}
+.sv-rating .b{display:block;left:14%;right:40%;top:12%;height:16%;border-radius:4px;background:rgba(255,255,255,.3)}
+.sv-versus .b{display:block;left:49%;width:2%;top:0;bottom:0;height:auto}
+.sv-podcast .a,.sv-tutorial .a,.sv-clean .a{left:14%;right:14%;top:68%;height:10%;border-radius:4px;background:rgba(0,0,0,.6);box-shadow:inset 0 -3px 0 -1px #fff}
+.sv-tutorial .b{display:block;left:8%;top:8%;width:30%;height:7%;border-radius:99px}
+.sv-editorial .a{left:20%;right:20%;top:68%;height:3%;background:#e8d9b5}.sv-minimal .a{left:30%;right:30%;top:78%;height:2%;opacity:.8}
+@media (prefers-reduced-motion:reduce){.sm{animation:none}}
+.pb-effort{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pb-effort .lbl{font-size:13px;color:var(--ink-3)}
+.pb-effort .meta{flex:1;min-width:220px}
 .st-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
 .st-tile{all:unset;box-sizing:border-box;flex:none;width:92px;display:grid;gap:6px;align-content:start;cursor:pointer;color:var(--ink-3);scroll-snap-align:start}
 .st-tile.wide{width:148px}
@@ -1765,7 +1821,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["connectors","home","brain","performance"]], ["Create", ["editor","tracker","scripts","photos","stories","carousels"]], ["Learn", ["competitors","reports","academy","help"]]];
+const NAV_GROUPS = [["", ["editor"]], ["Plan and write", ["tracker","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["home","brain","connectors","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -2272,7 +2328,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -3054,7 +3110,7 @@ function go(view, sub){
   try { if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view); } catch (e){}
   window.scrollTo(0, 0);
 }
-function readHash(){ const v = (location.hash || "").slice(1); S.view = VIEWS.includes(v) ? v : "home"; }
+function readHash(){ const v = (location.hash || "").slice(1); S.ui.defaulted = !VIEWS.includes(v); S.view = VIEWS.includes(v) ? v : S.profile ? "editor" : "home"; }
 function render(){ if (gated()) return; renderRail(); renderTopbar(); renderTabbar(); renderMain(); for (const fn of [...RenderSubs]){ try { fn(); } catch (e){} } }
 
 function firstName(){ const n = (S.profile && S.profile.name) || (S.me && S.me.name) || ""; return n.split(/\s+/)[0] || ""; }
@@ -3086,11 +3142,15 @@ function viewSub(v){ return v === "editor" ? {project:null} : v === "posts" ? {p
 function renderRail(){
   const rail = $("#rail"); const counts = navCounts();
   const tree = h("nav", {class:"tree", "aria-label":"Modules"});
+  const openGroups = pref("navOpen", {}) || {};
   for (const [label, views] of NAV_GROUPS){
-    const g = h("div", {class:"tree-g"}, label ? h("div", {class:"tree-gl"}, h("span", {text:label})) : null);
+    // A group is open when the creator opened it, or when the screen they are on lives in it.
+    const open = !label || openGroups[label] === true || views.includes(S.view); const total = views.reduce((n, v) => n + ((counts[v] && counts[v].n) || 0), 0);
+    const g = h("div", {class:"tree-g" + (label ? " fold" : " lead")}, label ? h("button", {type:"button", class:"tree-gl", "aria-expanded":String(open), onclick:() => { const o = pref("navOpen", {}) || {}; o[label] = !open; setPref("navOpen", o); renderRail(); }}, h("span", {text:label}), !open && total ? h("span", {class:"count", text:String(total)}) : null, icon("chevR")) : null);
+    if (!open){ tree.append(g); continue; }
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
-      g.append(h("button", {type:"button", class:"tree-item" + (v === "tracker" ? " gap" : ""), title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
+      g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : ""), title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
         m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
     }
     tree.append(g);
@@ -3105,7 +3165,7 @@ function renderRail(){
 }
 function renderTopbar(){ $("#topbar").replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
 function renderTabbar(){
-  const tabs = [["home","Home","home"],["performance","Performance","chart"],["editor","Auto editor","film"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
+  const tabs = [["editor","Auto editor","film"],["performance","Numbers","chart"],["home","Home","home"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
   const moreViews = ["brain","scripts","tracker","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
   $("#tabbar").replaceChildren(tabs.map(([v, l, ic]) => h("button", {type:"button", "aria-current":(S.view === v || (v === "more" && moreViews.includes(S.view))) ? "page" : null,
     onclick:() => v === "more" ? openSheet([...moreViews.map(mv => ({label:VIEW_META[mv].label, icon:VIEW_META[mv].icon, onClick:() => go(mv, viewSub(mv))})), ...(apiOK() ? [{label:"Assistant", icon:"message", onClick:() => openAssistant()}] : []), {label:getTheme() === "dark" ? "Light mode" : "Dark mode", icon:getTheme() === "dark" ? "sun" : "moon", onClick:() => setTheme(getTheme() === "dark" ? "light" : "dark")}, {label:"TheCreatorHub website", icon:"globe", onClick:() => { location.href = "../index.html"; }}]) : go(v, viewSub(v))},
@@ -3542,8 +3602,12 @@ const ENGINES = [
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."},
   {id:"resolve", name:"DaVinci Resolve", short:"Inside your Resolve", desc:"The AI builds the timeline in your DaVinci Resolve Studio. You look it over and export there. The free version of Resolve gets a timeline file to import."},
   {id:"capcut", name:"CapCut", short:"Layers for CapCut", desc:"The AI makes the cut, the captions and the graphics as layers you drop into CapCut and finish there."}];
+/* How hard the editor works. The level picks the model on the server; the page only names the level. */
+const EFFORTS = [["low", "Low", "Fast and light. Good for a clean cut with captions."], ["standard", "Standard", "Thinks longer about the cut and the graphics. A good default for most videos."], ["high", "High", "Works through every choice in detail. Slower, and uses more of your allowance."], ["ultimate", "Ultimate", "The most capable model. Slowest, and uses the most of your allowance."]];
+function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "low"; }
+function effortName(e){ return EFFORTS.find(x => x[0] === effortId(e))[1]; }
 function engineId(e){ return ENGINES.some(x => x.id === e) ? e : "hyperframes"; }
-const FORMATS = [["9:16","9:16 vertical"],["1:1","1:1 square"],["4:5","4:5 feed"],["16:9","16:9 wide"]];
+const FORMATS = [["9:16","Vertical · Reels, TikTok, Shorts"],["16:9","Horizontal · YouTube"],["4:5","Instagram feed post"],["1:1","Square"]];
 const BRIEF_CHIPS = ["Cut every pause", "Add captions", "Keep it under 30 seconds", "Open on the strongest line", "Zoom in on the key lines", "Big text on the numbers"];
 
 /* ---------- Styles: the looks that ship with TheCreatorHub, plus the creator's own ---------- */
@@ -3581,6 +3645,26 @@ function styleNeeds(id){
   if (need === "premiere"){ if (d && d.engine === "premiere") return null;
     return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:styleById(id).name + " is built for Premiere Pro. It still runs without it, but closer to the original with Premiere."}), btn("Use Premiere Pro", {class:"btn sm", onclick:() => { d.engine = "premiere"; render(); }})); }
   return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:"The full paper-collage look of VOX Style uses generated pictures (Higgsfield). Without them it makes the calm version: white boxes, plain captions and one paper sheet."}));
+}
+/* A small drawing of a style's frame: where the speaker sits, where the captions go, what its titles and cards look like.
+   It is a sketch of the layout, not a frame from a real edit. A style with its own video shows that instead. */
+function stylePic(st){
+  const base = st.custom ? st.base : st.id; const wide = builtinStyle(base).format === "16:9";
+  if (!st.custom && STYLE_MEDIA.has(st.id)){ const v = h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}); v.muted = true; return h("span", {class:"sv" + (wide ? " wide" : "")}, v); }
+  return h("span", {class:"sv sv-" + base + (wide ? " wide" : ""), "aria-hidden":"true"}, h("i", {class:"p"}), h("i", {class:"a"}), h("i", {class:"b"}), h("i", {class:"c"}));
+}
+function styleMenu(cur, onPick){
+  const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
+  const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
+    stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
+    const v = b.querySelector("video"); if (v){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
+    return b; };
+  const list = h("div", {class:"sm-list", role:"listbox", "aria-label":"Style"}, mine.length ? h("div", {class:"sm-h", text:"Your styles"}) : null, mine.map(row), h("div", {class:"sm-h", text:"TheCreatorHub styles"}), EDITING_STYLES.slice(0, 7).map(row),
+    h("div", {class:"sm-h", text:"Simple looks"}), EDITING_STYLES.slice(7).map(row));
+  const menu = h("div", {class:"sm", id:"ec-styles"}, list, h("button", {type:"button", class:"sm-new", id:"ec-style-new", onclick:() => openStyleBuilder(null, onPick)}, icon("plus"), "Create a style"));
+  list.scrollTop = EDJ.menuY || 0; list.addEventListener("scroll", () => { EDJ.menuY = list.scrollTop; }, {passive:true});
+  setTimeout(() => { const on = list.querySelector('[aria-selected="true"]'); if (on && !EDJ.menuY) on.scrollIntoView({block:"nearest"}); }, 0);
+  return menu;
 }
 function styleStrip(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
@@ -3633,7 +3717,7 @@ function openStyleBuilder(id, onSaved){
 function edits(){ return listCol("projects").filter(p => p.jobId).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); }
 function editOpen(p){ return p.status === "queued" || p.status === "working"; }
 function cloudReady(){ return !!BRAIN.cloud; }
-function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
+function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), effort:effortId(S.profile && S.profile.effort), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
 
 /* ---------- The brief Claude gets ----------
    Built from everything on this screen, and richer than what was typed: a short "cut it and add captions" becomes a
@@ -3850,10 +3934,13 @@ function composer(){
     EDJ.linkOpen ? h("div", {class:"pb-link"}, src, h("button", {type:"button", class:"btn sm ghost", "aria-label":"Close the link box", onclick:() => { EDJ.linkOpen = false; edRedraw(); }}, icon("close"))) : null,
     h("p", {class:"err", id:"ec-mic-msg", "aria-live":"polite", hidden:!EDJ.micMsg, text:EDJ.micMsg || ""}),
     h("div", {class:"pb-bar"}, plus, pick, h("button", {type:"button", class:"pb-style", id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, "Style", h("b", {text:styleById(d.styleId).name}), icon("chevR")), mic),
-    EDJ.stylesOpen ? styleStrip(d.styleId, onStyle) : null, styleNeeds(d.styleId),
+    EDJ.stylesOpen ? styleMenu(d.styleId, onStyle) : null, styleNeeds(d.styleId),
+    h("div", {class:"pb-effort"}, h("span", {class:"lbl", id:"ec-effort-l", text:"Effort"}),
+      h("div", {class:"seg", role:"group", "aria-labelledby":"ec-effort-l"}, EFFORTS.map(([id, name]) => h("button", {type:"button", "data-effort":id, "aria-pressed":String(effortId(d.effort) === id), onclick:() => { d.effort = id; if (S.profile) setProfile({effort:id}); edRedraw(); }}, name))),
+      h("span", {class:"meta", id:"ec-effort-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
     chips,
     h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
-      h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
+      h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.polishing ? "Writing up your brief…" : EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
   box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); }); box.addEventListener("dragleave", e => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
   box.addEventListener("drop", e => {
     e.preventDefault(); box.classList.remove("over"); const dt = e.dataTransfer;
@@ -3869,7 +3956,7 @@ function composer(){
         d.shots.length ? h("div", {class:"ec-shots"}, d.shots.map((f, i) => { const img = h("img", {alt:"Inspiration " + (i + 1)}); img.src = URL.createObjectURL(f); img.onload = () => URL.revokeObjectURL(img.src); return h("span", {class:"shot"}, img, h("button", {type:"button", class:"x", "aria-label":"Remove screenshot " + (i + 1), onclick:() => { d.shots.splice(i, 1); edRedraw(); }}, icon("close"))); })) : null)),
     step("How should it be made?", null,
       h("div", {class:"engines", role:"group", "aria-label":"Made with"}, ENGINES.map(e => h("button", {type:"button", class:"engine", "data-engine":e.id, "aria-pressed":String(d.engine === e.id), onclick:() => { d.engine = e.id; render(); }}, h("b", {text:e.name}), h("span", {text:e.desc})))),
-      h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-format", text:"Format"}), fmt)),
+      h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-format", text:"Shape of the video"}), fmt)),
     step("What should it add?", null, ...briefStep(d)));
   more.open = EDJ.moreOpen; more.addEventListener("toggle", () => { EDJ.moreOpen = more.open; });
   return h("div", {class:"card ec pb", id:"composer"},
@@ -3892,16 +3979,24 @@ async function runEdit(){
   for (const [id, list] of [["ec-src", d.sources], ["ec-insp", d.insp]]){ const el = $("#" + id); if (el && el.value.trim()){ addSources(list, el.value); el.value = ""; } }
   if (!d.brief.trim() && !d.sources.length){ EDJ.err = "Say where your footage is, or what you want, first."; render(); return; }
   EDJ.sending = true; EDJ.err = ""; render();
+  // The creator's own words are tidied into a proper brief first. If that cannot be done quickly, their words go as they are.
+  const said = d.brief.trim(); let sent = "";
+  if (said && apiOK() && !d.finalEdited && EDJ.polish !== false){
+    EDJ.polishing = true; render();
+    try { const r = await brainPost("brief_enhance", {words:said, style:styleById(d.styleId).name, format:(FORMATS.find(f => f[0] === d.format) || FORMATS[0])[1], extras:draftExtras(d).join(", ")}); const b = r && r.json && typeof r.json.brief === "string" ? r.json.brief.trim() : ""; if (b && b.length <= 2000) sent = b; }
+    catch (e){} finally { EDJ.polishing = false; }
+  }
+  const dd = sent ? {...d, brief:sent} : d;
   const st = styleById(d.styleId); const sc = d.scriptId && getDoc("scripts", d.scriptId); const title = editTitle(d); const folder = sourceFolder(d.sources);
   const lite = list => list.map(x => ({kind:x.kind, value:x.value, ...(x.size ? {size:x.size} : {}), ...(x.modified ? {modified:new Date(x.modified).toISOString().slice(0, 10)} : {})}));
   const cloud = d.where === "cloud" && cloudReady();
   try {
     let sources = lite(d.sources);
     if (cloud) sources = await uploadClips(d.sources);
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(d), engine:cloud ? "hyperframes" : d.engine, format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock()}}, {images:d.shots, small:true});
+    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(dd), engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock()}}, {images:d.shots, small:true});
     const job = r.job;
-    upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name:title, brief:d.brief.trim(), styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
-    EDJ.draft = newDraft(); EDJ.draft.styleId = st.id; EDJ.draft.engine = d.engine;
+    upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name:title, brief:d.brief.trim(), briefSent:sent, styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
+    EDJ.draft = newDraft(); EDJ.draft.styleId = st.id; EDJ.draft.engine = d.engine; EDJ.draft.effort = effortId(d.effort);
     S.ui.project = job.id; toast("Started. Follow it here."); watchEdits(true);
   } catch (e){ EDJ.err = e && e.code === "upload" ? e.message : claudeCopy(e); }
   finally { EDJ.sending = false; EDJ.up = null; render(); }
@@ -4031,15 +4126,16 @@ function editCard(p){
   } else body = [h("div", {class:"toolbar"}, btn("Run it again", {class:"btn", onclick:again}, "refresh"))];
   return h("article", {class:"card edit", "data-edit":p.id, "data-status":p.status},
     h("div", {class:"edit-h"}, h("div", {class:"grow", style:"min-width:0"}, h("h3", {text:p.name || "Untitled edit"}),
-        h("div", {class:"toolbar tight"}, statusPill(p), h("span", {class:"chip", text:p.styleName || st.name}), h("span", {class:"chip", text:p.where === "cloud" ? "Cloud" : engineName(p.engine)}), h("span", {class:"meta", text:ago(p.createdAt)}))),
+        h("div", {class:"toolbar tight"}, statusPill(p), h("span", {class:"chip", text:p.styleName || st.name}), h("span", {class:"chip", text:p.where === "cloud" ? "Cloud" : engineName(p.engine)}), p.effort ? h("span", {class:"chip", text:effortName(p.effort) + " effort"}) : null, h("span", {class:"meta", text:ago(p.createdAt)}))),
       btn("", {class:"btn ghost icon sm", "aria-label":"Remove " + (p.name || "edit"), onclick:del}, "trash")),
-    p.brief && p.status !== "done" ? h("p", {class:"meta edit-brief", text:"“" + p.brief + "”"}) : null, ...body);
+    p.brief && p.status !== "done" ? h("p", {class:"meta edit-brief", text:"“" + p.brief + "”"}) : null,
+    p.briefSent && p.status !== "done" ? h("details", {class:"more edit-sent"}, h("summary", {text:"How it was written up for the editor"}), h("p", {class:"meta", style:"margin:8px 0 0;white-space:pre-wrap", text:p.briefSent})) : null, ...body);
 }
 async function changeEdit(p){
   const text = (EDJ.change[p.id] || "").trim(); if (!text){ toast("Say what should change first."); return; }
   try {
     const n = (Number(p.version) || 1) + 1; const title = (p.name || "Edit").replace(/ v\d+$/, "") + " v" + n;
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{brief:text, engine:p.engine, format:p.format, styleId:p.styleId, styleName:p.styleName, style:stylePayload(p.styleId), where:p.where === "cloud" ? "cloud" : "", footage:{sources:p.sources || (p.folder ? [{kind:"folder", value:p.folder}] : [])}, profile:profileBlock(), revisionOf:{id:p.jobId, summary:p.summary, workFolder:p.workFolder, output:p.output}}});
+    const r = await brainPost("job_create", {kind:"edit", title, payload:{brief:text, engine:p.engine, effort:effortId(p.effort), format:p.format, styleId:p.styleId, styleName:p.styleName, style:stylePayload(p.styleId), where:p.where === "cloud" ? "cloud" : "", footage:{sources:p.sources || (p.folder ? [{kind:"folder", value:p.folder}] : [])}, profile:profileBlock(), revisionOf:{id:p.jobId, summary:p.summary, workFolder:p.workFolder, output:p.output}}});
     upsert("projects", r.job.id, {jobId:r.job.id, where:p.where || "", sources:p.sources || [], name:title, version:n, brief:text, styleId:p.styleId, styleName:p.styleName, engine:p.engine, format:p.format, folder:p.folder || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
     delete EDJ.change[p.id]; S.ui.project = r.job.id; toast("Changes sent"); watchEdits(true); render();
   } catch (e){ toast(claudeCopy(e)); }
@@ -6060,6 +6156,7 @@ function subscribeUser(db){
   const onErr = e => { clearTimeout(slowT); if (e && e.code === "revoked"){ S.mode = "demo"; S.demoReason = "readonly"; } else if (S.mode === "loading") S.mode = "live"; render(); };
   db.doc(root + "/profile").onSnapshot(snap => {
     S.profile = snap.exists ? snap.data() : null;
+    if (S.ui.defaulted && S.profile && S.view === "home"){ S.ui.defaulted = false; S.view = "editor"; }
     if (!snap.metadata.fromCache){ S.profileLoaded = true; S.slow = false; clearTimeout(slowT); }
     if (first || S.mode === "loading"){ first = false; S.mode = "live"; }
     scheduleRender(); maybeAutopilot(); purgeExamples();
