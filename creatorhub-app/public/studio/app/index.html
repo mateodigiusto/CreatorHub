@@ -5302,11 +5302,18 @@ Views.performance = {
   crumb(){ return ""; },
   mount(root){ this.update(root); },
   update(root){
-    const all = listCol("posts"); const t = todayStr(); const untagged = all.filter(p => !p.hookType).length;
+    const raw = listCol("posts"); const t = todayStr(); const untagged = raw.filter(p => !p.hookType).length;
+    // Instagram shows no view count for carousels and photos. When no post has views, the charts count likes and comments instead, and say so.
+    const noViews = raw.length > 0 && !raw.some(p => Number(p.views) > 0);
+    PF.cap = noViews ? "Likes and comments" : "Views"; PF.low = noViews ? "likes and comments" : "views";
+    const all = noViews ? raw.map(p => ({...p, views:(Number(p.likes) || 0) + (Number(p.comments) || 0)})) : raw;
+    // Open on a range that has posts in it: someone who has not posted this month still sees their numbers.
+    if (!PF.rangeSet && all.length){ const inRange = d => all.some(p => p.date && p.date >= addDays(t, -d + 1)); PF.range = inRange(30) ? 30 : inRange(90) ? 90 : 0; }
     const actions = [btn("Add post", {class:"btn ghost", onclick:() => openPostForm(null, {date:t})}, "plus"), untagged && claudeOK() ? btn("Tag hooks", {class:"btn", onclick:() => tagHooks()}, "wand") : null, btn(PF.busy ? "Reading…" : "What’s working?", {class:"btn ai", disabled:PF.busy || !claudeOK() || !all.length, onclick:() => readNumbers()}, "wand")];
     root.replaceChildren(
       pageHead("Performance", "Which openings work, which formats, which days, and what to make next.", all.length ? actions : null, h("div", {class:"sub"}, h("span", null, h("b", {text:String(all.length)}), " posts tracked"), untagged ? h("span", {class:"late"}, h("b", {text:String(untagged)}), " untagged") : null)),
       all.length ? connectCards(all) : null,
+      noViews ? h("div", {class:"banner", id:"perf-noviews"}, icon("info"), h("span", {class:"grow", text:"Instagram does not show view counts for carousels and photos, so these charts count likes and comments. Reels show their views." + (BRAIN.meta && BRAIN.meta.on ? " Connect Exact numbers on Connectors for reach, saves and shares on every post." : "")})) : null,
       all.length ? numbersSection(all) : blankDashboard());
   }
 };
@@ -5420,7 +5427,7 @@ function rangeFilter(){
   return p => (PF.platform === "all" || p.platform === PF.platform) && (PF.range === 0 || (p.date && p.date >= addDays(t, -PF.range + 1)));
 }
 function rangeBar(posts){
-  const range = segmented("perfRange", [["30","30 days"],["90","90 days"],["0","All time"]], () => { PF.range = Number(S.ui.perfRange); render(); });
+  const range = segmented("perfRange", [["30","30 days"],["90","90 days"],["0","All time"]], () => { PF.range = Number(S.ui.perfRange); PF.rangeSet = true; render(); });
   S.ui.perfRange = String(PF.range);
   range.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-selected", String(["30","90","0"][i] === String(PF.range))));
   const plat = h("select", {class:"ctl", "aria-label":"Platform", onchange:e => { PF.platform = e.target.value; render(); }}, opt("all", "All platforms"), PLATFORMS.map(p => opt(p, p))); plat.value = PF.platform;
@@ -5439,16 +5446,16 @@ function numbersSection(all){
   const card = (title, sub, body) => h("div", {class:"card"}, h("div", {class:"card-h"}, h("h3", {text:title}), sub ? h("span", {class:"muted small", text:sub}) : null), body);
   return [rangeBar(posts),
     h("div", {class:"row4"},
-      stat("eye", "Views", posts.length ? compact(views) : "—", deltaPill(views, pv, PF.range ? " vs previous " + PF.range + " days" : ""), wkViews),
-      stat("target", "Average views per post", posts.length ? compact(views / posts.length) : "—", deltaPill(posts.length ? views / posts.length : 0, prevPosts.length ? pv / prevPosts.length : 0, ""), wkAvg),
+      stat("eye", PF.cap, posts.length ? compact(views) : "—", deltaPill(views, pv, PF.range ? " vs previous " + PF.range + " days" : ""), wkViews),
+      stat("target", "Average " + PF.low + " per post", posts.length ? compact(views / posts.length) : "—", deltaPill(posts.length ? views / posts.length : 0, prevPosts.length ? pv / prevPosts.length : 0, ""), wkAvg),
       stat("bolt", "Engagement rate", views ? pct(eng) : "—", h("span", {class:"d " + (peng && eng > peng ? "up" : peng && eng < peng ? "down" : ""), text:peng ? signed(eng - peng, " pts") : "likes, comments, saves, shares ÷ views"}), wkEng),
       stat("save", "Saves", posts.length ? compact(sum(posts, "saves")) : "—", deltaPill(sum(posts, "saves"), sum(prevPosts, "saves"), ""), wkSaves)),
-    card("Views over time", "per week", barChart({data:wkViews, height:220})),
+    card(PF.cap + " over time", "per week", barChart({data:wkViews, height:220})),
     h("div", {class:"grid2"},
-      card("Views by hook type", "average per post", barChart({data:groupAvg(posts, "hookType", "views").map(g => ({label:g.key || "Untagged", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true})),
-      card("Views by format", "average per post", barChart({data:groupAvg(posts, "type", "views").map(g => ({label:g.key || "—", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true}))),
+      card(PF.cap + " by hook type", "average per post", barChart({data:groupAvg(posts, "hookType", "views").map(g => ({label:g.key || "Untagged", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true})),
+      card(PF.cap + " by format", "average per post", barChart({data:groupAvg(posts, "type", "views").map(g => ({label:g.key || "—", value:g.avg, hint:g.n + " post" + (g.n === 1 ? "" : "s")})), horizontal:true}))),
     h("div", {class:"grid2"},
-      card("Views by weekday", "average per post", barChart({data:weekdayAvg(posts), height:190})),
+      card(PF.cap + " by weekday", "average per post", barChart({data:weekdayAvg(posts), height:190})),
       card("Engagement rate over time", "per week", barChart({data:wkEng, height:190, fmt:pct}))),
     whatsWorking(all),
     h("div", {class:"card-h"}, h("h2", {text:PF.showAll ? "All posts" : "Top posts"}), h("span", {class:"muted small", text:posts.length + " in range"}), posts.length > 8 ? btn(PF.showAll ? "Show top 8" : "Show all " + posts.length, {class:"btn sm ghost", onclick:() => { PF.showAll = !PF.showAll; render(); }}) : null),
