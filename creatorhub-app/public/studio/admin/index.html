@@ -143,13 +143,15 @@ dialog .stack{display:grid;gap:14px;margin-top:16px}
     };
     var keyRow = function (k) {
       var m = Number(k.month_cents || 0), ml = Number(k.monthly_cents || 0), pct = ml ? Math.min(100, Math.round(m / ml * 100)) : 100;
+      var trial = data.trial || { dailyCalls: 30, monthlyCents: 1500 }, waiting = k.active && ml === 0 && k.source === "signup";
       return el("div", { class: "card row" },
         el("div", null, el("b", { text: k.label || "No name" }), k.username ? el("span", { class: "meta", text: "  @" + k.username }) : el("span", { class: "pill", text: "Not signed in yet" }),
-          el("span", { class: "pill " + (k.active ? "ok" : "off"), text: k.active ? "On" : "Off" }), k.own_key ? el("span", { class: "pill", text: "Own API key" }) : null,
+          waiting ? el("span", { class: "pill new", text: "Waiting for your approval" }) : el("span", { class: "pill " + (k.active ? "ok" : "off"), text: k.active ? "On" : "Off" }), k.own_key ? el("span", { class: "pill", text: "Own API key" }) : null,
           person(k),
           el("div", { class: "meta", text: "This month " + money(m) + " of " + money(ml) + " · today " + (k.today_calls || 0) + " of " + (k.daily_calls || 0) + " requests" + (k.worker_seen_at ? " · Claude Code seen " + ago(k.worker_seen_at) : "") + " · made " + ago(k.created_at) }),
           el("div", { class: "bar" + (pct >= 100 ? " full" : pct >= 80 ? " hot" : "") }, el("i", { style: "width:" + pct + "%" }))),
-        el("div", { class: "acts" }, el("button", { class: "btn", type: "button", text: "Limits", onclick: function () { limits(k); } }),
+        el("div", { class: "acts" }, waiting ? el("button", { class: "btn primary", type: "button", text: "Approve trial (" + money(trial.monthlyCents) + ")", onclick: function () { call("admin_set", { hash: k.code_hash, monthlyCents: trial.monthlyCents, dailyCalls: trial.dailyCalls }).then(load); } }) : null,
+          el("button", { class: "btn", type: "button", text: "Limits", onclick: function () { limits(k); } }),
           el("button", { class: "btn" + (k.active ? " danger" : ""), type: "button", text: k.active ? "Switch off" : "Switch on", onclick: function () { call("admin_set", { hash: k.code_hash, active: !k.active }).then(load); } })));
     };
     app.replaceChildren(el("div", { class: "wrap" },

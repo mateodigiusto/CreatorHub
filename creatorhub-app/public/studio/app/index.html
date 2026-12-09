@@ -2482,7 +2482,7 @@ async function skillChat(skill, vars, tools, o){
 }
 /* Ask the server: is this invite good, and has Claude Code connected? */
 let brainRun = 0, brainRetryT = 0, brainRetries = 0;
-function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
+function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.pending = r.pending === true; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
 async function brainCheck(quiet){
   if (!BRAIN.url){ markClaude("absent"); return false; }
   if (!BRAIN.code){ markClaude("nocode"); return false; }
@@ -3812,6 +3812,7 @@ Views.editor = {
     const a = document.activeElement; const typing = a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
+      BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
       pageHead("Auto editor", cloudReady() ? "Add your clips, say what you want, pick a style. The edit is done for you and the finished video comes back here." : "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
       editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
