@@ -3281,7 +3281,7 @@ async function finishWizard(){
   const handle = d.handle.trim() ? (d.handle.trim().startsWith("@") ? d.handle.trim() : "@" + d.handle.trim()) : "";
   const role = d.role === "editor" ? "editor" : "creator";
   setProfile({name:d.name.trim(), email:String(d.email || "").trim().toLowerCase().slice(0, 120), role, client:role === "editor" ? String(d.client || "").trim().slice(0, 80) : "", onboardedAt:new Date().toISOString(), handle, platforms:d.platforms, formats:d.formats, niche:d.niche.trim(), audience:d.audience.trim(), offer:d.offer.trim(), bio:String(d.bio || "").trim().slice(0, 400), followers:d.followers || null, summary:d.summary || "", pillars:d.pillars || [],
-    contentStyles:d.contentStyles, tone:d.tone, goal:d.goal, goalDetail:d.goalDetail.trim(), blockers:d.blockers, hours:d.hours, filming:d.filming, admired:d.admired.filter(Boolean), cadence:n, editingStyle:d.editingStyle, engine:d.engine === "premiere" ? "premiere" : "hyperframes", notes:"", examplesOk:false});
+    contentStyles:d.contentStyles, tone:d.tone, goal:d.goal, goalDetail:d.goalDetail.trim(), blockers:d.blockers, hours:d.hours, filming:d.filming, admired:d.admired.filter(Boolean), cadence:n, editingStyle:d.editingStyle, engine:engineId(d.engine), notes:"", examplesOk:false});
   for (const handle of d.admired.filter(Boolean)) upsert("competitors", uid("cp"), {name:handle.replace(/^@/, ""), handle:handle.startsWith("@") ? handle : "@" + handle, platform:d.platforms[0] || "Instagram", niche:"", notes:"Added during setup. Add their best posts and press Analyze.", posts:[]});
   if (WZ.igPosts && WZ.igPosts.length){ savePosts(WZ.igPosts, "Instagram"); setProfile({igSyncedAt:new Date().toISOString(), igAuto:true}); }
   wzTrack(true);
@@ -3539,7 +3539,10 @@ function recentFiles(){
 const EDJ = {acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:true, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
-  {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."}];
+  {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."},
+  {id:"resolve", name:"DaVinci Resolve", short:"Inside your Resolve", desc:"The AI builds the timeline in your DaVinci Resolve Studio. You look it over and export there. The free version of Resolve gets a timeline file to import."},
+  {id:"capcut", name:"CapCut", short:"Layers for CapCut", desc:"The AI makes the cut, the captions and the graphics as layers you drop into CapCut and finish there."}];
+function engineId(e){ return ENGINES.some(x => x.id === e) ? e : "hyperframes"; }
 const FORMATS = [["9:16","9:16 vertical"],["1:1","1:1 square"],["4:5","4:5 feed"],["16:9","16:9 wide"]];
 const BRIEF_CHIPS = ["Cut every pause", "Add captions", "Keep it under 30 seconds", "Open on the strongest line", "Zoom in on the key lines", "Big text on the numbers"];
 
@@ -3554,7 +3557,7 @@ function styleFrom(c){
 function styleById(id){ const c = id && S.col.styles ? S.col.styles.get(id) : null; return c ? styleFrom({...c, id}) : builtinStyle(id); }
 function defaultStyleId(){ const p = S.profile || {}; return p.editingStyle || "bigcaps"; }
 function setDefaultStyle(id){ if (!S.profile){ toast("Set up your workspace first."); return; } setProfile({editingStyle:id}); toast(styleById(id).name + " is now your usual style"); }
-function defaultEngine(){ const e = S.profile && S.profile.engine; return e === "premiere" ? "premiere" : "hyperframes"; }
+function defaultEngine(){ return engineId(S.profile && S.profile.engine); }
 function engineName(id){ return (ENGINES.find(e => e.id === id) || ENGINES[0]).name; }
 
 /* A style's own short video goes in media/styles/<id>.mp4 with a still in media/styles/<id>.jpg, and its id is added here.
@@ -3692,7 +3695,7 @@ function buildBrief(d){
     "STYLE\n" + st.name + ": " + (st.custom ? (st.description || st.desc) : st.desc)];
   if (d.insp.length || d.shots.length) parts.push("INSPIRATION\nMake it feel like " + [...d.insp.map(x => x.value), d.shots.length ? "the " + d.shots.length + " screenshot" + (d.shots.length === 1 ? "" : "s") + " attached" : ""].filter(Boolean).join(" and ") + ". Borrow the feel, never their footage or words.");
   if (sc) parts.push("SCRIPT\nFilmed from my script \u201c" + (sc.title || "Untitled") + "\u201d. Where the footage differs, the footage wins.");
-  parts.push("MADE WITH\n" + (d.engine === "premiere" ? "Premiere Pro. Work in a copy of my project; I look it over and export it myself." : "HyperFrames, no editing program. Hand me the finished MP4.") + " Format: " + fmt + ".");
+  parts.push("MADE WITH\n" + (d.engine === "premiere" ? "Premiere Pro. Work in a copy of my project; I look it over and export it myself." : d.engine === "resolve" ? "DaVinci Resolve. Build it in a new project; I look it over and export it myself." : d.engine === "capcut" ? "CapCut. Give me the layers and tell me how to put them in; I finish and export it myself." : "HyperFrames, no editing program. Hand me the finished MP4.") + " Format: " + fmt + ".");
   parts.push("WHEN IT IS DONE\nTell me where the file is, what you cut and added, and how long it runs.");
   return parts.join("\n\n");
 }
@@ -4020,7 +4023,7 @@ function editCard(p){
     const did = h("details", {class:"more", ontoggle:e => { if (e.target.open && !EDJ.acts[p.jobId]) actPull(p.jobId); (EDJ.actOpen = EDJ.actOpen || {})[p.id] = e.target.open; }, open:EDJ.actOpen && EDJ.actOpen[p.id] ? true : null}, h("summary", {text:"What it did"}), actPanel(p, false) || h("p", {class:"meta", text:"No step-by-step record for this edit."}));
     body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
       p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
-      p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" ? "Your project" : "Your video", p.output) : null),
+      p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" || p.engine === "resolve" ? "Your project" : p.engine === "capcut" ? "Your layers" : "Your video", p.output) : null),
       rvCard(p),
       h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];
   } else if (p.status === "failed"){
@@ -5906,22 +5909,20 @@ Views.connectors = {
       h("div", {class:"toolbar"}, syncButton(igHandle() ? "Update now" : "Connect Instagram", "btn sm primary", "cx-sync"), igHandle() ? btn("Change handle", {class:"btn sm ghost", onclick:askHandle}) : null,
         S.profile ? h("label", {class:"check small"}, h("input", {type:"checkbox", checked:!!p.igAuto, onchange:e => setProfile({igAuto:e.target.checked})}), " Update by itself every week") : null),
       h("p", {class:"meta", style:"margin:0", text:BRAIN.apify ? SYNC_HOW_SERVER : SYNC_HOW}));
-    const eng = (S.profile && S.profile.engine) || "hyperframes";
+    const eng = engineId(S.profile && S.profile.engine);
     const jump = id => () => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth", block:"center"}); };
     const list = [
       {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
       {id:"instagram", name:"Instagram", note:"Your posts, your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
-      {id:"premiere", name:"Premiere Pro", note:"Editing", bg:"#00005b", fg:"#9999ff", mark:"Pr", on:codeSeen() && eng === "premiere", ready:codeSeen(), go:jump("cx-setup")},
-      {id:"hyperframes", name:"HyperFrames", note:"Editing with no editing app", bg:"#111", fg:"#fff", mark:"HF", on:codeSeen() && eng !== "premiere", ready:codeSeen(), go:jump("cx-setup")},
-      {id:"resolve", name:"DaVinci Resolve", note:"Editing", bg:"#1b2733", fg:"#f5a35c", mark:"Re", soon:true},
-      {id:"capcut", name:"CapCut", note:"Editing", bg:"#fff", fg:"#000", mark:"Cc", soon:true},
+      ...[["hyperframes", "HyperFrames", "Editing with no editing app", "#111", "#fff", "HF"], ["premiere", "Premiere Pro", "Editing in your Premiere", "#00005b", "#9999ff", "Pr"], ["resolve", "DaVinci Resolve", "Editing in your Resolve", "#1b2733", "#f5a35c", "Re"], ["capcut", "CapCut", "Layers you finish in CapCut", "#fff", "#000", "Cc"]]
+        .map(([id, name, note, bg, fg, mark]) => ({id, name, note, bg, fg, mark, on:eng === id, pick:true, go:() => { if (!S.profile){ toast("Set up your workspace first."); return; } if (eng === id){ jump("cx-setup")(); return; } setProfile({engine:id}); if (EDJ.draft) EDJ.draft.engine = id; toast("New edits are made with " + name); }})),
       {id:"higgsfield", name:"Higgsfield", note:"AI clips", bg:"#d1fe17", fg:"#000", mark:"Hf", soon:true},
       {id:"fathom", name:"Fathom", note:"Reads your sales calls", bg:"#0b0b0f", fg:"#00beff", mark:"Fa", soon:true},
       {id:"notion", name:"Notion", note:"Syncs your notes", bg:"#fff", fg:"#000", mark:"N", soon:true}];
     const tile = c => h(c.soon ? "div" : "button", Object.assign({class:"cx-tile" + (c.on ? " on" : "") + (c.soon ? " soon" : ""), "data-cx":c.id}, c.soon ? {} : {type:"button", onclick:c.go}),
       h("span", {class:"cx-ic" + (c.id === "premiere" || c.id === "higgsfield" ? " full" : ""), style:"background:" + (CX_LOGOS[c.id] || ["", c.bg])[1]}, CX_LOGOS[c.id] ? h("img", {src:CX_LOGOS[c.id][0], alt:""}) : h("b", {text:c.mark})),
       h("span", {class:"cx-tx"}, h("b", {text:c.name}), h("span", {class:"meta", text:c.note})),
-      h("span", {class:"pill" + (c.on ? " good" : ""), text:c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
+      h("span", {class:"pill" + (c.on ? " good" : ""), text:c.pick ? (c.on ? "In use" : "Use this") : c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
     const on = list.filter(c => c.on), rest = list.filter(c => !c.on);
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
