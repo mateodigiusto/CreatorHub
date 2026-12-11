@@ -1319,6 +1319,18 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .sv-podcast .a,.sv-tutorial .a,.sv-clean .a{left:14%;right:14%;top:68%;height:10%;border-radius:4px;background:rgba(0,0,0,.6);box-shadow:inset 0 -3px 0 -1px #fff}
 .sv-tutorial .b{display:block;left:8%;top:8%;width:30%;height:7%;border-radius:99px}
 .sv-editorial .a{left:20%;right:20%;top:68%;height:3%;background:#e8d9b5}.sv-minimal .a{left:30%;right:30%;top:78%;height:2%;opacity:.8}
+/* The style picker is a grid of big previews, so a style can be judged by how it looks, not by its name. */
+.sm-list{max-height:min(72vh,680px);grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;padding:14px}
+.sm-list .sm-h{grid-column:1/-1;font-size:12.5px;padding:6px 4px 0}
+.sm-list .sm-row{position:relative;flex-direction:column;align-items:stretch;gap:9px;padding:8px;border-radius:16px}
+.sm-list .sm-row .sv{width:100%;height:auto;aspect-ratio:9/16;border-radius:12px}
+.sm-list .sm-row .sv.wide{aspect-ratio:16/9}
+.sm-list .sm-row[aria-selected="true"]{background:var(--glass-2);box-shadow:inset 0 0 0 2px var(--ink-2)}
+.sm-list .sm-row > svg{position:absolute;top:16px;right:16px;width:22px;height:22px;padding:4px;box-sizing:border-box;border-radius:50%;background:var(--ink);color:var(--panel)}
+.sm-list .sm-tx{padding:0 2px 2px}
+.sm-list .sm-tx b{font-size:14px}
+.sm-list .sm-tx > span{-webkit-line-clamp:3}
+@media (max-width:560px){.sm-list{grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}}
 @media (prefers-reduced-motion:reduce){.sm{animation:none}}
 .rep-top{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:12.5px}
 .rep-top li{display:flex;justify-content:space-between;gap:12px;color:var(--ink-2)}
@@ -1562,6 +1574,13 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cx-tx b{font-weight:600;font-size:14.5px}
 .pb-where{align-items:center;margin-top:10px}
 .edit-video{width:100%;max-height:70vh;border-radius:14px;background:#000}
+.finals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.final{display:flex;flex-direction:column;gap:8px;min-width:0}
+.final-v{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000}
+.final-v video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.final-v .spin{position:absolute;left:50%;top:50%;margin:-8px 0 0 -8px}
+.final h4{font-size:14px;margin:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.final .meta{margin:0}
 /* photo library, and the photo tools in the sequence builder */
 .ph-drop{display:grid;justify-items:center;gap:8px;padding:28px 20px;border-radius:22px;border:1.5px dashed var(--line-2);text-align:center;transition:border-color .2s,background .2s}
 .ph-drop.over{border-color:var(--ink);background:var(--hover)}
@@ -3646,7 +3665,7 @@ function recentFiles(){
 /* ===================== Editor: the brief, the style, and the hand-off to Claude Code =====================
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
-const EDJ = {acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:true, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
+const EDJ = {fin:{}, finEls:new Map(), acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:true, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
 const ENGINES = [
   {id:"hyperframes", name:"HyperFrames", short:"No editing program", desc:"No editing program needed. The AI builds the whole video and hands you the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."},
@@ -3718,7 +3737,8 @@ function styleMenu(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
     st.custom ? (pic => pic ? h("span", {class:"sv sv-own"}, pic) : null)(ownPic(st)) : stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
-    const v = b.querySelector("video"); if (v){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
+    const v = b.querySelector("video"); if (v && st.custom && !matchMedia("(prefers-reduced-motion: reduce)").matches){ v.autoplay = true; v.preload = "auto"; }
+    if (v && !v.autoplay){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
     return b; };
   const list = h("div", {class:"sm-list", role:"listbox", "aria-label":"Style"}, mine.length ? h("div", {class:"sm-h", text:"Your styles"}) : null, mine.map(row), h("div", {class:"sm-h", text:"TheCreatorHub styles"}), EDITING_STYLES.slice(0, 7).map(row),
     h("div", {class:"sm-h", text:"Simple looks"}), EDITING_STYLES.slice(7).map(row));
@@ -3875,7 +3895,7 @@ Views.editor = {
     root.replaceChildren(
       BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
       pageHead("Auto editor", cloudReady() ? "Add your clips, say what you want, pick a style. The edit is done for you and the finished video comes back here." : "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
-      editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
+      finalsSection(), editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
 };
@@ -4099,6 +4119,28 @@ async function syncEdits(){
 function watchEdits(now){
   clearTimeout(EDJ.timer); const open = edits().some(editOpen); EDJ.watching = open && EDJ.mounted;
   if (EDJ.watching){ pulse(); EDJ.timer = setTimeout(syncEdits, now ? 1500 : 4000); }
+}
+/* Finals: every finished video, already open as a player so the creator sees them all without opening each edit. The players
+   are kept and reused across redraws, so one that is playing keeps playing while the page updates around it. Links last an
+   hour; a fresh one is asked for before that. */
+function finals(){ return edits().filter(p => p.status === "done" && p.cloudPath); }
+async function finalUrl(p){
+  const c = EDJ.fin[p.jobId]; if (c && (c.busy || (c.url && Date.now() - c.at < 50 * 60000))) return;
+  EDJ.fin[p.jobId] = {busy:true, url:c && c.url, at:c && c.at};
+  try { const r = await brainPost("job_file", {id:p.jobId}); EDJ.fin[p.jobId] = {url:r.url, at:Date.now()}; const v = EDJ.finEls.get(p.jobId); if (v){ v.src = r.url + "#t=0.1"; } else scheduleRender(); }
+  catch (e){ EDJ.fin[p.jobId] = {err:true, at:Date.now()}; scheduleRender(); }
+}
+function finalPlayer(p){
+  const c = EDJ.fin[p.jobId] || {}; let v = EDJ.finEls.get(p.jobId);
+  if (!v && c.url){ v = h("video", {src:c.url + "#t=0.1", controls:true, playsinline:true, preload:"metadata", "aria-label":p.name || "Final video"}); EDJ.finEls.set(p.jobId, v); }
+  return v || (c.err ? h("p", {class:"meta", style:"color:#fff;padding:12px", text:"This video could not be loaded. Refresh to try again."}) : h("span", {class:"spin"}));
+}
+function finalsSection(){
+  const list = finals(); if (!list.length) return null; list.forEach(finalUrl);
+  return h("section", {class:"card", id:"ed-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Finals"}), h("span", {class:"muted small", text:String(list.length)})),
+    h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId},
+      h("div", {class:"final-v"}, finalPlayer(p)),
+      h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:p.styleName || ""})))));
 }
 function editsList(){
   const list = edits(); if (!list.length) return [];
