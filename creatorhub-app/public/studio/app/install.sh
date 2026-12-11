@@ -22,6 +22,8 @@ if ! command -v claude >/dev/null 2>&1; then
   say "Installing the editing engine (one time, about a minute)..."
   curl -fsSL https://claude.ai/install.sh | bash
 fi
+# An editing engine that is already here is brought up to date: the newest models need a recent one.
+if command -v claude >/dev/null 2>&1; then say "Checking the editing engine is up to date..."; claude update >/dev/null 2>&1 || true; fi
 if ! command -v claude >/dev/null 2>&1; then say "The editing engine did not install. Send this window's text to the TheCreatorHub team."; exit 1; fi
 
 cat > "$DIR/mcp.json" <<JSON
@@ -89,7 +91,10 @@ while true; do
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
-    "NONE") sleep 6 ;;
+    "NONE")
+      # Once a day, while nothing is waiting, the editing engine updates itself.
+      if [ ! -f "$DIR/updated" ] || [ -n "$(find "$DIR/updated" -mmin +1440 2>/dev/null)" ]; then touch "$DIR/updated"; claude update >> "$DIR/editor.log" 2>&1 || true; fi
+      sleep 6 ;;
     *) sleep 30 ;;
   esac
 done
