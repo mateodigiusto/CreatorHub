@@ -1334,6 +1334,8 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .pb-effort .lbl{font-size:13px;color:var(--ink-3)}
 .pb-effort .meta{flex:1;min-width:220px}
 .st-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.st-pic > img,.st-pic > video,.sv-own > img,.sv-own > video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv.sv-own{position:relative;overflow:hidden}
 .st-tile{all:unset;box-sizing:border-box;flex:none;width:92px;display:grid;gap:6px;align-content:start;cursor:pointer;color:var(--ink-3);scroll-snap-align:start}
 .st-tile.wide{width:148px}
 .st-pic{position:relative;display:grid;place-items:center;height:112px;border-radius:12px;border:1px solid var(--line-2);background:linear-gradient(160deg,var(--glass-2),rgba(127,127,127,.04));overflow:hidden;transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
@@ -3664,7 +3666,8 @@ function customStyles(){ return listCol("styles").sort((a, b) => (b.updatedAt ||
 function styleFrom(c){
   const base = builtinStyle(c.base);
   return {id:c.id, name:c.name || "My style", desc:String(c.description || c.summary || "Your own style").split("\n")[0].slice(0, 110), custom:true, base:base.id,
-    description:[c.description, !c.description && c.summary, !c.description && c.rules].filter(Boolean).join("\n"), refs:c.refs || ""};
+    description:[c.description, !c.description && c.summary, !c.description && c.rules].filter(Boolean).join("\n"), refs:c.refs || "",
+    thumb:/^data:image\//.test(c.thumb || "") ? c.thumb : "", preview:/^data:video\//.test(c.preview || "") ? c.preview : ""};
 }
 function styleById(id){ const c = id && S.col.styles ? S.col.styles.get(id) : null; return c ? styleFrom({...c, id}) : builtinStyle(id); }
 function defaultStyleId(){ const p = S.profile || {}; return p.editingStyle || "bigcaps"; }
@@ -3678,9 +3681,12 @@ const STYLE_MEDIA = new Set([]);
 const STYLE_ICON = {"youtube-classic-style":"youtube", "sales-videos":"chart", "clipping":"scissors", "ecom-v1":"image", "jake-hughes":"target", "vox-style":"layers", "david-senra":"mic", bigcaps:"type", glass:"phone", realestate:"home", rating:"star", versus:"columns", podcast:"mic", tutorial:"list", clean:"message", editorial:"book", minimal:"sparkle"};
 function styleTile(st, picked, onPick){
   const base = st.custom ? st.base : st.id; const has = !st.custom && STYLE_MEDIA.has(st.id); const wide = builtinStyle(base).format === "16:9";
-  const pic = has ? h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}) : st.custom ? null : h("span", {class:"st-ic"}, icon(STYLE_ICON[st.id] || "film"));
+  const pic = has ? h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}) : st.custom ? ownPic(st) : h("span", {class:"st-ic"}, icon(STYLE_ICON[st.id] || "film"));
   const b = h("button", {type:"button", class:"st-tile" + (wide ? " wide" : ""), "data-style":st.id, "aria-pressed":String(!!picked), title:st.desc || st.name, onclick:() => onPick(st.id)},
     h("span", {class:"st-pic"}, pic, wide ? h("i", {text:"16:9"}) : null, st.custom ? h("i", {text:"Yours"}) : null), h("b", {text:st.name}));
+  if (st.custom && pic && pic.tagName === "VIDEO"){ const play = () => { const p = pic.play(); if (p && p.catch) p.catch(() => {}); };
+    b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => { if (!picked) pic.pause(); }); b.addEventListener("blur", () => { if (!picked) pic.pause(); });
+    if (picked && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 60); }
   if (has){ pic.muted = true; const play = () => { const p = pic.play(); if (p && p.catch) p.catch(() => {}); };
     b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => { if (!picked) pic.pause(); }); b.addEventListener("blur", () => { if (!picked) pic.pause(); });
     if (picked && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 60); }
@@ -3694,7 +3700,13 @@ function styleNeeds(id){
     return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:styleById(id).name + " is built for Premiere Pro. It still runs without it, but closer to the original with Premiere."}), btn("Use Premiere Pro", {class:"btn sm", onclick:() => { d.engine = "premiere"; render(); }})); }
   return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:"The full paper-collage look of VOX Style uses generated pictures (Higgsfield). Without them it makes the calm version: white boxes, plain captions and one paper sheet."}));
 }
-/* A creator's own style gets no picture or icon anywhere: just its name and description. */
+/* A creator's own style gets no made-up picture or icon: only a still and a short clip from their own videos, when it has them
+   (thumb + preview on the style), otherwise just its name and description. */
+function ownPic(st){
+  if (!st.thumb && !st.preview) return null;
+  if (!st.preview) return h("img", {src:st.thumb, alt:"", "aria-hidden":"true"});
+  const v = h("video", {src:st.preview, poster:st.thumb || null, loop:true, playsinline:true, preload:"metadata", "aria-hidden":"true", tabindex:"-1"}); v.muted = true; return v;
+}
 /* A small drawing of a style's frame: where the speaker sits, where the captions go, what its titles and cards look like.
    It is a sketch of the layout, not a frame from a real edit. A style with its own video shows that instead. */
 function stylePic(st){
@@ -3705,7 +3717,7 @@ function stylePic(st){
 function styleMenu(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
-    st.custom ? null : stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
+    st.custom ? (pic => pic ? h("span", {class:"sv sv-own"}, pic) : null)(ownPic(st)) : stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
     const v = b.querySelector("video"); if (v){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
     return b; };
   const list = h("div", {class:"sm-list", role:"listbox", "aria-label":"Style"}, mine.length ? h("div", {class:"sm-h", text:"Your styles"}) : null, mine.map(row), h("div", {class:"sm-h", text:"TheCreatorHub styles"}), EDITING_STYLES.slice(0, 7).map(row),
