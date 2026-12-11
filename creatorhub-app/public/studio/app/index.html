@@ -1795,6 +1795,40 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .rv-hd{padding:0;justify-content:center}.rv-hd span,.rv-hd em{display:none}
 }
 @media (prefers-reduced-motion:reduce){.rv{animation:none}}
+/* Library */
+.lb-filters{flex-wrap:wrap}.lb-filters .search{min-width:220px;flex:1;max-width:360px}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.lb-grid.tall{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.lb-card{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--glass);box-shadow:var(--inset);border-radius:14px;overflow:hidden;padding:0;min-width:0;transition:transform .15s,border-color .15s;cursor:pointer;color:inherit}
+.lb-card:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.lb-th{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--sunk)}
+.lb-th.tall{aspect-ratio:9/14}
+.lb-th.none,.lb-mini.none{display:grid;place-items:center;color:var(--ink-3)}
+.lb-c{display:grid;gap:5px;padding:10px 12px 12px;min-width:0}
+.lb-c b{font-size:13.5px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lb-c .m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink-3)}
+.lb-c p{margin:0;font-size:12px;line-height:1.4;color:var(--ink-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.lb-tr{cursor:pointer}.lb-tr:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.lb-cell{display:flex;gap:10px;align-items:center;min-width:220px}
+.lb-mini{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--sunk)}
+.lb-big{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:var(--sunk)}
+.lb-big.tall{max-height:420px}
+.lb-kvs{display:grid;gap:8px}
+.lb-kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;font-size:13px;line-height:1.45}
+.lb-kv .k{color:var(--ink-3)}.lb-kv .v{white-space:pre-wrap;overflow-wrap:anywhere}
+.lb-docs{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.lb-side{display:grid;gap:14px;position:sticky;top:12px}
+.lb-gh{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+.lb-di{border:0;background:none;text-align:left;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.lb-di:hover{background:var(--glass-2);color:var(--ink)}.lb-di[aria-current="page"]{background:var(--glass-2);color:var(--ink);font-weight:600}
+.lb-doc{max-width:860px}
+.lb-md{font-size:14px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.lb-md h2,.lb-md h3,.lb-md h4,.lb-md h5{color:var(--ink);margin:18px 0 6px;line-height:1.3}.lb-md h2{font-size:20px;margin-top:4px}.lb-md h3{font-size:16px}.lb-md h4,.lb-md h5{font-size:14px}
+.lb-md p{margin:0 0 10px}.lb-md ul,.lb-md ol{margin:0 0 10px;padding-left:20px}.lb-md li{margin:2px 0}
+.lb-md blockquote{margin:0 0 10px;padding:6px 12px;border-left:3px solid var(--line-2);color:var(--ink-3)}
+.lb-md code{font-size:12.5px;background:var(--glass-2);padding:1px 5px;border-radius:5px}
+.lb-md hr{border:0;border-top:1px solid var(--line);margin:16px 0}.lb-md .tbl-wrap{margin:0 0 12px}.lb-md b{color:var(--ink)}
+@media (max-width:760px){.lb-docs{grid-template-columns:minmax(0,1fr)}.lb-side{position:static}.lb-kv{grid-template-columns:minmax(0,1fr);gap:2px}}
 </style>
 </head>
 <body>
@@ -1814,7 +1848,7 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* ---- 00-core.js ---- */
 /* ===================== Core: vocabulary, state, helpers ===================== */
 const FEATURES = {posts:false};
-const VIEWS = ["connectors","home","brain","performance","editor","tracker","scripts","photos","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
+const VIEWS = ["connectors","home","brain","performance","editor","tracker","library","scripts","photos","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
 const VIEW_META = {
   connectors:{label:"Connectors", icon:"plug", hint:"Instagram, the AI and Claude Code"},
   home:{label:"Home", icon:"home", hint:"Today at a glance"},
@@ -1826,13 +1860,14 @@ const VIEW_META = {
   editor:{label:"Auto editor", icon:"film", hint:"Auto-edit your videos"},
   scripts:{label:"Scriptwriter", icon:"pen", hint:"Scripts with hook options"},
   tracker:{label:"Planner", icon:"columns", hint:"What to make and when"},
+  library:{label:"Library", icon:"folder", hint:"Footage, clips, music and docs"},
   competitors:{label:"Competitors", icon:"users", hint:"What works for others"},
   reports:{label:"Reports", icon:"file", hint:"Your numbers and competitors, to save or send"},
   academy:{label:"Academy", icon:"book", hint:"Courses on using all of this"},
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["editor"]], ["Plan and write", ["tracker","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["home","brain","connectors","academy","help"]]];
+const NAV_GROUPS = [["", ["editor"]], ["Plan and write", ["tracker","library","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["home","brain","connectors","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -1999,10 +2034,10 @@ const S = {
   mode:"loading", demoReason:"",
   profile:null, profileLoaded:false, slow:false,
   progress:{done:{}},
-  col:{brand:new Map(), photos:new Map(), poststyles:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map(), notes:new Map()},
+  col:{brand:new Map(), photos:new Map(), poststyles:new Map(), items:new Map(), tasks:new Map(), projects:new Map(), competitors:new Map(), posts:new Map(), scripts:new Map(), insights:new Map(), queue:new Map(), styles:new Map(), notes:new Map(), assets:new Map()},
   shared:{academy:new Map(), library:new Map()},
   claude:{status:"unknown", why:""},
-  ui:{project:null, trackerTab:"board", competitor:null, course:null, lesson:null, post:null, perfTab:"overview", settingsTab:"brand", calMonth:null, lastVisit:null, wizardStep:0, styleEdit:null},
+  ui:{project:null, trackerTab:"board", competitor:null, course:null, lesson:null, post:null, perfTab:"overview", settingsTab:"brand", calMonth:null, lastVisit:null, wizardStep:0, styleEdit:null, libTab:"footage"},
 };
 const COLS = Object.keys(S.col);
 const USER_COLS = COLS;
@@ -3179,7 +3214,7 @@ function renderRail(){
 function renderTopbar(){ $("#topbar").replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
 function renderTabbar(){
   const tabs = [["editor","Auto editor","film"],["performance","Numbers","chart"],["home","Home","home"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
-  const moreViews = ["brain","scripts","tracker","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
+  const moreViews = ["brain","scripts","tracker","library","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
   $("#tabbar").replaceChildren(tabs.map(([v, l, ic]) => h("button", {type:"button", "aria-current":(S.view === v || (v === "more" && moreViews.includes(S.view))) ? "page" : null,
     onclick:() => v === "more" ? openSheet([...moreViews.map(mv => ({label:VIEW_META[mv].label, icon:VIEW_META[mv].icon, onClick:() => go(mv, viewSub(mv))})), ...(apiOK() ? [{label:"Assistant", icon:"message", onClick:() => openAssistant()}] : []), {label:getTheme() === "dark" ? "Light mode" : "Dark mode", icon:getTheme() === "dark" ? "sun" : "moon", onClick:() => setTheme(getTheme() === "dark" ? "light" : "dark")}, {label:"TheCreatorHub website", icon:"globe", onClick:() => { location.href = "../index.html"; }}]) : go(v, viewSub(v))},
     icon(ic), l)));
@@ -5813,6 +5848,155 @@ Views.brain = {
   }
 };
 
+
+/* ---- 86-library.js ---- */
+/* ===================== Library: the footage, clips, music, studied reels and docs behind the content =====================
+   Everything the team gathers for a creator lives here, one workspace document per item (collection "assets"), so the creator,
+   the team and the AI all work from the same list. Clips carry a status, and a clip can be sent to the Planner in one click. */
+const LB = {q:"", cat:"", status:"", doc:null};
+const LIB_TABS = [["footage", "Footage"], ["clips", "Clips"], ["music", "Music"], ["reels", "Reels studied"], ["docs", "Docs"]];
+const LIB_KIND = {footage:"footage", clips:"clip", music:"music", reels:"reel", docs:"doc"};
+const CLIP_STATES = [["candidate", "Candidate"], ["approved", "Approved"], ["editing", "Editing"], ["review", "In review"], ["posted", "Posted"], ["rejected", "Not using"]];
+function libItems(kind){ return listCol("assets").filter(a => a.kind === kind).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.title || "").localeCompare(String(b.title || ""))); }
+function libMatch(a, q){ if (!q) return true; q = q.toLowerCase(); return Object.values(a).some(v => typeof v === "string" && !/^data:/.test(v) && v.toLowerCase().includes(q)); }
+function libThumb(a, cls){ return a.thumb ? h("img", {class:cls || "lb-th", src:a.thumb, alt:"", loading:"lazy"}) : h("div", {class:(cls || "lb-th") + " none"}, icon(a.kind === "music" ? "mic" : a.kind === "doc" ? "file" : "film")); }
+function libDur(s){ s = Number(s); if (!s) return ""; return s < 60 ? Math.round(s) + " s" : Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0"); }
+function libLink(url, label){ url = String(url || ""); return /^https?:\/\//.test(url) ? h("a", {href:url, target:"_blank", rel:"noopener noreferrer", text:(label || "Open") + " ↗"}) : null; }
+function libRow(label, value){ value = value == null ? "" : String(value).trim(); return value && value !== "—" ? h("div", {class:"lb-kv"}, h("span", {class:"k", text:label}), h("span", {class:"v", text:value})) : null; }
+function libFilters(list, field, label){
+  const vals = [...new Set(list.map(a => String(a[field] || "")).filter(Boolean))].sort();
+  const q = h("input", {class:"ctl search", type:"search", placeholder:"Search", "aria-label":"Search the library", value:LB.q, oninput:e => { LB.q = e.target.value; render(); const el = $("#lb-q"); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, id:"lb-q"});
+  const sel = vals.length > 1 ? h("select", {class:"ctl", "aria-label":label, onchange:e => { LB.cat = e.target.value; render(); }}, opt("", "All " + label.toLowerCase()), vals.map(v => opt(v, v))) : null;
+  if (sel) sel.value = vals.includes(LB.cat) ? LB.cat : "";
+  return h("div", {class:"toolbar lb-filters"}, q, sel);
+}
+function libApply(list, field){ return list.filter(a => libMatch(a, LB.q) && (!LB.cat || String(a[field] || "") === LB.cat)); }
+
+Views.library = {
+  crumb(){ const t = LIB_TABS.find(x => x[0] === S.ui.libTab); return t ? t[1] : ""; },
+  mount(root){ this.update(root); },
+  update(root){
+    if (!LIB_TABS.some(t => t[0] === S.ui.libTab)) S.ui.libTab = "footage";
+    const all = listCol("assets"); const tab = S.ui.libTab;
+    const count = k => all.filter(a => a.kind === LIB_KIND[k]).length;
+    const head = pageHead("Library", "The footage, clips, music, reels and documents behind your content. Your team adds to it, and every edit, script and plan can start from here.", [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab])}, "plus")]);
+    const tabs = h("div", {class:"tabs", role:"tablist"}, LIB_TABS.map(([id, l]) => h("button", {type:"button", role:"tab", "aria-selected":String(tab === id), onclick:() => { if (S.ui.libTab !== id){ S.ui.libTab = id; LB.q = ""; LB.cat = ""; LB.status = ""; } render(); }}, l, h("span", {class:"muted", style:"margin-left:6px;font-size:12px", text:String(count(id))}))));
+    if (!all.length){
+      root.replaceChildren(head, emptyState("Your library is empty", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
+        [["Footage", "B-roll and raw takes, described so they are easy to find."], ["Clips", "Moments from long videos worth posting, with a status."], ["Music and docs", "Tracks you use, briefs and brand documents."]]));
+      return;
+    }
+    const body = tab === "clips" ? libClips() : tab === "music" ? libMusic() : tab === "reels" ? libReels() : tab === "docs" ? libDocs() : libFootage();
+    root.replaceChildren(head, tabs, body);
+  }
+};
+function libFootage(){
+  const list = libItems("footage"); const shown = libApply(list, "category");
+  return h("div", {class:"stack-s"}, libFilters(list, "category", "Categories"),
+    shown.length ? h("div", {class:"lb-grid"}, shown.map(a => h("button", {type:"button", class:"lb-card", onclick:() => libOpen(a)}, libThumb(a),
+      h("div", {class:"lb-c"}, h("b", {text:a.title}), h("div", {class:"m"}, a.category ? h("span", {text:a.category}) : null, a.duration ? h("span", {text:libDur(a.duration)}) : null, a.orientation ? h("span", {text:a.orientation}) : null),
+        a.description ? h("p", {text:a.description}) : null)))) : h("p", {class:"muted", text:"Nothing matches that."}));
+}
+function libClips(){
+  const list = libItems("clip"); let shown = libApply(list, "pillar"); if (LB.status) shown = shown.filter(a => (a.status || "candidate") === LB.status);
+  const n = s => list.filter(a => (a.status || "candidate") === s).length;
+  const chips = h("div", {class:"seg"}, [["", "All " + list.length]].concat(CLIP_STATES.filter(s => n(s[0]) || s[0] === "approved").map(s => [s[0], s[1] + " " + n(s[0])])).map(([v, l]) => h("button", {type:"button", "aria-pressed":String(LB.status === v), onclick:() => { LB.status = v; render(); }}, l)));
+  return h("div", {class:"stack-s"}, h("p", {class:"prose small", text:"Moments from long videos and podcasts that can stand alone as a reel. Approve the ones worth making, and send them to the Planner when an editor picks them up."}), chips, libFilters(list, "pillar", "Pillars"),
+    shown.length ? h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"}, h("thead", null, h("tr", null, h("th", {text:"Clip"}), h("th", {text:"Pillar"}), h("th", {text:"From"}), h("th", {class:"num", text:"Length"}), h("th", {text:"Priority"}), h("th", {text:"Status"}))),
+      h("tbody", null, shown.map(a => h("tr", {class:"lb-tr", onclick:() => libOpen(a)}, h("td", null, h("div", {class:"lb-cell"}, libThumb(a, "lb-mini"), h("div", null, h("b", {text:a.title}), a.hook ? h("div", {class:"small muted", text:"“" + a.hook + "”"}) : null))),
+        h("td", {class:"small", text:a.pillar || ""}), h("td", {class:"small", text:[a.original, a.start && a.end ? a.start + "–" + a.end : ""].filter(Boolean).join(" · ")}), h("td", {class:"num small", text:libDur(a.length)}), h("td", {class:"small", text:a.priority || ""}),
+        h("td", null, h("span", {class:"pill" + ((a.status || "candidate") === "approved" || a.status === "posted" ? " good" : ""), text:(CLIP_STATES.find(s => s[0] === (a.status || "candidate")) || CLIP_STATES[0])[1]}))))))) : h("p", {class:"muted", text:"Nothing matches that."}));
+}
+function libMusic(){
+  const list = libItems("music"); const shown = libApply(list, "category");
+  return h("div", {class:"stack-s"}, h("p", {class:"prose small", text:"Tracks found on your reels, with how often each was used and how those reels did. Nothing here is downloaded: use the links to find or license a track."}), libFilters(list, "category", "Categories"),
+    shown.length ? h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"}, h("thead", null, h("tr", null, h("th", {text:"Track"}), h("th", {text:"Mood"}), h("th", {text:"Energy"}), h("th", {class:"num", text:"Used"}), h("th", {class:"num", text:"Median views"}), h("th", {text:"Rights"}))),
+      h("tbody", null, shown.map(a => h("tr", {class:"lb-tr", onclick:() => libOpen(a)}, h("td", null, h("b", {text:a.title}), a.artist ? h("div", {class:"small muted", text:a.artist}) : null), h("td", {class:"small", text:a.mood || ""}), h("td", {class:"small", text:a.energy || ""}),
+        h("td", {class:"num", text:a.timesUsed ? String(a.timesUsed) : ""}), h("td", {class:"num", text:a.medianViews ? compact(a.medianViews) : ""}), h("td", {class:"small", text:a.licensing || ""})))))) : h("p", {class:"muted", text:"Nothing matches that."}));
+}
+function libReels(){
+  const list = libItems("reel"); const shown = libApply(list, "pillar").sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+  return h("div", {class:"stack-s"}, h("p", {class:"prose small", text:"Reels studied one by one: the hook, the structure, why each one worked and how to make another like it. Views and likes are the public counts on the day they were read."}), libFilters(list, "pillar", "Pillars"),
+    shown.length ? h("div", {class:"lb-grid tall"}, shown.map(a => h("button", {type:"button", class:"lb-card", onclick:() => libOpen(a)}, libThumb(a, "lb-th tall"),
+      h("div", {class:"lb-c"}, h("b", {text:a.title}), h("div", {class:"m"}, a.views ? h("span", {text:compact(a.views) + " views"}) : h("span", {text:"views unknown"}), a.pillar ? h("span", {text:a.pillar}) : null), a.why ? h("p", {text:a.why}) : null)))) : h("p", {class:"muted", text:"Nothing matches that."}));
+}
+function libDocs(){
+  const list = libItems("doc"); const groups = [...new Set(list.map(a => a.group || "Documents"))];
+  if (!list.some(a => a.id === LB.doc)) LB.doc = list[0] ? list[0].id : null;
+  const d = LB.doc && getDoc("assets", LB.doc);
+  return h("div", {class:"lb-docs"}, h("nav", {class:"lb-side"}, groups.map(g => h("div", {class:"stack-s"}, h("div", {class:"lb-gh", text:g}), list.filter(a => (a.group || "Documents") === g).map(a => h("button", {type:"button", class:"lb-di", "aria-current":a.id === LB.doc ? "page" : null, onclick:() => { LB.doc = a.id; render(); }}, a.title))))),
+    d ? h("article", {class:"card lb-doc"}, h("div", {class:"toolbar", style:"margin-bottom:8px"}, h("span", {class:"muted small grow", text:"Updated " + fmtStamp(d.updatedAt)}), btn("Edit", {class:"btn sm ghost", onclick:() => libEdit(d.id)}, "pen")), mdBlock(d.text || "")) : h("p", {class:"muted", text:"No documents yet."}));
+}
+/* Markdown, simply: headings, lists with ticks, tables, quotes, bold, italics, code and links. Text is escaped before anything is turned into markup. */
+function mdBlock(src){
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const inl = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const lines = String(src).replace(/\r/g, "").split("\n"); const out = []; let i = 0;
+  while (i < lines.length){
+    const l = lines[i];
+    if (/^\s*$/.test(l)){ i++; continue; }
+    let m;
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))){ const n = Math.min(4, m[1].length + 1); out.push(`<h${n}>${inl(m[2])}</h${n}>`); i++; continue; }
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)){ out.push("<hr>"); i++; continue; }
+    if (/^\s*\|/.test(l)){ const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])){ rows.push(lines[i]); i++; }
+      const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+      const body = rows.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r));
+      out.push('<div class="tbl-wrap"><table class="tbl">' + body.map((r, k) => "<tr>" + cells(r).map(c => (k ? "<td>" : "<th>") + inl(c) + (k ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</table></div>"); continue; }
+    if (/^\s*>/.test(l)){ const q = []; while (i < lines.length && /^\s*>/.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/, "")); i++; } out.push("<blockquote>" + q.map(inl).join("<br>") + "</blockquote>"); continue; }
+    if (/^\s*([-*]|\d+[.)])\s+/.test(l)){ const ordered = /^\s*\d/.test(l); const it = [];
+      while (i < lines.length && /^\s*([-*]|\d+[.)])\s+/.test(lines[i])){ let t = lines[i].replace(/^\s*([-*]|\d+[.)])\s+/, ""); const box = /^\[( |x|X)\]\s+/.exec(t); if (box) t = t.slice(box[0].length); it.push((box ? (box[1] === " " ? "☐ " : "☑ ") : "") + inl(t)); i++; }
+      out.push((ordered ? "<ol>" : "<ul>") + it.map(x => "<li>" + x + "</li>").join("") + (ordered ? "</ol>" : "</ul>")); continue; }
+    const p = []; while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,4}\s|\s*\||\s*>|\s*([-*]|\d+[.)])\s+)/.test(lines[i])){ p.push(lines[i]); i++; }
+    out.push("<p>" + p.map(inl).join("<br>") + "</p>");
+  }
+  const el = h("div", {class:"lb-md"}); el.innerHTML = out.join(""); return el;
+}
+function libOpen(a){
+  const kv = [];
+  if (a.kind === "footage") kv.push(libRow("Category", [a.category, a.sub].filter(Boolean).join(" · ")), libRow("Length", libDur(a.duration)), libRow("Size", [a.res, a.fps ? a.fps + " fps" : "", a.orientation].filter(Boolean).join(" · ")), libRow("Use it for", a.use), libRow("Pillar", a.pillar), libRow("Styles", a.styles), libRow("File", a.file));
+  if (a.kind === "clip") kv.push(libRow("Hook", a.hook ? "“" + a.hook + "”" : ""), libRow("Message", a.message), libRow("Pillar", a.pillar), libRow("Style", a.style), libRow("From", a.original), libRow("Time", a.start && a.end ? a.start + " to " + a.end + (a.length ? " (" + libDur(a.length) + ")" : "") : ""), libRow("File", a.file), libRow("B-roll", a.broll), libRow("Priority", a.priority), libRow("Notes", a.notes));
+  if (a.kind === "music") kv.push(libRow("Artist", a.artist), libRow("Credit on Instagram", a.credit), libRow("Genre", a.genre), libRow("Mood", a.mood), libRow("Energy", a.energy), libRow("Category", a.category), libRow("Times used", a.timesUsed), libRow("Median views of those reels", a.medianViews ? compact(a.medianViews) : ""), libRow("Rights", a.licensing), libRow("Next step", a.action));
+  if (a.kind === "reel") kv.push(libRow("Posted", a.date), libRow("Views", a.views ? Number(a.views).toLocaleString("en-US") : "not shown publicly"), libRow("Likes", a.likes ? Number(a.likes).toLocaleString("en-US") : ""), libRow("Comments", a.comments ? Number(a.comments).toLocaleString("en-US") : ""), libRow("Pillar", a.pillar), libRow("Format", a.format), libRow("Hook, first 3 s", a.hook), libRow("Message", a.message), libRow("Structure", a.structure), libRow("Editing", [a.editing, a.pacing].filter(Boolean).join(" · ")), libRow("Text", a.text), libRow("Music", a.music), libRow("Call to action", a.cta), libRow("Why it works", a.why), libRow("How to make another", a.reproduce), libRow("Closest style", a.style), libRow("Script", a.script));
+  if (a.kind === "doc"){ LB.doc = a.id; S.ui.libTab = "docs"; render(); return; }
+  if (a.notesTeam) kv.push(libRow("Notes", a.notesTeam));
+  const links = [libLink(a.url, a.kind === "reel" ? "Watch on Instagram" : "Open"), libLink(a.listen, "Listen"), libLink(a.igAudio, "Audio on Instagram")].filter(Boolean);
+  let status = null;
+  if (a.kind === "clip"){
+    status = h("select", {class:"ctl", "aria-label":"Clip status", onchange:e => { upsert("assets", a.id, {status:e.target.value}); toast("Clip marked " + (CLIP_STATES.find(s => s[0] === e.target.value) || [])[1]); }}, CLIP_STATES.map(s => opt(s[0], s[1])));
+    status.value = a.status || "candidate";
+  }
+  const plan = a.kind === "clip" ? btn(a.itemId && getDoc("items", a.itemId) ? "Open in Planner" : "Send to Planner", {class:"btn primary", onclick:() => {
+    let id = a.itemId && getDoc("items", a.itemId) ? a.itemId : null;
+    if (!id){ id = uid("it"); upsert("items", id, {title:a.title, type:"Reel", platform:"Instagram", stage:"edit", due:"", hookType:"", cta:"", notes:[a.hook ? "Hook: “" + a.hook + "”" : "", a.original ? "From: " + a.original + (a.start ? " " + a.start + "–" + a.end : "") : "", a.style ? "Style: " + a.style : "", a.broll ? "B-roll: " + a.broll : ""].filter(Boolean).join("\n"), clipId:a.id});
+      upsert("assets", a.id, {itemId:id, status:["candidate", "approved"].includes(a.status || "candidate") ? "editing" : a.status}); toast("Added to the Planner, under Editing"); }
+    closeLayer(); go("tracker");
+  }}, "columns") : null;
+  openModal({title:a.title, wide:a.kind === "reel" || a.kind === "footage", body:h("div", {class:"modal-b stack-s"},
+    a.thumb ? h("img", {class:"lb-big" + (a.kind === "reel" ? " tall" : ""), src:a.thumb, alt:""}) : null,
+    a.description ? h("p", {class:"prose", text:a.description}) : null,
+    h("div", {class:"lb-kvs"}, kv.filter(Boolean)),
+    status ? h("div", {class:"f"}, h("label", {text:"Status"}), status) : null,
+    links.length ? h("div", {class:"toolbar"}, links) : null),
+    actions:[btn("Edit", {class:"btn ghost", onclick:() => { closeLayer(); libEdit(a.id); }}, "pen"), h("span", {class:"grow"}), btn("Close", {class:"btn ghost", onclick:() => closeLayer()}), plan]});
+}
+function libEdit(id, kind){
+  const a = id ? getDoc("assets", id) : {kind:kind || "footage", title:""};
+  const k = h("select", {id:"lb-kind"}, [["footage", "Footage"], ["clip", "Clip"], ["music", "Music"], ["reel", "Reel studied"], ["doc", "Document"]].map(x => opt(x[0], x[1]))); k.value = a.kind; if (id) k.disabled = true;
+  const t = h("input", {id:"lb-title", class:"in", value:a.title || "", placeholder:"What it is"});
+  const u = h("input", {id:"lb-url", class:"in", value:a.url || "", placeholder:"https://…"});
+  const tx = h("textarea", {id:"lb-text", class:"in", rows:"8", placeholder:"Notes, a description, or the whole document"}); tx.value = a.kind === "doc" ? a.text || "" : a.description || "";
+  const err = h("span", {class:"err grow"});
+  openModal({title:id ? "Edit" : "Add to the library", body:h("div", {class:"modal-b stack-s"}, h("div", {class:"row2"}, fld("Kind", k, "lb-kind"), fld("Title", t, "lb-title")), fld("Link (optional)", u, "lb-url"), fld(a.kind === "doc" ? "Text" : "Description", tx, "lb-text")),
+    actions:[err, id ? btn("Delete", {class:"btn ghost danger", onclick:() => confirmModal("Delete this?", "“" + (a.title || "This item") + "” is removed from the library for everyone on this account.", "Delete", () => { remove("assets", id); closeAllLayers(); toast("Deleted"); })}, "trash") : null,
+      btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Save", {class:"btn primary", onclick:() => {
+        const title = t.value.trim(); if (!title){ err.textContent = "Give it a title."; return; }
+        const url = u.value.trim(); if (url && !/^https?:\/\//.test(url)){ err.textContent = "Links start with https://"; return; }
+        const kd = id ? a.kind : k.value; const text = tx.value.trim();
+        const nid = id || uid("as"); upsert("assets", nid, {kind:kd, title:title.slice(0, 200), url, ...(kd === "doc" ? {text:text.slice(0, 200000), group:a.group || "Documents"} : {description:text.slice(0, 4000)}), order:a.order || 0});
+        closeLayer(); if (!id){ S.ui.libTab = (LIB_TABS.find(x => LIB_KIND[x[0]] === kd) || LIB_TABS[0])[0]; if (kd === "doc") LB.doc = nid; render(); } toast("Saved");
+      }})]});
+}
 
 /* ---- 88-help.js ---- */
 /* ===================== Ask AI: questions about the footage, the edits and the app =====================
