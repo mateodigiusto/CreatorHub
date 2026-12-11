@@ -3678,7 +3678,7 @@ const STYLE_MEDIA = new Set([]);
 const STYLE_ICON = {"youtube-classic-style":"youtube", "sales-videos":"chart", "clipping":"scissors", "ecom-v1":"image", "jake-hughes":"target", "vox-style":"layers", "david-senra":"mic", bigcaps:"type", glass:"phone", realestate:"home", rating:"star", versus:"columns", podcast:"mic", tutorial:"list", clean:"message", editorial:"book", minimal:"sparkle"};
 function styleTile(st, picked, onPick){
   const base = st.custom ? st.base : st.id; const has = !st.custom && STYLE_MEDIA.has(st.id); const wide = builtinStyle(base).format === "16:9";
-  const pic = has ? h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}) : h("span", {class:"st-ic"}, icon(st.custom ? "sliders" : STYLE_ICON[st.id] || "film"));
+  const pic = has ? h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}) : st.custom ? null : h("span", {class:"st-ic"}, icon(STYLE_ICON[st.id] || "film"));
   const b = h("button", {type:"button", class:"st-tile" + (wide ? " wide" : ""), "data-style":st.id, "aria-pressed":String(!!picked), title:st.desc || st.name, onclick:() => onPick(st.id)},
     h("span", {class:"st-pic"}, pic, wide ? h("i", {text:"16:9"}) : null, st.custom ? h("i", {text:"Yours"}) : null), h("b", {text:st.name}));
   if (has){ pic.muted = true; const play = () => { const p = pic.play(); if (p && p.catch) p.catch(() => {}); };
@@ -3694,6 +3694,7 @@ function styleNeeds(id){
     return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:styleById(id).name + " is built for Premiere Pro. It still runs without it, but closer to the original with Premiere."}), btn("Use Premiere Pro", {class:"btn sm", onclick:() => { d.engine = "premiere"; render(); }})); }
   return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:"The full paper-collage look of VOX Style uses generated pictures (Higgsfield). Without them it makes the calm version: white boxes, plain captions and one paper sheet."}));
 }
+/* A creator's own style gets no picture or icon anywhere: just its name and description. */
 /* A small drawing of a style's frame: where the speaker sits, where the captions go, what its titles and cards look like.
    It is a sketch of the layout, not a frame from a real edit. A style with its own video shows that instead. */
 function stylePic(st){
@@ -3704,7 +3705,7 @@ function stylePic(st){
 function styleMenu(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
-    stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
+    st.custom ? null : stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
     const v = b.querySelector("video"); if (v){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
     return b; };
   const list = h("div", {class:"sm-list", role:"listbox", "aria-label":"Style"}, mine.length ? h("div", {class:"sm-h", text:"Your styles"}) : null, mine.map(row), h("div", {class:"sm-h", text:"TheCreatorHub styles"}), EDITING_STYLES.slice(0, 7).map(row),
