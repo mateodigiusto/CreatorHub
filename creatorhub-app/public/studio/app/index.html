@@ -2103,6 +2103,15 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .hm-refer .grow{display:grid;gap:3px;min-width:0}
 .hm-refer b{font-size:15.5px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.hm-refer:hover{transform:none}}
+
+.rf-meter{display:grid;gap:10px;padding:18px 20px;border-radius:18px;border:1px solid var(--line-2);background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.rf-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rf-big b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.rf-big span{font-size:14px;color:var(--ink-2)}
+.rf-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.rf-steps i{height:8px;border-radius:99px;background:var(--line-2);transition:background .3s}
+.rf-steps i.on{background:#30D158}
+.rf-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -2670,7 +2679,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -2824,7 +2833,7 @@ async function skillChat(skill, vars, tools, o){
 }
 /* Ask the server: is this invite good, and has Claude Code connected? */
 let brainRun = 0, brainRetryT = 0, brainRetries = 0;
-function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.pending = r.pending === true; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
+function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.pending = r.pending === true; BRAIN.drive = r.drive === true; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
 async function brainCheck(quiet){
   if (!BRAIN.url){ markClaude("absent"); return false; }
   if (!BRAIN.code){ markClaude("nocode"); return false; }
@@ -3681,7 +3690,7 @@ function wizardUpdate(root, el){
    Each screen asks one thing and can be skipped. The Instagram screen reads the account and writes the niche, the audience and the
    offer, so the creator does not fill in a form. Where they are is saved as they go, so the owner can follow it. */
 const OB = {i:0, busy:"", note:"", err:"", os:/Win/i.test(navigator.platform || "") ? "win" : "mac", el:null};
-const OB_STEPS = ["name", "role", "instagram", "about", "app", "install", "docs"];
+const OB_STEPS = ["name", "role", "instagram", "about", "app", "install", "docs", "refer"];
 function obTrack(done){ const step = done ? OB_STEPS.length : OB.i; if (OB.tracked === step) return; OB.tracked = step;
   persist(userRoot() + "/onboarding", {step, steps:OB_STEPS.length, name:done ? "Finished" : OB_STEPS[step], at:new Date().toISOString(), startedAt:OB.startedAt || (OB.startedAt = new Date().toISOString())}); }
 function onboard(){ OB.el = h("div", {class:"ob", id:"onboard"}); const d = wizardDraft(); if (!d.email && BRAIN.google) d.email = BRAIN.google; obDraw(); obTrack(); return OB.el; }
@@ -3749,8 +3758,12 @@ function obDraw(fresh){
       OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
     nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
   else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in the Library.";
-    body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")]; nextLabel = "Finish";
+    body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")];
     next = () => { const u = String(d.docLink || "").trim(); if (u && !/^https?:\/\//.test(u)){ OB.err = "Links start with https://. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
+  else if (key === "refer"){ q = "Refer a friend, save 10% every month"; sub = "Each creator who joins through your link takes 10% off your own monthly payment. It is counted for you: two friends is 20%, ten and your plan is free.";
+    body = [referMeter(REF.data), REF.data ? copyBox("ob-ref", "Your link", REF.data.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Making your link…"})];
+    if (!REF.data && !REF.busy && !REF.err) refLoad().then(() => obDraw(true));
+    nextLabel = "Start editing"; }
   root.dataset.step = key; root.dataset.err = OB.err;
   root.replaceChildren(
     h("div", {class:"ob-top"}, h("div", {class:"ob-dots", role:"progressbar", "aria-valuemin":"1", "aria-valuemax":String(n), "aria-valuenow":String(OB.i + 1), "aria-label":"Step " + (OB.i + 1) + " of " + n}, OB_STEPS.map((_, i) => h("i", {class:i < OB.i ? "done" : i === OB.i ? "now" : ""}))), h("span", {class:"ob-count", text:(OB.i + 1) + " of " + n})),
@@ -6385,6 +6398,51 @@ Views.library = {
   }
 };
 /* Where the creator's footage lives: a Google Drive or Frame.io folder, or a folder on their computer. The editor starts from here. */
+/* What a file in the creator's storage is, from its kind and the folder it sits in: the Library tab it belongs on. */
+function driveSort(x){
+  const m = String(x.mime || ""), where = (String(x.folder || "") + " " + String(x.name || "")).toLowerCase();
+  if (/^video\//.test(m)) return /research|reference|inspo|competitor|example/.test(where) ? "reel" : "footage";
+  if (/^image\//.test(m)) return "footage";
+  if (/^audio\//.test(m)) return "music";
+  if (/document|pdf|text\/|presentation|spreadsheet|msword|officedocument/.test(m)) return "doc";
+  return "";
+}
+const DRV = {busy:false, msg:"", err:""};
+async function driveSync(link, quiet){
+  if (DRV.busy) return; link = String(link || "").trim(); if (!link){ DRV.err = "Paste the link to your Drive folder first."; render(); return; }
+  if (!S.profile){ DRV.err = "Set up your workspace first."; render(); return; }
+  DRV.busy = true; DRV.err = ""; DRV.msg = "Reading your folder and everything inside it…"; render();
+  try {
+    const r = await brainPost("drive_scan", {link}); const have = new Map(listCol("assets").filter(a => a.driveId).map(a => [a.driveId, a])); const n = {footage:0, reel:0, music:0, doc:0}; let added = 0;
+    for (const x of r.files || []){
+      const kind = driveSort(x); if (!kind) continue; n[kind]++;
+      const img = /^image\//.test(x.mime || ""); const title = String(x.name || "").replace(/\.[A-Za-z0-9]{2,5}$/, "").slice(0, 200);
+      const base = {kind, title, url:x.link || "", driveId:x.id, file:x.name, thumb:/^(video|image)\//.test(x.mime || "") ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.id) + "&sz=w480" : "", from:"drive"};
+      const more = kind === "footage" ? {category:x.folder || (img ? "Photos" : "Footage"), duration:x.seconds || 0, res:x.w && x.h ? x.w + "×" + x.h : "", orientation:x.w && x.h ? (x.h > x.w ? "Vertical" : x.w > x.h ? "Horizontal" : "Square") : ""}
+        : kind === "reel" ? {pillar:x.folder || "", format:"Reference video"} : kind === "music" ? {category:x.folder || ""} : {group:x.folder || "Documents", text:"From your Drive: " + (x.link || x.name)};
+      const old = have.get(x.id); if (old) upsert("assets", old.id, {url:base.url, file:base.file, thumb:base.thumb}); else { upsert("assets", uid("as"), {...base, ...more, order:0}); added++; }
+    }
+    const folders = footageFolders(); const mine = folders.find(y => y.where === link);
+    setProfile({footageFolders:(mine ? folders.map(y => y === mine ? {...y, syncedAt:new Date().toISOString(), drive:true} : y) : [...folders, {id:uid("ff"), name:"My Drive folder", where:link, drive:true, syncedAt:new Date().toISOString()}]).slice(0, 12)});
+    const parts = [[n.footage, "clip or photo", "clips and photos"], [n.reel, "reference video", "reference videos"], [n.music, "track", "tracks"], [n.doc, "document", "documents"]].filter(p => p[0]).map(p => p[0] + " " + (p[0] === 1 ? p[1] : p[2]));
+    DRV.msg = parts.length ? "Found " + parts.join(", ") + " in " + ((r.folders || 0) + 1) + " folder" + (r.folders ? "s" : "") + ". " + (added ? added + " new in your Library." : "Your Library was already up to date.") + (r.more ? " The folder is very large, so only the first 600 files were read." : "") : "The folder was read, but there were no videos, photos, audio or documents in it.";
+    if (!quiet) toast(added ? added + " added to your Library" : "Library is up to date");
+  } catch (e){ DRV.msg = ""; DRV.err = (e && e.message) || claudeCopy(e) || "Your folder could not be read. Try again in a minute."; }
+  finally { DRV.busy = false; render(); }
+}
+function storageCard(){
+  if (!BRAIN.drive) return null;
+  const linked = footageFolders().filter(x => x.drive); const inp = h("input", {id:"cx-drive-in", class:"in", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"});
+  inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); driveSync(inp.value); } });
+  return h("div", {class:"card stack-s", id:"cx-drive"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile"}, icon("folder")),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Your storage"}), h("div", {class:"meta", text:linked.length ? "Your Drive folder is laid out in the Library: footage, photos, research, music and documents, each in its place." : "Paste the link to the Google Drive folder your content lives in. It reads the folder and every subfolder, and lays it all out in your Library."})),
+      linked.length ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
+    linked.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:(x.syncedAt ? "Read " + ago(x.syncedAt) + " · " : "") + x.where})),
+      btn(DRV.busy ? "Reading…" : "Read again", {class:"btn sm", disabled:DRV.busy, onclick:() => driveSync(x.where)}, "refresh"), btn("Open the Library", {class:"btn sm ghost", onclick:() => { S.ui.libTab = "footage"; go("library"); }}))),
+    linked.length ? null : h("div", {class:"toolbar"}, h("div", {class:"grow"}, inp), btn(DRV.busy ? "Reading…" : "Read my folder", {class:"btn sm primary", id:"cx-drive-go", disabled:DRV.busy, onclick:() => driveSync(inp.value)}, "folder")),
+    DRV.msg ? h("p", {class:"meta", id:"cx-drive-msg", style:"margin:0", text:DRV.msg}) : null, DRV.err ? h("p", {class:"err", id:"cx-drive-err", style:"margin:0", text:DRV.err}) : null,
+    h("p", {class:"meta", style:"margin:0", text:"The folder must be shared with “Anyone with the link”. Only names, sizes and links are read; no file is copied. Frame.io is not connected yet."}));
+}
 function footageFolders(){ const l = S.profile && S.profile.footageFolders; return Array.isArray(l) ? l.filter(x => x && x.where) : []; }
 function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
 function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); EDJ.optsOpen = true; addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
@@ -6832,7 +6890,7 @@ Views.connectors = {
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
       h("div", {class:"card-h", style:"margin-top:6px"}, h("h2", {text:"Add connectors"})), h("div", {class:"cx-grid", id:"cx-add"}, rest.map(tile)),
-      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", h("div", {id:"cx-setup"}, connectionsSection()));
+      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", storageCard() || "", h("div", {id:"cx-setup"}, connectionsSection()));
   },
 };
 Views.settings = {
@@ -6924,22 +6982,31 @@ function appearanceSection(){
 
 /* Every account has its own link. Whoever joins through it is tied to this account on the server. */
 const REF = {data:null, busy:false, err:""};
-async function refLoad(){
+async function refLoad(){ return refLoad1(); }
+async function refLoad1(){
   if (REF.busy || !signedIn()) return; REF.busy = true; REF.err = "";
   try { REF.data = await brainPost("ref_info", {}); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
   finally { REF.busy = false; scheduleRender(); }
 }
+/* Ten steps from full price to free, filled as people join. */
+function referMeter(r){
+  const pct = (r && r.percent) || 10, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, steps = Math.max(1, Math.round(max / pct)), on = Math.min(steps, Math.round(off / pct));
+  return h("div", {class:"rf-meter", role:"img", "aria-label":off + " percent off so far"},
+    h("div", {class:"rf-big"}, h("b", {text:off + "%"}), h("span", {text:off ? "off your plan right now" : "off your plan for every creator you bring"})),
+    h("div", {class:"rf-steps"}, Array.from({length:steps}, (_, i) => h("i", {class:i < on ? "on" : ""}))),
+    h("div", {class:"rf-ends"}, h("span", {text:"Full price"}), h("span", {text:max >= 100 ? "Free" : max + "% off"})));
+}
 function referSection(){
   const r = REF.data; if (!r && !REF.busy && !REF.err) refLoad();
-  const pct = (r && r.percent) || 10; const max = (r && r.max) || 100; const off = r ? Number(r.off) || 0 : 0; const left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
-  return h("div", {class:"card stack", style:"gap:12px", id:"refer-card"},
-    h("p", {class:"prose", style:"margin:0", text:"Share your link. Every person who joins through it makes your own plan " + pct + "% cheaper: one person is " + pct + "% off, two is " + (2 * pct) + "%, and so on" + (max >= 100 ? ", until it is free." : ", up to " + max + "% off.")}),
+  const pct = (r && r.percent) || 10, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
+  return h("div", {class:"card stack", style:"gap:16px", id:"refer-card"},
+    referMeter(r),
+    h("p", {class:"prose", style:"margin:0", text:"Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
     r ? copyBox("ref", "Your link", r.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Loading your link…"}),
-    r ? h("div", {class:"toolbar"}, h("b", {id:"refer-n", text:off + "% off"}), h("span", {class:"meta grow", text:(r.joined === 1 ? "1 person has joined through your link." : r.joined + " people have joined through your link.") + (left ? " " + left + " more and it is " + (max >= 100 ? "free." : max + "% off.") : "")}),
-      navigator.share ? btn("Share", {class:"btn sm", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content:", url:r.link}).catch(() => {}); }}, "send") : null,
+    r ? h("div", {class:"toolbar"}, h("span", {class:"meta grow", id:"refer-n", text:r.joined === 1 ? "1 creator has joined through your link." : r.joined + " creators have joined through your link."}),
+      navigator.share ? btn("Share", {class:"btn sm primary", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content:", url:r.link}).catch(() => {}); }}, "send") : null,
       btn("Refresh", {class:"btn sm ghost", onclick:() => { REF.data = null; refLoad(); }}, "refresh")) : REF.err ? h("div", {class:"toolbar"}, btn("Try again", {class:"btn sm", onclick:refLoad}, "refresh")) : null,
-    r && r.people && r.people.length ? h("ul", {class:"refer-list"}, r.people.slice(0, 12).map(p => h("li", null, h("span", {text:p.username ? "@" + p.username : "Setting up"}), h("span", {class:"meta", text:"joined " + ago(p.since)})))) : null,
-    h("p", {class:"meta", style:"margin:0", text:"Your discount is taken off your next payment by the TheCreatorHub team."}));
+    r && r.people && r.people.length ? h("ul", {class:"refer-list"}, r.people.slice(0, 12).map(p => h("li", null, h("span", {text:p.username ? "@" + p.username : "Setting up"}), h("span", {class:"meta", text:"joined " + ago(p.since)})))) : null);
 }
 function accountSection(){
   const l = loginInfo() || {};
