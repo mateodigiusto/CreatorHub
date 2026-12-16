@@ -11,9 +11,9 @@
   /* What is on the wall: finished work, each an 8-second silent clip with a clean first frame (media/wall).
      Seven columns, upright and wide in turn; the middle one is wide and holds the two James Staines clips either side of the name.
      To add a clip, drop NAME.mp4 and NAME.jpg in media/wall and put NAME in a column of the same shape. */
-  var COLS = [["w", ["w20", "w21", "w05", "w07", "w14", "w06"]], ["t", ["w03", "w17", "w13", "w16", "w18"]], ["w", ["w07", "w15", "w06", "w21", "w19", "w05"]], ["t", ["w02", "w04", "w16", "w11", "w01"]],
+  var COLS = [["w", ["w20", "w21", "w05", "w07", "w14", "w06"]], ["t", ["w03", "w17", "w13", "w16", "w18"]], ["w", ["w07", "w15", "w06", "w21", "w19", "w05"]], ["t", ["w02", "w04", "w11", "w16", "w01"]],
     ["w", ["w15", "w19", "w08", "w22", "w14", "w06"]],
-    ["t", ["w01", "w18", "w11", "w03", "w17"]], ["w", ["w21", "w05", "w20", "w15", "w07", "w19"]], ["t", ["w04", "w03", "w02", "w13", "w16"]], ["w", ["w06", "w07", "w15", "w20", "w14", "w05"]]];
+    ["t", ["w17", "w18", "w13", "w03", "w01"]], ["w", ["w21", "w05", "w20", "w15", "w07", "w19"]], ["t", ["w04", "w03", "w02", "w13", "w16"]], ["w", ["w06", "w07", "w15", "w20", "w14", "w05"]]];
 
   var css = "" +
     "#chi{position:fixed;inset:0;z-index:99999;background:#050506;overflow:hidden;color:#fff;font-family:inherit;transition:opacity .55s ease;touch-action:none;cursor:default}" +
