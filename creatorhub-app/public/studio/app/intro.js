@@ -9,16 +9,16 @@
   var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
   /* What is on the wall: finished work, each an 8-second silent clip with a clean first frame (media/wall).
-     shape: t = upright, w = wide. To add one, drop NAME.mp4 and NAME.jpg in media/wall and list it here. */
-  var ITEMS = [["w03", "t"], ["w05", "w"], ["w09", "t"], ["w02", "t"], ["w07", "w"], ["w11", "t"], ["w04", "t"], ["w06", "w"], ["w13", "t"], ["w01", "t"], ["w08", "w"], ["w10", "t"], ["w12", "t"]]
-    .map(function (x) { return {img:"../media/wall/" + x[0] + ".jpg", vid:"../media/wall/" + x[0] + ".mp4", shape:x[1]}; });
+     Seven columns, upright and wide in turn; the middle one is wide and holds the two James Staines clips either side of the name.
+     To add a clip, drop NAME.mp4 and NAME.jpg in media/wall and put NAME in a column of the same shape. */
+  var COLS = [["t", ["w03", "w17", "w13"]], ["w", ["w07", "w15", "w06"]], ["t", ["w02", "w04", "w16"]], ["w", ["w19", "w08", "w22", "w14"]], ["t", ["w01", "w18", "w11"]], ["w", ["w21", "w05", "w20"]], ["t", ["w04", "w03", "w02"]]];
 
   var css = "" +
     "#chi{position:fixed;inset:0;z-index:99999;background:#050506;overflow:hidden;color:#fff;font-family:inherit;transition:opacity .55s ease;touch-action:none;cursor:default}" +
     "#chi.out{opacity:0;pointer-events:none}" +
     "#chi .chi-stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}" +
     "#chi .chi-col{position:absolute;left:0;top:0;transform-style:preserve-3d;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}" +
-    "#chi .chi-t{position:relative;width:var(--w);border-radius:20px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
+    "#chi .chi-col.w .chi-t{width:var(--ww)}#chi .chi-t{position:relative;width:var(--w);border-radius:20px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
     "#chi .chi-t.w{aspect-ratio:16/9}#chi .chi-t.t{aspect-ratio:9/16}" +
     "#chi .chi-t:hover{filter:none;transform:scale(1.04);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 30px 80px rgba(0,0,0,.7)}" +
     "#chi .chi-t img,#chi .chi-t video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}" +
@@ -56,12 +56,8 @@
     if (document.getElementById("chi")) return;
     var st = el("style"); st.id = "chi-css"; st.textContent = css; document.head.appendChild(st);
     var root = el("div"); root.id = "chi"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "TheCreatorHub");
-    var stage = el("div", "chi-stage"); var cols = [], N = 7, c;
-    for (c = 0; c < N; c++) { var col = el("div", "chi-col"); stage.appendChild(col); cols.push(col); }
-    // deal the tiles out so every column ends up about as tall as the others
-    var tall = []; for (c = 0; c < N; c++) tall.push(0);
-    ITEMS.forEach(function (it) { var k = 0; for (var j = 1; j < N; j++) if (tall[j] < tall[k]) k = j; tall[k] += it.shape === "t" ? 16 / 9 : 9 / 16; cols[k].appendChild(tile(it)); });
-    for (c = 0; c < N; c++) { var n = 0; while (tall[c] < 4.6 && n < 8) { var q = (c * 4 + n * 5 + 6) % ITEMS.length, tries = 0; while (tries++ < ITEMS.length && cols[c].querySelector('img[src="' + ITEMS[q].img + '"]')) q = (q + 1) % ITEMS.length; var more = ITEMS[q]; tall[c] += more.shape === "t" ? 16 / 9 : 9 / 16; if (n % 2) cols[c].appendChild(tile(more)); else cols[c].insertBefore(tile(more), cols[c].firstChild); n++; } }
+    var stage = el("div", "chi-stage"); var cols = [], N = COLS.length, c;
+    for (c = 0; c < N; c++) { var col = el("div", "chi-col " + COLS[c][0]); COLS[c][1].forEach(function (n) { col.appendChild(tile({img:"../media/wall/" + n + ".jpg", vid:"../media/wall/" + n + ".mp4", shape:COLS[c][0]})); }); stage.appendChild(col); cols.push(col); }
     var mid = el("div", "chi-mid"); var name = el("h1", "chi-name"); name.appendChild(document.createTextNode("The")); name.appendChild(el("b", "", "Creator")); name.appendChild(document.createTextNode("Hub"));
     var go = el("button", "chi-go", "Log in"); go.type = "button"; go.id = "chi-go";
     mid.appendChild(name); mid.appendChild(go);
@@ -70,18 +66,21 @@
     root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around · rest on a tile to play it"));
     document.body.appendChild(root);
 
-    var W = 300, R = 1100, STEP = 20, mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
+    var W = 300, R = 1100, ANG = [], mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
     function size() {
-      var vw = innerWidth, vh = innerHeight; W = Math.max(210, Math.min(380, vw * 0.27)); R = Math.max(760, vw * 0.8); var P = R * 1.75;
-      root.style.perspective = P.toFixed(0) + "px"; root.style.setProperty("--w", W.toFixed(0) + "px"); root.style.setProperty("--gap", (W * 0.11).toFixed(0) + "px");
-      STEP = (W * 1.13 / R) * 180 / Math.PI;
-      for (var c = 0; c < N; c++) { cols[c].style.left = (-W / 2).toFixed(0) + "px"; cols[c].style.height = "0px"; }
+      var vw = innerWidth; W = Math.max(250, Math.min(560, vw * 0.36)); R = Math.max(900, vw * 1.5); var P = R * 1.75, gap = W * 0.1, mid = (N - 1) / 2, c;
+      root.style.perspective = P.toFixed(0) + "px"; root.style.setProperty("--w", W.toFixed(0) + "px"); root.style.setProperty("--ww", (W * 1.75).toFixed(0) + "px"); root.style.setProperty("--gap", gap.toFixed(0) + "px");
+      var wide = function (i) { return COLS[i][0] === "w" ? W * 1.75 : W; };
+      ANG[mid] = 0;
+      for (c = mid + 1; c < N; c++) ANG[c] = ANG[c - 1] + ((wide(c - 1) + wide(c)) / 2 + gap) / R * 180 / Math.PI;
+      for (c = mid - 1; c >= 0; c--) ANG[c] = ANG[c + 1] - ((wide(c + 1) + wide(c)) / 2 + gap) / R * 180 / Math.PI;
+      for (c = 0; c < N; c++) { cols[c].style.left = (-wide(c) / 2).toFixed(0) + "px"; cols[c].style.height = "0px"; }
       place();
     }
     function place() {
       var e = p * p * (3 - 2 * p);   // eased
-      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -14).toFixed(1) + "px) rotateX(" + (cy * 1.6).toFixed(2) + "deg) rotateY(" + (cx * 26).toFixed(2) + "deg)";
-      for (var c = 0; c < N; c++) { var off = c - (N - 1) / 2; cols[c].style.transform = "rotateY(" + (off * STEP * (1 + e * 0.9)).toFixed(2) + "deg) translateZ(" + (-R + (off === 0 ? e * -R : 0)).toFixed(1) + "px)"; cols[c].style.opacity = off === 0 ? String(Math.max(0, 1 - e * 2.2)) : "1"; }
+      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -14).toFixed(1) + "px) rotateX(" + (cy * 1.6).toFixed(2) + "deg) rotateY(" + (cx * 30).toFixed(2) + "deg)";
+      for (var c = 0; c < N; c++) { var off = c - (N - 1) / 2; cols[c].style.transform = "rotateY(" + (ANG[c] * (1 + e * 0.9)).toFixed(2) + "deg) translateZ(" + (-R + (off === 0 ? e * -R : 0)).toFixed(1) + "px)"; cols[c].style.opacity = off === 0 ? String(Math.max(0, 1 - e * 2.2)) : "1"; }
       mid.style.opacity = String(Math.max(0, 1 - e * 1.8)); mid.style.transform = "scale(" + (1 + e * 0.5).toFixed(3) + ")"; veil.style.opacity = mid.style.opacity;
     }
     function tick() {
