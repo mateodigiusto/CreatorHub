@@ -1342,6 +1342,20 @@ button.pb-style[aria-expanded="true"]{border-color:var(--ink-3)}
 .rep-why > div b{font-weight:600}
 .rep-why > div span{color:var(--ink-2)}
 .rep-why ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.ff-list,.rs-list{display:grid;gap:8px}
+.ff-row,.rs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line)}
+.ff-row .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-row b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-colors,.bk-fonts{display:grid;gap:8px}
+.bk-color,.bk-font{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bk-color input[type=color]{width:42px;height:42px;padding:0;border:1px solid var(--line-2);border-radius:10px;background:none;cursor:pointer;flex:none}
+.bk-color .in,.bk-font .in{flex:1;min-width:160px}
+.bk-color code{font-size:12.5px;color:var(--ink-2);min-width:68px}
+.bk-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bk-logo{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:repeating-conic-gradient(rgba(127,127,127,.18) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.bk-logo img,.bk-logo .none{display:grid;place-items:center;width:100%;height:110px;object-fit:contain;padding:12px}
+.bk-logo figcaption{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;font-size:12px;background:var(--panel);border-top:1px solid var(--line)}
+.bk-logo figcaption span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pb-effort{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pb-effort .lbl{font-size:13px;color:var(--ink-3)}
 .pb-effort .meta{flex:1;min-width:220px}
@@ -1393,7 +1407,11 @@ button.pb-st{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .pb-run .pb-go{margin-left:auto}
 .pb-run .err:not(:empty) + .pb-go{margin-left:0}
 .pb-note{margin:0;font-size:12px;color:var(--ink-3)}
-.pb-more > summary{cursor:pointer;font-size:13px;color:var(--ink-2);padding:4px 2px;width:max-content;max-width:100%}
+.pb-more{margin-top:14px;border:1px solid var(--line);border-radius:18px;padding:14px 18px;background:var(--glass-flat)}
+.pb-more > summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);padding:2px;list-style:none;display:flex;align-items:center;gap:8px}
+.pb-more > summary::-webkit-details-marker{display:none}
+.pb-more > summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(-45deg);transition:transform .2s;margin-left:2px}
+.pb-more[open] > summary::after{transform:rotate(45deg)}
 .pb-more > summary:hover{color:var(--ink)}
 .pb-more[open] > summary{margin-bottom:16px}
 .pb-more .ec-step + .ec-step{margin-top:20px}
@@ -2255,6 +2273,25 @@ function removeShared(col, id){ S.shared[col].delete(id); if (S.caps.db && S.can
 function canEdit(){ return S.mode === "live" || S.mode === "demo"; }
 function isDemo(){ return S.mode === "demo"; }
 
+/* The brand kit: a few colours, the fonts and the logos. Kept with the profile; the files live in the account's storage. */
+function brandKit(){ const k = (S.profile && S.profile.brandKit) || {}; return {colors:Array.isArray(k.colors) ? k.colors : [], fonts:Array.isArray(k.fonts) ? k.fonts : [], logos:Array.isArray(k.logos) ? k.logos : []}; }
+function brandSave(k){ setProfile({brandKit:{colors:k.colors.slice(0, 8), fonts:k.fonts.slice(0, 6), logos:k.logos.slice(0, 8)}}); }
+function brandLines(){
+  const k = brandKit(); const out = [];
+  if (k.colors.length) out.push("Brand colours: " + k.colors.map(c => (c.name ? c.name + " " : "") + c.hex).join(", ") + ". Use these for accents, highlights and graphics, never other colours for brand elements.");
+  if (k.fonts.length) out.push("Brand fonts: " + k.fonts.map(x => (x.role || "Text") + ": " + x.name).join("; ") + ".");
+  if (k.logos.length) out.push("Brand logos on file: " + k.logos.map(l => l.name).join(", ") + ".");
+  return out;
+}
+/* For one edit: the brand files as links the editor can download (they last a day). */
+async function brandFilesBlock(){
+  const k = brandKit(); const files = [...k.logos.map(l => ({what:"Logo", name:l.name, path:l.path})), ...k.fonts.filter(x => x.path).map(x => ({what:"Font for " + (x.role || "text"), name:x.name, path:x.path}))].filter(x => x.path).slice(0, 8);
+  if (!files.length) return "";
+  try { const r = await brainPost("brand_links", {paths:files.map(x => x.path)}); const links = r.links || {};
+    const rows = files.filter(x => links[x.path]).map(x => "- " + x.what + " “" + x.name + "”: " + links[x.path]);
+    return rows.length ? "\nBRAND FILES (download the ones you use into the work folder first; install a font before rendering with it)\n" + rows.join("\n") : ""; }
+  catch (e){ return ""; }
+}
 function profileBlock(){
   const p = S.profile || {};
   const es = p.editingStyle ? styleById(p.editingStyle) : null;
@@ -2265,6 +2302,7 @@ function profileBlock(){
     p.summary ? "In short: " + p.summary : "",
     p.bio ? "Their bio: " + String(p.bio).slice(0, 300) : "",
     "Niche: " + (p.niche || "not set"),
+    ...brandLines(),
     "Audience: " + (p.audience || "not set"),
     "What the content sells / goal: " + (p.offer || "not set") + (p.goal ? " (goal: " + ((GOALS.find(g => g[0] === p.goal) || [])[1] || p.goal) + ")" : ""),
     p.goalDetail ? "What winning looks like to them in 90 days: " + p.goalDetail : "",
@@ -2397,7 +2435,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -3868,6 +3906,7 @@ function finalBrief(d){ return d.finalEdited && d.final.trim() ? d.final.trim() 
 function refreshBrief(){ const d = EDJ.draft; const el = $("#ec-final-view"); if (d && el && !d.finalEdited) el.textContent = buildBrief(d); }
 function briefStep(d){
   const ex = new Set(draftExtras(d));
+  const basics = h("div", {class:"seg extras", role:"group", "aria-label":"The cut"}, [["cut", "Cut the pauses", d.cut !== false, () => { d.cut = d.cut === false; }], ["reels", "Make several reels from it", !!d.reels, () => { d.reels = !d.reels; }]].map(([k, l, on, flip]) => h("button", {type:"button", "data-extra":k, "aria-pressed":String(on), onclick:() => { flip(); edRedraw(); }}, l)));
   const toggles = h("div", {class:"seg extras", role:"group", "aria-label":"What to add"}, EXTRAS.map(([k, l]) => h("button", {type:"button", "data-extra":k, "aria-pressed":String(ex.has(k)), onclick:() => { const s = new Set(draftExtras(d)); s.has(k) ? s.delete(k) : s.add(k); d.extras = EXTRAS.map(x => x[0]).filter(x => s.has(x)); edRedraw(); }}, l)));
   const allRich = RICH.every(k => ex.has(k));
   const richer = btn(allRich ? "Rich already" : "Make it richer", {class:"btn sm", id:"ec-richer", disabled:allRich, onclick:() => { d.extras = EXTRAS.map(x => x[0]).filter(x => ex.has(x) || RICH.includes(x)); edRedraw(); }}, "wand");
@@ -3876,9 +3915,9 @@ function briefStep(d){
     : h("pre", {class:"brief-out", id:"ec-final-view", tabindex:"0", "aria-label":"Your brief"}, buildBrief(d));
   if (d.finalEdited) view.value = d.final;
   // The written brief is the AI's working paper. It stays out of the way unless the creator asks to see or change it.
-  if (!d.finalEdited && !EDJ.briefOpen) return [h("div", {class:"toolbar"}, toggles, richer),
+  if (!d.finalEdited && !EDJ.briefOpen) return [basics, h("div", {class:"toolbar"}, toggles, richer),
     h("div", {class:"toolbar"}, btn("See the full brief", {class:"btn sm ghost", id:"ec-see-brief", onclick:() => { EDJ.briefOpen = true; edRedraw(); }}, "file"))];
-  return [h("div", {class:"toolbar"}, toggles, richer),
+  return [basics, h("div", {class:"toolbar"}, toggles, richer),
     view,
     h("div", {class:"toolbar"}, d.finalEdited ? null : btn("Hide the brief", {class:"btn sm ghost", id:"ec-hide-brief", onclick:() => { EDJ.briefOpen = false; edRedraw(); }}), d.finalEdited
         ? btn("Rebuild from my choices", {class:"btn sm ghost", id:"ec-rebuild", onclick:() => { d.finalEdited = false; d.final = ""; edRedraw(); }}, "refresh")
@@ -3894,7 +3933,7 @@ Views.editor = {
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
       BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
-      pageHead("Auto editor", cloudReady() ? "Add your clips, say what you want, pick a style. The edit is done for you and the finished video comes back here." : "Say what you want, pick a style, and the AI edits it on your computer with HyperFrames or in Premiere Pro. Your footage never leaves your machine.", [btn("Ask AI", {class:"btn ghost", id:"ed-ask", onclick:() => go("help")}, "message")]),
+      pageHead("Auto editor", ""),
       finalsSection(), editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
@@ -4020,7 +4059,6 @@ function composer(){
     h("div", {class:"pb-effort"}, h("span", {class:"lbl", id:"ec-effort-l", text:"Effort"}),
       h("div", {class:"seg", role:"group", "aria-labelledby":"ec-effort-l"}, EFFORTS.map(([id, name]) => h("button", {type:"button", "data-effort":id, "aria-pressed":String(effortId(d.effort) === id), onclick:() => { d.effort = id; if (S.profile) setProfile({effort:id}); edRedraw(); }}, name))),
       h("span", {class:"meta", id:"ec-effort-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
-    chips,
     h("div", {class:"pb-run"}, ai, h("span", {class:"err", id:"ec-err", "aria-live":"polite", text:EDJ.err}),
       h("button", {type:"button", class:"pb-go", id:"ec-go", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? (EDJ.polishing ? "Writing up your brief…" : EDJ.up ? "Uploading " + EDJ.up.pct + "%" : "Sending…") : "Run it", EDJ.sending ? null : icon("play"))));
   box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); }); box.addEventListener("dragleave", e => { if (!box.contains(e.relatedTarget)) box.classList.remove("over"); });
@@ -4075,7 +4113,7 @@ async function runEdit(){
   try {
     let sources = lite(d.sources);
     if (cloud) sources = await uploadClips(d.sources);
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(dd), engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock()}}, {images:d.shots, small:true});
+    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(dd), engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock() + await brandFilesBlock()}}, {images:d.shots, small:true});
     const job = r.job;
     upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name:title, brief:d.brief.trim(), briefSent:sent, styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
     EDJ.draft = newDraft(); EDJ.draft.styleId = st.id; EDJ.draft.engine = d.engine; EDJ.draft.effort = effortId(d.effort);
@@ -5304,7 +5342,7 @@ function renderCompetitor(root, c){
     h("div", {class:"grid2", style:"grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)"},
       h("div", {class:"stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Posts"}), h("span", {class:"muted small", text:posts.length + ""}), h("span", {style:"flex:1"}), h("select", {class:"ctl", style:"height:30px", "aria-label":"Sort", onchange:e => { CP.sort = e.target.value; render(); }, value:CP.sort}, opt("views", "Most views"), opt("date", "Newest")), btn("Add by hand", {class:"btn sm ghost", onclick:() => addPostsModal(c.id)}, "plus")),
         posts.length ? h("div", {class:"tbl-wrap"}, h("table", {class:"tbl"}, h("thead", null, h("tr", null, h("th", {text:"Post"}), h("th", {text:"Hook type"}), h("th", {class:"num", text:"Views"}), h("th", {class:"num", text:"Likes"}), h("th", {class:"num", text:"Comments"}), h("th", {text:"CTA"}), h("th", {text:"Date"}), h("th"))),
-          h("tbody", null, posts.map(p => h("tr", null, h("td", null, h("b", {text:p.title}), p.hook && p.hook !== p.title ? h("div", {class:"small", text:"Opens with: “" + p.hook + "”"}) : null, p.notes ? h("div", {class:"muted small", text:p.notes}) : null, p.url ? h("a", {class:"small", href:p.url, target:"_blank", rel:"noopener noreferrer", text:"Open ↗"}) : null), h("td", null, h("span", {class:"muted small", text:p.type || ""}), h("div", {text:p.hookType || "—"})), h("td", {class:"num", text:compact(p.views)}), h("td", {class:"num", text:compact(p.likes)}), h("td", {class:"num", text:compact(p.comments)}), h("td", {text:p.cta || ""}), h("td", {text:p.date ? fmtD(p.date, {day:"numeric", month:"short"}) : ""}),
+          h("tbody", null, posts.map(p => h("tr", null, h("td", null, h("b", {text:p.title}), p.hook && p.hook !== p.title ? h("div", {class:"small", text:"Opens with: “" + p.hook + "”"}) : null, p.notes ? h("div", {class:"muted small", text:p.notes}) : null, p.url ? h("a", {class:"small", href:p.url, target:"_blank", rel:"noopener noreferrer", text:"Open ↗"}) : null, (p.type || "Reel") === "Reel" ? h("div", null, btn("Create a trial reel", {class:"btn sm ghost", onclick:() => trialReel({...p, who:c.name || c.handle || ""})}, "wand")) : null), h("td", null, h("span", {class:"muted small", text:p.type || ""}), h("div", {text:p.hookType || "—"})), h("td", {class:"num", text:compact(p.views)}), h("td", {class:"num", text:compact(p.likes)}), h("td", {class:"num", text:compact(p.comments)}), h("td", {text:p.cta || ""}), h("td", {text:p.date ? fmtD(p.date, {day:"numeric", month:"short"}) : ""}),
             h("td", null, btn("", {class:"btn icon sm ghost", "aria-label":"Remove post", onclick:() => upsert("competitors", c.id, {posts:(c.posts || []).filter(x => x.id !== p.id)})}, "close"))))))) :
           h("div", {class:"empty", style:"max-width:none"}, h("p", {text:"No posts yet. Press Read their Instagram and their posts, with the numbers, are read for you."}), h("div", {class:"toolbar"}, btn(reading ? "Reading their Instagram…" : "Read their Instagram", {class:"btn primary", disabled:!!CP.reading || !igReady(), onclick:() => readCompetitor(c.id)}, reading ? null : "instagram")))),
       h("div", {class:"stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Analysis"}), an ? h("span", {class:"muted small", text:fmtStamp(an.at)}) : null),
@@ -5909,7 +5947,7 @@ Views.brain = {
    Everything the team gathers for a creator lives here, one workspace document per item (collection "assets"), so the creator,
    the team and the AI all work from the same list. Clips carry a status, and a clip can be sent to the Planner in one click. */
 const LB = {q:"", cat:"", status:"", doc:null};
-const LIB_TABS = [["footage", "Footage"], ["clips", "Clips"], ["music", "Music"], ["reels", "Reels studied"], ["docs", "Docs"]];
+const LIB_TABS = [["footage", "Footage"], ["clips", "Clips"], ["music", "Music"], ["reels", "Research"], ["docs", "Docs"], ["brand", "Brand kit"]];
 const LIB_KIND = {footage:"footage", clips:"clip", music:"music", reels:"reel", docs:"doc"};
 const CLIP_STATES = [["candidate", "Candidate"], ["approved", "Approved"], ["editing", "Editing"], ["review", "In review"], ["posted", "Posted"], ["rejected", "Not using"]];
 function libItems(kind){ return listCol("assets").filter(a => a.kind === kind).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.title || "").localeCompare(String(b.title || ""))); }
@@ -5933,21 +5971,43 @@ Views.library = {
   update(root){
     if (!LIB_TABS.some(t => t[0] === S.ui.libTab)) S.ui.libTab = "footage";
     const all = listCol("assets"); const tab = S.ui.libTab;
-    const count = k => all.filter(a => a.kind === LIB_KIND[k]).length;
-    const head = pageHead("Library", "The footage, clips, music, reels and documents behind your content. Your team adds to it, and every edit, script and plan can start from here.", [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab])}, "plus")]);
+    const kit = brandKit(); const count = k => k === "brand" ? kit.colors.length + kit.fonts.length + kit.logos.length : k === "reels" ? all.filter(a => a.kind === "reel").length + researchReels().length : all.filter(a => a.kind === LIB_KIND[k]).length;
+    const head = pageHead("Library", "The footage, clips, music, reels and documents behind your content. Your team adds to it, and every edit, script and plan can start from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
     const tabs = h("div", {class:"tabs", role:"tablist"}, LIB_TABS.map(([id, l]) => h("button", {type:"button", role:"tab", "aria-selected":String(tab === id), onclick:() => { if (S.ui.libTab !== id){ S.ui.libTab = id; LB.q = ""; LB.cat = ""; LB.status = ""; } render(); }}, l, h("span", {class:"muted", style:"margin-left:6px;font-size:12px", text:String(count(id))}))));
-    if (!all.length){
-      root.replaceChildren(head, emptyState("Your library is empty", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
+    if (!all.length && tab !== "brand" && tab !== "reels" && tab !== "footage"){
+      root.replaceChildren(head, tabs, emptyState("Your library is empty", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
         [["Footage", "B-roll and raw takes, described so they are easy to find."], ["Clips", "Moments from long videos worth posting, with a status."], ["Music and docs", "Tracks you use, briefs and brand documents."]]));
       return;
     }
-    const body = tab === "clips" ? libClips() : tab === "music" ? libMusic() : tab === "reels" ? libReels() : tab === "docs" ? libDocs() : libFootage();
+    const body = tab === "brand" ? libBrand() : tab === "clips" ? libClips() : tab === "music" ? libMusic() : tab === "reels" ? libReels() : tab === "docs" ? libDocs() : libFootage();
     root.replaceChildren(head, tabs, body);
   }
 };
+/* Where the creator's footage lives: a Google Drive or Frame.io folder, or a folder on their computer. The editor starts from here. */
+function footageFolders(){ const l = S.profile && S.profile.footageFolders; return Array.isArray(l) ? l.filter(x => x && x.where) : []; }
+function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
+function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
+function folderForm(){
+  const n = h("input", {id:"ff-name", class:"in", placeholder:"B-roll, Raw takes, Podcast…", maxlength:"60"}); const w = h("input", {id:"ff-where", class:"in", placeholder:"https://drive.google.com/drive/folders/…  or  ~/Movies/My footage"}); const err = h("span", {class:"err grow"});
+  openModal({title:"Add a footage folder", body:h("div", {class:"modal-b stack-s"}, h("p", {class:"prose", text:"Paste the link to the folder where your footage lives, or the path of a folder on your computer. Every edit can then start from it with one press."}), fld("Name", n, "ff-name"), fld("Folder link or path", w, "ff-where", "A Google Drive or Dropbox folder must be shared with “anyone with the link”. Frame.io links open for you to look at, but the editor cannot download from them yet.")),
+    actions:[err, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Add folder", {class:"btn primary", onclick:() => {
+      const where = w.value.trim(); if (!where){ err.textContent = "Paste the folder link or path."; return; }
+      if (!S.profile){ err.textContent = "Set up your workspace first."; return; }
+      setProfile({footageFolders:[...footageFolders(), {id:uid("ff"), name:(n.value.trim() || folderKind(where)).slice(0, 60), where:where.slice(0, 500)}].slice(0, 12)}); closeLayer(); toast("Folder added"); }})]});
+}
+function foldersCard(){
+  const l = footageFolders();
+  return h("div", {class:"card stack-s", id:"lb-folders"}, h("div", {class:"card-h"}, h("h3", {text:"Your footage folders"}), h("span", {class:"grow"}), btn("Add a folder", {class:"btn sm", id:"ff-add", onclick:folderForm}, "plus")),
+    l.length ? h("div", {class:"ff-list"}, l.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:folderKind(x.where) + " · " + x.where})),
+        /^https?:\/\//.test(x.where) ? h("a", {class:"btn sm ghost", href:x.where, target:"_blank", rel:"noopener noreferrer", text:"Open ↗"}) : null,
+        btn("Edit from this", {class:"btn sm primary", onclick:() => useFolder(x)}, "play"),
+        btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + x.name, onclick:() => setProfile({footageFolders:footageFolders().filter(y => y.id !== x.id)})}, "close"))))
+      : h("p", {class:"meta", style:"margin:0", text:"Add the Google Drive or Frame.io folder your footage is in, or a folder on your computer. Edits then start from it with one press."}));
+}
 function libFootage(){
   const list = libItems("footage"); const shown = libApply(list, "category");
-  return h("div", {class:"stack-s"}, libFilters(list, "category", "Categories"),
+  if (!list.length) return h("div", {class:"stack-s"}, foldersCard(), h("p", {class:"muted", text:"No single clips described yet. Press Add to describe one, or just use a folder above."}));
+  return h("div", {class:"stack-s"}, foldersCard(), libFilters(list, "category", "Categories"),
     shown.length ? h("div", {class:"lb-grid"}, shown.map(a => h("button", {type:"button", class:"lb-card", onclick:() => libOpen(a)}, libThumb(a),
       h("div", {class:"lb-c"}, h("b", {text:a.title}), h("div", {class:"m"}, a.category ? h("span", {text:a.category}) : null, a.duration ? h("span", {text:libDur(a.duration)}) : null, a.orientation ? h("span", {text:a.orientation}) : null),
         a.description ? h("p", {text:a.description}) : null)))) : h("p", {class:"muted", text:"Nothing matches that."}));
@@ -5969,9 +6029,30 @@ function libMusic(){
       h("tbody", null, shown.map(a => h("tr", {class:"lb-tr", onclick:() => libOpen(a)}, h("td", null, h("b", {text:a.title}), a.artist ? h("div", {class:"small muted", text:a.artist}) : null), h("td", {class:"small", text:a.mood || ""}), h("td", {class:"small", text:a.energy || ""}),
         h("td", {class:"num", text:a.timesUsed ? String(a.timesUsed) : ""}), h("td", {class:"num", text:a.medianViews ? compact(a.medianViews) : ""}), h("td", {class:"small", text:a.licensing || ""})))))) : h("p", {class:"muted", text:"Nothing matches that."}));
 }
+/* The best reels read from the creator's competitors, most viewed first. */
+function researchReels(){
+  const out = []; for (const c of listCol("competitors")) for (const p of (c.posts || [])) if (p && p.title && (p.type || "Reel") === "Reel") out.push({...p, who:c.name || c.handle || "", why:((c.analysis && c.analysis.working) || []).filter(w => w.post === p.title || w.hook === p.hook || w.hook === p.title).map(w => w.why)[0] || ""});
+  return out.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)).slice(0, 24);
+}
+/* A trial reel: a new edit that copies how one reel is made, with the creator's own footage and words. */
+function trialReel(r){
+  const d = EDJ.draft = newDraft();
+  if (r.url) addSources(d.insp, r.url);
+  const f = footageFolders()[0]; if (f) addSources(d.sources, f.where);
+  d.reels = false; d.format = "9:16";
+  d.brief = ["Make a trial reel in the style of the reel I linked" + (r.who ? " (from " + r.who + ")" : "") + ": the same pacing, structure, caption style and kind of graphics, with my own footage and my own words. Never use their footage, their words or their face.",
+    r.hook ? "How theirs opens: “" + String(r.hook).slice(0, 200) + "”. Open mine on my strongest line in the same way." : "", r.structure ? "Their structure: " + String(r.structure).slice(0, 400) : "", r.editing ? "Their editing: " + String(r.editing).slice(0, 400) : "", r.why ? "Why theirs works: " + String(r.why).slice(0, 400) : ""].filter(Boolean).join("\n");
+  closeAllLayers(); go("editor"); toast(f ? "Trial reel set up with your “" + f.name + "” folder. Check it and press Run it." : "Trial reel set up. Add your footage and press Run it.");
+}
 function libReels(){
   const list = libItems("reel"); const shown = libApply(list, "pillar").sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
-  return h("div", {class:"stack-s"}, h("p", {class:"prose small", text:"Reels studied one by one: the hook, the structure, why each one worked and how to make another like it. Views and likes are the public counts on the day they were read."}), libFilters(list, "pillar", "Pillars"),
+  const theirs = researchReels();
+  const comp = h("div", {class:"card stack-s", id:"lb-research"}, h("div", {class:"card-h"}, h("h3", {text:"What your competitors are posting"}), h("span", {class:"muted small grow", text:theirs.length ? "their most viewed reels" : ""}), btn(listCol("competitors").length ? "Update" : "Add competitors", {class:"btn sm", onclick:() => go(listCol("competitors").length ? "reports" : "competitors", listCol("competitors").length ? undefined : {competitor:null})}, "refresh")),
+    theirs.length ? h("div", {class:"rs-list"}, theirs.map(r => h("div", {class:"rs-row"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:r.title}), h("div", {class:"meta", text:[r.who, r.views != null ? compact(r.views) + " views" : "", r.hookType, r.date ? fmtD(r.date, {day:"numeric", month:"short"}) : ""].filter(Boolean).join(" · ")}), r.why ? h("div", {class:"small", style:"color:var(--ink-2)", text:r.why}) : null),
+        r.url ? h("a", {class:"btn sm ghost", href:r.url, target:"_blank", rel:"noopener noreferrer", text:"Watch ↗"}) : null, btn("Create a trial reel", {class:"btn sm primary", onclick:() => trialReel(r)}, "wand"))))
+      : h("p", {class:"meta", style:"margin:0", text:listCol("competitors").length ? "Nothing read from your competitors yet. Press Update: it reads their best recent reels and works out why they work." : "Add the accounts you watch on Competitors. Their best reels show up here, each with a button that makes your own version from your footage."}));
+  if (!list.length) return h("div", {class:"stack-s"}, comp);
+  return h("div", {class:"stack-s"}, comp, h("p", {class:"prose small", text:"Reels studied one by one: the hook, the structure, why each one worked and how to make another like it. Views and likes are the public counts on the day they were read."}), libFilters(list, "pillar", "Pillars"),
     shown.length ? h("div", {class:"lb-grid tall"}, shown.map(a => h("button", {type:"button", class:"lb-card", onclick:() => libOpen(a)}, libThumb(a, "lb-th tall"),
       h("div", {class:"lb-c"}, h("b", {text:a.title}), h("div", {class:"m"}, a.views ? h("span", {text:compact(a.views) + " views"}) : h("span", {text:"views unknown"}), a.pillar ? h("span", {text:a.pillar}) : null), a.why ? h("p", {text:a.why}) : null)))) : h("p", {class:"muted", text:"Nothing matches that."}));
 }
@@ -6021,6 +6102,7 @@ function libOpen(a){
     status = h("select", {class:"ctl", "aria-label":"Clip status", onchange:e => { upsert("assets", a.id, {status:e.target.value}); toast("Clip marked " + (CLIP_STATES.find(s => s[0] === e.target.value) || [])[1]); }}, CLIP_STATES.map(s => opt(s[0], s[1])));
     status.value = a.status || "candidate";
   }
+  const trial = a.kind === "reel" ? btn("Create a trial reel", {class:"btn primary", id:"lb-trial", onclick:() => trialReel(a)}, "wand") : null;
   const plan = a.kind === "clip" ? btn(a.itemId && getDoc("items", a.itemId) ? "Open in Planner" : "Send to Planner", {class:"btn primary", onclick:() => {
     let id = a.itemId && getDoc("items", a.itemId) ? a.itemId : null;
     if (!id){ id = uid("it"); upsert("items", id, {title:a.title, type:"Reel", platform:"Instagram", stage:"edit", due:"", hookType:"", cta:"", notes:[a.hook ? "Hook: “" + a.hook + "”" : "", a.original ? "From: " + a.original + (a.start ? " " + a.start + "–" + a.end : "") : "", a.style ? "Style: " + a.style : "", a.broll ? "B-roll: " + a.broll : ""].filter(Boolean).join("\n"), clipId:a.id});
@@ -6033,7 +6115,50 @@ function libOpen(a){
     h("div", {class:"lb-kvs"}, kv.filter(Boolean)),
     status ? h("div", {class:"f"}, h("label", {text:"Status"}), status) : null,
     links.length ? h("div", {class:"toolbar"}, links) : null),
-    actions:[btn("Edit", {class:"btn ghost", onclick:() => { closeLayer(); libEdit(a.id); }}, "pen"), h("span", {class:"grow"}), btn("Close", {class:"btn ghost", onclick:() => closeLayer()}), plan]});
+    actions:[btn("Edit", {class:"btn ghost", onclick:() => { closeLayer(); libEdit(a.id); }}, "pen"), h("span", {class:"grow"}), btn("Close", {class:"btn ghost", onclick:() => closeLayer()}), plan, trial]});
+}
+/* ---------- Brand kit ---------- */
+const BK = {busy:"", links:{}, linksFor:""};
+async function brandUpload(file, kind){
+  if (!file) return; if (!S.profile){ toast("Set up your workspace first."); return; }
+  const okLogo = /\.(png|jpe?g|webp|svg)$/i.test(file.name), okFont = /\.(ttf|otf|woff2?)$/i.test(file.name);
+  if (kind === "logo" ? !okLogo : !okFont){ toast(kind === "logo" ? "Logos are PNG, JPG, WebP or SVG." : "Fonts are TTF, OTF or WOFF."); return; }
+  if (file.size > 8 * 1048576){ toast("That file is too large. Keep it under 8 MB."); return; }
+  BK.busy = "Saving " + file.name + "…"; render();
+  try {
+    const r = await brainPost("brand_url", {name:file.name, size:file.size}); await putFile(r.url, file, () => {});
+    const k = brandKit(); const name = file.name.replace(/\.[A-Za-z0-9]+$/, "").slice(0, 60);
+    if (kind === "logo") k.logos.push({id:uid("lg"), name, path:r.path}); else k.fonts.push({id:uid("fn"), role:k.fonts.length ? "Body" : "Headings", name, path:r.path});
+    brandSave(k); BK.linksFor = ""; toast(kind === "logo" ? "Logo saved" : "Font saved");
+  } catch (e){ toast((e && e.message) || claudeCopy(e) || "That did not save. Try again."); }
+  finally { BK.busy = ""; render(); }
+}
+async function brandLinks(){
+  const paths = brandKit().logos.map(l => l.path).filter(Boolean); const key = paths.join("|"); if (!paths.length || BK.linksFor === key) return; BK.linksFor = key;
+  try { const r = await brainPost("brand_links", {paths}); BK.links = r.links || {}; scheduleRender(); } catch (e){}
+}
+function brandDrop(kind, id){
+  const k = brandKit(); const list = kind === "logo" ? k.logos : kind === "font" ? k.fonts : k.colors; const i = list.findIndex(x => x.id === id); if (i < 0) return;
+  const gone = list.splice(i, 1)[0]; brandSave(k); if (gone && gone.path) brainPost("brand_delete", {paths:[gone.path]}).catch(() => {});
+}
+function libBrand(){
+  const k = brandKit(); brandLinks();
+  const pick = (kind, accept, id) => { const inp = h("input", {type:"file", accept, hidden:true, id, onchange:e => { const fl = e.target.files && e.target.files[0]; e.target.value = ""; brandUpload(fl, kind); }}); return inp; };
+  const logoIn = pick("logo", ".png,.jpg,.jpeg,.webp,.svg", "bk-logo-in"), fontIn = pick("font", ".ttf,.otf,.woff,.woff2", "bk-font-in");
+  const colors = h("div", {class:"card stack-s", id:"bk-colors"}, h("div", {class:"card-h"}, h("h3", {text:"Colours"}), h("span", {class:"grow"}), btn("Add a colour", {class:"btn sm", id:"bk-color-add", disabled:k.colors.length >= 8, onclick:() => { k.colors.push({id:uid("cl"), name:"", hex:"#FFFFFF"}); brandSave(k); }}, "plus")),
+    k.colors.length ? h("div", {class:"bk-colors"}, k.colors.map(c => h("div", {class:"bk-color"},
+        h("input", {type:"color", value:/^#[0-9a-fA-F]{6}$/.test(c.hex) ? c.hex : "#ffffff", "aria-label":"Colour " + (c.name || c.hex), onchange:e => { c.hex = e.target.value.toUpperCase(); brandSave(k); }}),
+        bindText(h("input", {class:"in", value:c.name || "", placeholder:"Name, like Accent", maxlength:"30", "aria-label":"Name of this colour"}), v => { c.name = v.trim(); brandSave(k); }, 500),
+        h("code", {text:c.hex}), btn("", {class:"btn sm ghost icon", "aria-label":"Remove this colour", onclick:() => brandDrop("color", c.id)}, "close"))))
+      : h("p", {class:"meta", style:"margin:0", text:"Add your two or three brand colours. Captions, highlights and graphics use them."}));
+  const fonts = h("div", {class:"card stack-s", id:"bk-fonts"}, h("div", {class:"card-h"}, h("h3", {text:"Fonts"}), h("span", {class:"grow"}), fontIn, btn("Upload a font", {class:"btn sm", onclick:() => fontIn.click()}, "upload"), btn("Add by name", {class:"btn sm ghost", disabled:k.fonts.length >= 6, onclick:() => { k.fonts.push({id:uid("fn"), role:k.fonts.length ? "Body" : "Headings", name:""}); brandSave(k); }}, "plus")),
+    k.fonts.length ? h("div", {class:"bk-fonts"}, k.fonts.map(x => { const role = h("select", {class:"ctl", "aria-label":"What this font is for", onchange:e => { x.role = e.target.value; brandSave(k); }}, ["Headings", "Body", "Captions"].map(r => opt(r, r))); role.value = x.role || "Headings";
+        return h("div", {class:"bk-font"}, role, bindText(h("input", {class:"in", value:x.name || "", placeholder:"Font name, like Inter or Playfair Display", maxlength:"60", "aria-label":"Font name"}), v => { x.name = v.trim(); brandSave(k); }, 500), h("span", {class:"meta", text:x.path ? "file uploaded" : "by name"}), btn("", {class:"btn sm ghost icon", "aria-label":"Remove this font", onclick:() => brandDrop("font", x.id)}, "close")); }))
+      : h("p", {class:"meta", style:"margin:0", text:"Upload your font files, or just type the font's name if it is a common one."}));
+  const logos = h("div", {class:"card stack-s", id:"bk-logos"}, h("div", {class:"card-h"}, h("h3", {text:"Logos"}), h("span", {class:"grow"}), logoIn, btn("Upload a logo", {class:"btn sm", disabled:k.logos.length >= 8, onclick:() => logoIn.click()}, "upload")),
+    k.logos.length ? h("div", {class:"bk-logos"}, k.logos.map(l => h("figure", {class:"bk-logo"}, BK.links[l.path] ? h("img", {src:BK.links[l.path], alt:l.name, loading:"lazy"}) : h("span", {class:"none"}, icon("image")), h("figcaption", null, h("span", {text:l.name}), btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + l.name, onclick:() => brandDrop("logo", l.id)}, "close")))))
+      : h("p", {class:"meta", style:"margin:0", text:"Upload your logo, ideally a PNG or SVG with a see-through background. Add a light and a dark version if you have both."}));
+  return h("div", {class:"stack-s", id:"lb-brand"}, h("p", {class:"prose small", text:"Your colours, fonts and logos, saved once. Every edit, carousel and story is told to use them."}), BK.busy ? h("p", {class:"meta", text:BK.busy}) : null, colors, fonts, logos);
 }
 function libEdit(id, kind){
   const a = id ? getDoc("assets", id) : {kind:kind || "footage", title:""};
