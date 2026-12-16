@@ -4050,7 +4050,7 @@ Views.home = {
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
-      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% of every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
+      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% from every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -7108,15 +7108,15 @@ const REF = {data:null, busy:false, err:""};
 async function refLoad(){ return refLoad1(); }
 async function refLoad1(){
   if (REF.busy || !signedIn()) return; REF.busy = true; REF.err = "";
-  try { REF.data = await brainPost("ref_info", {}); setPref("refEarn", REF.data.mode === "earn"); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
+  try { REF.data = await brainPost("ref_info", {}); setPref("refEarn", REF.data.mode !== "save"); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
   finally { REF.busy = false; scheduleRender(); }
 }
 /* Steps from full price to free, filled as people join. */
-function refEarn(){ if (!REF.data && !REF.busy && !REF.err && signedIn()) refLoad(); return REF.data ? REF.data.mode === "earn" : pref("refEarn", false) === true; }
+function refEarn(){ if (!REF.data && !REF.busy && !REF.err && signedIn()) refLoad(); return REF.data ? REF.data.mode !== "save" : pref("refEarn", true) !== false; }
 function referMeter(r){
-  if (r && r.mode === "earn") return h("div", {class:"rf-meter", role:"img", "aria-label":"You earn " + (r.percent || 20) + " percent"},
-    h("div", {class:"rf-big"}, h("b", {text:(r.percent || 20) + "%"}), h("span", {text:"of what every creator you bring pays, paid to you"})),
-    h("div", {class:"rf-ends"}, h("span", {text:r.joined === 1 ? "1 creator joined through your link" : (r.joined || 0) + " creators joined through your link"}), h("span", {text:"Every month they stay"})));
+  if (!r || r.mode !== "save") return h("div", {class:"rf-meter", role:"img", "aria-label":"You earn " + ((r && r.percent) || 20) + " percent"},
+    h("div", {class:"rf-big"}, h("b", {text:((r && r.percent) || 20) + "%"}), h("span", {text:"of what every creator you bring pays, paid to you"})),
+    h("div", {class:"rf-ends"}, h("span", {text:r && r.joined === 1 ? "1 creator joined through your link" : ((r && r.joined) || 0) + " creators joined through your link"}), h("span", {text:"Every month they stay"})));
   return referMeterSave(r);
 }
 function referMeterSave(r){
@@ -7131,7 +7131,7 @@ function referSection(){
   const pct = (r && r.percent) || 20, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
   return h("div", {class:"card stack", style:"gap:16px", id:"refer-card"},
     referMeter(r),
-    h("p", {class:"prose", style:"margin:0", text:r && r.mode === "earn" ? "Share your link. It opens TheCreatorHub, where they can look around and book a call. For every creator who joins through it, you are paid " + pct + "% of what they pay, for as long as they stay. It is counted for you." : "Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
+    h("p", {class:"prose", style:"margin:0", text:!r || r.mode !== "save" ? "Share your link. It opens TheCreatorHub, where they can look around and book a call. For every creator who joins through it, you are paid " + pct + "% of what they pay, for as long as they stay. It is counted for you." : "Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
     r ? copyBox("ref", "Your link", r.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Loading your link…"}),
     r ? h("div", {class:"toolbar"}, h("span", {class:"meta grow", id:"refer-n", text:r.joined === 1 ? "1 creator has joined through your link." : r.joined + " creators have joined through your link."}),
       navigator.share ? btn("Share", {class:"btn sm primary", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content:", url:r.link}).catch(() => {}); }}, "send") : null,
