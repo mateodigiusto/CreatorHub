@@ -2234,6 +2234,26 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .hm-folders{display:grid;gap:10px}
 @media (max-width:560px){.fd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.fd,.fd-p{transition:none}.fdt:hover .fd{transform:none}}
+
+.bld-view{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+.bld-view.wide{grid-template-columns:minmax(240px,420px) minmax(0,1fr)}
+.bld-screen{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line-2)}
+.bld-screen.wide{aspect-ratio:16/9}
+.bld-screen img{width:100%;height:100%;object-fit:contain;display:block;animation:bld-in .35s ease}
+.bld-screen.empty{background:linear-gradient(110deg,rgba(255,255,255,.03) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.03) 70%);background-size:220% 100%;animation:bld-scan 2.2s linear infinite}
+.bld-wait{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:14px;font-size:13px;color:var(--ink-2)}
+.bld-tag{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:4px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:rgba(0,0,0,.6);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bld-side{display:grid;gap:12px;min-width:0;align-content:start}
+.bld-now{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.bld-strip{display:flex;gap:8px;flex-wrap:wrap}
+.bld-th{all:unset;box-sizing:border-box;cursor:pointer;width:54px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line-2);background:#000;opacity:.75;transition:opacity .15s,border-color .15s}
+.bld-th:hover,.bld-th.on{opacity:1;border-color:var(--ink-2)}
+.bld-th:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bld-th img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes bld-scan{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes bld-in{from{opacity:.3}to{opacity:1}}
+@media (max-width:640px){.bld-view,.bld-view.wide{grid-template-columns:1fr}.bld-screen{max-width:220px}}
+@media (prefers-reduced-motion:reduce){.bld-screen.empty,.bld-screen img{animation:none}}
 </style>
 </head>
 <body>
@@ -4853,7 +4873,7 @@ function actPanel(p, live){
   const last = rows.length - 1; const typing = live && a && a.fresh && Date.now() - a.fresh < 9000;
   return h("div", {class:"act" + (live ? " live" : ""), "data-act":p.jobId},
     h("div", {class:"act-h"}, live ? h("span", {class:"spin"}) : icon("check"), h("b", {text:(stage && stage.t) || p.progress || (live ? "Starting" : "Finished")}), h("span", {class:"grow"}), h("span", {class:"meta", text:clock})),
-    frames.length ? h("div", {class:"act-frames", "aria-label":"Frames it looked at"}, frames.map(f => h("figure", null, h("img", {src:f.img, alt:"Frame " + f.t, loading:"lazy"}), h("figcaption", {text:f.t})))) : null,
+    frames.length && !live ? h("div", {class:"act-frames", "aria-label":"Frames it looked at"}, frames.map(f => h("figure", null, h("img", {src:f.img, alt:"Frame " + f.t, loading:"lazy"}), h("figcaption", {text:f.t})))) : null,
     rows.length ? h("ol", {class:"act-feed", "aria-live":"polite"}, rows.map((e, i) => h("li", {class:"k-" + e.k + (i === last && typing ? " now" : "")}, icon(ACT_ICON[e.k] || "bolt"), h("span", null, e.k === "say" ? null : h("em", {text:(ACT_WORD[e.k] || "") + " "}), e.t))))
       : live ? h("p", {class:"meta", style:"margin:0", text:"Waiting for the first step. On a new computer it sets up its tools first."}) : null);
 }
@@ -4872,14 +4892,22 @@ function buildAt(p){
 }
 function buildPanel(p){
   const at = buildAt(p); const waiting = p.status === "queued";
+  // What the editor is looking at right now: the frames it pulls and checks as it works, newest large, the last few beside it.
+  const a = EDJ.acts[p.jobId]; const ev = (a && a.events) || []; const frames = ev.filter(e => e.k === "frame" && e.img); const pickI = EDJ.bldPick && EDJ.bldPick[p.jobId];
+  const big = frames.length ? (pickI != null && frames[pickI] ? frames[pickI] : frames[frames.length - 1]) : null; const wide = p.format === "16:9" || p.format === "4:3";
+  const doing = [...ev].reverse().find(e => e.k === "say" || e.k === "run" || e.k === "stage");
+  const strip = frames.slice(-7); const base = frames.length - strip.length;
   return h("div", {class:"bld" + (waiting ? " waiting" : ""), "data-build":p.jobId, "data-at":String(at)},
     h("ol", {class:"bld-steps", "aria-label":"Steps of the edit"}, BUILD_STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, h("i", null, i < at ? icon("check") : null), h("span", {text:i === 0 && waiting ? "Waiting" : st[0]})))),
-    h("div", {class:"bld-tl", role:"img", "aria-label":"The timeline being built: " + BUILD_LANES.filter(l => at > l[1]).map(l => RV_KINDS[l[0]].name).join(", ") + (at ? "" : "nothing placed yet")},
-      BUILD_LANES.map(([kind, step]) => h("div", {class:"bld-row k-" + kind + (at > step ? " done" : at === step ? " now" : "")},
-        h("span", {class:"bld-hd"}, icon(RV_KINDS[kind].icon), h("span", {text:RV_KINDS[kind].name})),
-        h("span", {class:"bld-lane"}, h("i", null)), h("em", {text:at > step ? "Placed" : at === step ? "Working" : ""})))),
-    h("p", {class:"meta", style:"margin:0", text:waiting ? "The tracks fill in as soon as the editor starts." : "Each track fills in when the editor reaches it. The finished timeline, with every piece, opens when it is done."}));
+    h("div", {class:"bld-view" + (wide ? " wide" : "")},
+      h("div", {class:"bld-screen" + (wide ? " wide" : "") + (big ? "" : " empty")}, big ? h("img", {src:big.img, alt:"The frame the editor is working on: " + (big.t || "")}) : h("span", {class:"bld-wait"}, h("span", {class:"spin"}), h("span", {text:waiting ? "Waiting for your computer to pick it up" : "Getting your footage ready"})),
+        big ? h("span", {class:"bld-tag", text:pickI != null && frames[pickI] ? big.t || "Frame" : "Working on this frame"}) : null),
+      h("div", {class:"bld-side"},
+        h("p", {class:"bld-now", "aria-live":"polite", text:doing ? String(doing.t || "").slice(0, 220) : waiting ? "Your edit is in the queue." : "It has started. The first frames show up here in a moment."}),
+        strip.length > 1 ? h("div", {class:"bld-strip", "aria-label":"Frames it has looked at"}, strip.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f && pickI != null ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})))) : null,
+        h("p", {class:"meta", style:"margin:0", text:frames.length ? frames.length + (frames.length === 1 ? " frame" : " frames") + " checked so far. It looks at real frames of your video to place captions, cuts and graphics." : "You can keep using TheCreatorHub. This fills in by itself."}))));
 }
+
 function editCard(p){
   const st = styleById(p.styleId); const acts = [];
   const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); rvNotes(p.id).forEach(n => remove("notes", n.id)); remove("projects", p.id); });
