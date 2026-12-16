@@ -1869,34 +1869,64 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lb-md hr{border:0;border-top:1px solid var(--line);margin:16px 0}.lb-md .tbl-wrap{margin:0 0 12px}.lb-md b{color:var(--ink)}
 @media (max-width:760px){.lb-docs{grid-template-columns:minmax(0,1fr)}.lb-side{position:static}.lb-kv{grid-template-columns:minmax(0,1fr);gap:2px}}
 
-/* ---- colour: one hue per module, on a black and white base ---- */
-:root,:root[data-theme="dark"]{--h-home:#64D2FF;--h-connectors:#30D158;--h-editor:#6E8BFF;--h-tracker:#4CD9B0;--h-library:#5AC8FA;--h-scripts:#8E7CFF;--h-carousels:#FF6B9A;--h-posts:#FF6B9A;--h-stories:#FF9F0A;--h-photos:#FFD60A;--h-performance:#34C759;--h-competitors:#FF6B5E;--h-reports:#BF5AF2;--h-brain:#FF9F0A;--h-academy:#FFD60A;--h-help:#5AC8FA;--h-settings:#8E8E93;--h-integrations:#30D158}
-.tree-item svg{color:var(--hue,var(--ink-3))}
-.tree-item:hover svg{color:var(--hue,var(--ink))}
-.tree-item[aria-current="page"]:not(.star){background:color-mix(in srgb,var(--hue,var(--ink)) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue,var(--ink)) 34%,transparent)}
-.tree-item[aria-current="page"]:not(.star)::after{background:var(--hue,var(--ink));opacity:1}
-.tree-item[aria-current="page"]:not(.star) svg{color:var(--hue,var(--ink))}
-.tree-item.star{margin-top:8px;padding:13px 14px;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;border-radius:14px;background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%);box-shadow:0 8px 26px -8px rgba(124,108,255,.75),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
-.tree-item.star svg,.tree-item.star:hover svg{color:#fff}
-.tree-item.star:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(124,108,255,.9),inset 0 1px 0 rgba(255,255,255,.28);background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%)}
-.tree-item.star[aria-current="page"]{background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%);color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #7C6CFF,0 10px 28px -8px rgba(124,108,255,.9)}
-.tree-item.star[aria-current="page"] svg{color:#fff}
-.tree-item.star .count{background:rgba(255,255,255,.22);color:#fff}
-.tree-item.gold{background:color-mix(in srgb,var(--h-academy) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-academy) 26%,transparent)}
-.tree-item.gold .lab{color:var(--ink)}
-.tile{background:color-mix(in srgb,var(--hue,var(--ink)) 18%,transparent);color:var(--hue,var(--ink));border-color:color-mix(in srgb,var(--hue,var(--ink)) 30%,transparent)}
-.tile svg{color:inherit}
-.hm-makes .hm-make:nth-child(1) .tile{--hue:var(--h-editor)}.hm-makes .hm-make:nth-child(2) .tile{--hue:var(--h-scripts)}.hm-makes .hm-make:nth-child(3) .tile{--hue:var(--h-carousels)}.hm-makes .hm-make:nth-child(4) .tile{--hue:var(--h-stories)}.hm-makes .hm-make:nth-child(5) .tile{--hue:var(--h-performance)}.hm-makes .hm-make:nth-child(6) .tile{--hue:var(--h-competitors)}
-.hm-make:hover{border-color:color-mix(in srgb,var(--h-editor) 45%,var(--line))}
-.hm-next{position:relative;overflow:hidden;border-color:color-mix(in srgb,#7C6CFF 40%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#4C8DFF 16%,transparent),color-mix(in srgb,#BF5AF2 10%,transparent) 60%,transparent),var(--card-bg)}
-.hm-next .eyebrow{color:#9DB2FF}
-.hm-next .btn.primary{background:linear-gradient(135deg,#4C8DFF,#7C6CFF 60%,#BF5AF2);border-color:transparent;color:#fff}
-.pb-go{background:linear-gradient(135deg,#4C8DFF,#7C6CFF 60%,#BF5AF2);color:#fff;border-color:transparent;box-shadow:0 10px 28px -10px rgba(124,108,255,.8)}
-.pb-go svg{color:#fff}
-.pb-go:disabled{background:var(--glass-2);color:var(--ink-3);box-shadow:none}
-.pb-go:disabled svg{color:var(--ink-3)}
-#tabbar button[aria-current="page"] svg{color:#7C6CFF}
+/* ---- colour, used sparingly: the app stays black and white; green means connected, gold is the Academy, and the Auto Editor is the one bright thing ---- */
+:root,:root[data-theme="dark"]{--h-connectors:#30D158;--h-integrations:#30D158;--h-academy:#D4AF6A}
+.tree-item[data-nav="connectors"] svg{color:var(--h-connectors)}
+.tree-item[data-nav="academy"] svg{color:var(--h-academy)}
+.tree-item[data-nav="connectors"][aria-current="page"]{background:color-mix(in srgb,var(--h-connectors) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-connectors) 30%,transparent)}
+.tree-item[data-nav="connectors"][aria-current="page"]::after{background:var(--h-connectors);opacity:1}
+.tree-item[data-nav="academy"][aria-current="page"]{background:color-mix(in srgb,var(--h-academy) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-academy) 32%,transparent)}
+.tree-item[data-nav="academy"][aria-current="page"]::after{background:var(--h-academy);opacity:1}
+/* the Auto Editor: a solid light key on the dark rail, with a soft halo */
+.tree-item.star{margin-top:8px;padding:13px 14px;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#0a0a0c;border-radius:14px;background:linear-gradient(180deg,#ffffff,#e9e9ee);box-shadow:0 10px 30px -12px rgba(255,255,255,.45),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.12);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
+.tree-item.star svg,.tree-item.star:hover svg{color:#0a0a0c}
+.tree-item.star:hover{transform:translateY(-1px);background:linear-gradient(180deg,#ffffff,#f1f1f5);box-shadow:0 14px 34px -12px rgba(255,255,255,.6),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.12)}
+.tree-item.star[aria-current="page"]{background:linear-gradient(180deg,#ffffff,#e9e9ee);color:#0a0a0c;box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(255,255,255,.7),0 12px 32px -12px rgba(255,255,255,.55)}
+.tree-item.star[aria-current="page"] svg{color:#0a0a0c}
+.tree-item.star[aria-current="page"]::after{display:none}
+.tree-item.star .count{background:rgba(0,0,0,.1);color:#0a0a0c}
+:root:not([data-theme="dark"]) .tree-item.star{color:#fff;background:linear-gradient(180deg,#1b1d24,#0c0d11);box-shadow:0 10px 26px -12px rgba(12,16,24,.6),inset 0 1px 0 rgba(255,255,255,.12)}
+:root:not([data-theme="dark"]) .tree-item.star svg{color:#fff}
+:root:not([data-theme="dark"]) .tree-item.star[aria-current="page"]{color:#fff;background:linear-gradient(180deg,#1b1d24,#0c0d11);box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(12,16,24,.6)}
+:root:not([data-theme="dark"]) .tree-item.star[aria-current="page"] svg{color:#fff}
+/* Home: one quiet highlight on the next step */
+.hm-next{border-color:var(--line-2);background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 60%),var(--card-bg)}
 @media (prefers-reduced-motion:reduce){.tree-item.star{transition:none}.tree-item.star:hover{transform:none}}
+
+/* ---- Auto Editor, first view: one prompt in the middle ---- */
+.pb.hero{display:grid;gap:14px;justify-items:center;padding:clamp(28px,9vh,96px) 0 clamp(20px,5vh,48px);background:none;border:0;box-shadow:none}
+.hero-h{display:grid;gap:8px;justify-items:center;text-align:center;margin-bottom:10px}
+.hero-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--ink);color:var(--bg)}
+.hero-mark svg{width:20px;height:20px;color:inherit}
+.hero-h h1{margin:6px 0 0;font-size:clamp(30px,4.4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.hero-h p{margin:0;color:var(--ink-3);font-size:15px}
+.hero-row{display:grid;grid-template-columns:112px 112px minmax(0,1fr);gap:10px;width:min(100%,760px);align-items:stretch;border-radius:20px;transition:box-shadow .15s}
+.hero-row.over{box-shadow:0 0 0 2px var(--ink-3)}
+.hero-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:124px;padding:14px;border-radius:18px;border:1px dashed var(--line-2);background:var(--glass-flat);color:var(--ink-2);font-size:13.5px;font-weight:500;transition:border-color .15s,background .15s,color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.hero-tile svg{width:16px;height:16px}
+.hero-tile:hover{border-color:var(--ink-3);color:var(--ink);background:var(--glass-2);transform:translateY(-2px)}
+.hero-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero-tile.on{border-style:solid;border-color:var(--ink-3);color:var(--ink)}
+.hero-box{position:relative;border-radius:18px;border:1px solid var(--line-2);background:var(--glass-2);min-height:124px;display:flex}
+.hero-box:focus-within{border-color:var(--ink-3)}
+.hero-box textarea{flex:1;border:0;background:none;box-shadow:none;resize:none;padding:16px 62px 16px 18px;font-size:15.5px;line-height:1.5;min-height:124px;color:var(--ink);width:100%}
+.hero-box textarea:focus{outline:none}
+.hero-go{all:unset;box-sizing:border-box;position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--ink);color:var(--bg);transition:transform .15s,opacity .15s}
+.hero-go svg{width:17px;height:17px;transform:rotate(-90deg);color:inherit}
+.hero-go:hover{transform:scale(1.06)}
+.hero-go:active{transform:scale(.96)}
+.hero-go:disabled{opacity:.35;cursor:default;transform:none}
+.hero-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero-ex{display:grid;gap:6px;width:min(100%,760px)}
+.pb.hero .ec-files{justify-content:center;width:min(100%,760px)}
+.hero-more{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;margin-top:6px;padding:8px 14px;border-radius:99px;font-size:13px;color:var(--ink-3);border:1px solid transparent;transition:color .15s,border-color .15s,background .15s}
+.hero-more:hover{color:var(--ink);border-color:var(--line-2);background:var(--glass-flat)}
+.hero-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero-more b{font-weight:600;color:var(--ink-2)}
+.hero-more i{width:3px;height:3px;border-radius:50%;background:var(--ink-3);opacity:.6}
+.hero-more svg{width:12px;height:12px}
+@media (max-width:640px){.hero-row{grid-template-columns:1fr 1fr}.hero-box{grid-column:1 / -1}.hero-tile{min-height:76px}}
+@media (prefers-reduced-motion:reduce){.hero-tile,.hero-go{transition:none}.hero-tile:hover,.hero-go:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -3286,7 +3316,7 @@ function renderRail(){
     if (!open){ tree.append(g); continue; }
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
-      g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : "") + (v === "academy" ? " gold" : ""), "data-nav":v, style:"--hue:var(--h-" + v + ", var(--ink-3))", title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
+      g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : ""), "data-nav":v, title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
         m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
     }
     tree.append(g);
@@ -3962,8 +3992,9 @@ Views.editor = {
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
       BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
-      pageHead("Auto Editor", ""),
-      finalsSection(), editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
+      EDJ.expanded ? pageHead("Auto Editor", "") : null,
+      EDJ.expanded ? null : composer(), EDJ.expanded ? null : editorGate(),
+      finalsSection(), EDJ.expanded ? editorGate() : null, h("div", {id:"ed-list", class:"stack"}, ...editsList()), EDJ.expanded ? composer() : null);
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
 };
@@ -4108,7 +4139,23 @@ function composer(){
       h("div", {class:"toolbar"}, h("label", {class:"meta", for:"ec-format", text:"Shape of the video"}), fmt)),
     step("What should it add?", null, ...briefStep(d)));
   more.open = EDJ.moreOpen; more.addEventListener("toggle", () => { EDJ.moreOpen = more.open; });
+  // The first view: a title, two tiles and one line to type in. "More" opens the full box below with every choice.
+  if (!EDJ.expanded){
+    const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
+      h("label", {class:"hero-tile" + (d.sources.length ? " on" : ""), for:"ec-pick", id:"hero-footage", title:"Choose clips from this computer, or drop them here"}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " clip" : " clips") : "Footage"})),
+      h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
+      h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
+    row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
+    row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files); if (n){ clearErr(); edRedraw(); } });
+    return h("div", {class:"ec pb hero", id:"composer"},
+      h("div", {class:"hero-h"}, h("span", {class:"hero-mark", "aria-hidden":"true"}, icon("film")), h("h1", {text:"Auto Editor"}), h("p", {text:"Drop your footage and say what you want."})),
+      row,
+      sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex"}, insp, h("span", {class:"meta", text:"A link to a video you want yours to look like."})) : null, sourceChips(d.insp),
+      h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
+      h("button", {type:"button", class:"hero-more", id:"hero-more", onclick:() => { EDJ.expanded = true; render(); setTimeout(() => { const el = $("#composer"); if (el) el.scrollIntoView({block:"start"}); }, 60); }}, h("span", {text:styleById(d.styleId).name}), h("i"), h("span", {text:effortName(d.effort) + " effort"}), h("i"), h("b", {text:"Style, effort and more"}), icon("chevR")));
+  }
   return h("div", {class:"card ec pb", id:"composer"},
+    h("div", {class:"toolbar", style:"margin-bottom:4px"}, h("span", {class:"grow"}), btn("Simple view", {class:"btn sm ghost", id:"ec-simple", onclick:() => { EDJ.expanded = false; render(); window.scrollTo(0, 0); }})),
     edits().length ? h("h2", {class:"ec-title", text:"New edit"}) : null,
     box,
     cloudReady() ? h("div", {class:"seg pb-where", role:"group", "aria-label":"Where the edit runs"}, [["cloud", "Edit in the cloud"], ["local", "Edit on my computer"]].map(([v, l]) => h("button", {type:"button", "aria-pressed":String((d.where || "local") === v), onclick:() => { d.where = v; edRedraw(); }}, l)),
@@ -6015,7 +6062,7 @@ Views.library = {
 /* Where the creator's footage lives: a Google Drive or Frame.io folder, or a folder on their computer. The editor starts from here. */
 function footageFolders(){ const l = S.profile && S.profile.footageFolders; return Array.isArray(l) ? l.filter(x => x && x.where) : []; }
 function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
-function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
+function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); EDJ.expanded = true; addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
 function folderForm(){
   const n = h("input", {id:"ff-name", class:"in", placeholder:"B-roll, Raw takes, Podcast…", maxlength:"60"}); const w = h("input", {id:"ff-where", class:"in", placeholder:"https://drive.google.com/drive/folders/…  or  ~/Movies/My footage"}); const err = h("span", {class:"err grow"});
   openModal({title:"Add a footage folder", body:h("div", {class:"modal-b stack-s"}, h("p", {class:"prose", text:"Paste the link to the folder where your footage lives, or the path of a folder on your computer. Every edit can then start from it with one press."}), fld("Name", n, "ff-name"), fld("Folder link or path", w, "ff-where", "A Google Drive or Dropbox folder must be shared with “anyone with the link”. Frame.io links open for you to look at, but the editor cannot download from them yet.")),
@@ -6065,7 +6112,7 @@ function researchReels(){
 }
 /* A trial reel: a new edit that copies how one reel is made, with the creator's own footage and words. */
 function trialReel(r){
-  const d = EDJ.draft = newDraft();
+  const d = EDJ.draft = newDraft(); EDJ.expanded = true;
   if (r.url) addSources(d.insp, r.url);
   const f = footageFolders()[0]; if (f) addSources(d.sources, f.where);
   d.reels = false; d.format = "9:16";
