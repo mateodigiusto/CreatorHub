@@ -2260,6 +2260,10 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .hm-os{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .hm-os b{display:block;font-weight:600;font-size:15.5px}
 .hm-os-art{width:64px;flex:none}
+
+.fs-g{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line-2)}
+.fs-g .i{width:16px;height:16px;color:var(--ink-3)}
+.fs-g b{font-weight:600}
 </style>
 </head>
 <body>
@@ -6761,13 +6765,13 @@ function folderArt(kind){
   const k = K || {glass:1, top:"#C9BEF0", mid:"#7C6FA8", bot:"#2A2540", back:"#2E2B38", glow:"#7C6FD6", in:"lines"}; const id = "fd" + kind;
   // a sheet of paper with a folded corner
   const sheet = (w, hh, inner) => { const x = -w / 2, y = -hh / 2, f = 13; return '<path d="M' + (x + 8) + ' ' + y + ' L' + (x + w - f) + ' ' + y + ' L' + (x + w) + ' ' + (y + f) + ' L' + (x + w) + ' ' + (y + hh - 8) + ' Q' + (x + w) + ' ' + (y + hh) + ' ' + (x + w - 8) + ' ' + (y + hh) + ' L' + (x + 8) + ' ' + (y + hh) + ' Q' + x + ' ' + (y + hh) + ' ' + x + ' ' + (y + hh - 8) + ' L' + x + ' ' + (y + 8) + ' Q' + x + ' ' + y + ' ' + (x + 8) + ' ' + y + ' Z" fill="url(#' + id + 'p)"/><path d="M' + (x + w - f) + ' ' + y + ' L' + (x + w - f) + ' ' + (y + f - 4) + ' Q' + (x + w - f) + ' ' + (y + f) + ' ' + (x + w - f + 4) + ' ' + (y + f) + ' L' + (x + w) + ' ' + (y + f) + ' Z" fill="#D5D6E4"/>' + inner; };
-  const card = (w, hh, fill, inner) => '<rect x="' + (-w / 2) + '" y="' + (-hh / 2) + '" width="' + w + '" height="' + hh + '" rx="9" fill="' + fill + '" stroke="#fff" stroke-width="2.5"/>' + (inner || "");
+  const card = (w, hh, fill, inner, edge) => '<rect x="' + (-w / 2) + '" y="' + (-hh / 2) + '" width="' + w + '" height="' + hh + '" rx="9" fill="' + fill + '"' + (edge ? ' stroke="#fff" stroke-width="2.5"' : "") + '/>' + (inner || "");
   const at = (x, y, rot, body) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' + body + '</g>';
   const lines = (w, hh) => { const x = -w / 2 + 9, L = w - 30, y = -hh / 2 + 14; return '<rect x="' + x + '" y="' + y + '" width="' + (L * 0.7) + '" height="5" rx="2.5" fill="#BFC0D2"/><rect x="' + x + '" y="' + (y + 11) + '" width="' + (L + 8) + '" height="4" rx="2" fill="#D9DAE6"/><rect x="' + x + '" y="' + (y + 20) + '" width="' + L + '" height="4" rx="2" fill="#D9DAE6"/>'; };
   const bars = (w, hh) => { let o = ""; const n = Math.floor((w - 22) / 6), y = -hh / 2 + 24; for (let i = 0; i < n; i++){ const b = 6 + ((i * 37 + 11) % 20); o += '<rect x="' + (-w / 2 + 9 + i * 6) + '" y="' + (y - b / 2) + '" width="3.4" height="' + b + '" rx="1.7" fill="#A9ABC2"/>'; } return o; };
   const playM = (hh) => '<circle cx="0" cy="' + (-hh / 2 + 24) + '" r="11" fill="#fff" opacity=".92"/><path d="M-3.5 ' + (-hh / 2 + 18) + ' L6 ' + (-hh / 2 + 24) + ' L-3.5 ' + (-hh / 2 + 30) + ' Z" fill="#23242C"/>';
   const scene = (w, hh) => '<circle cx="' + (w / 2 - 15) + '" cy="' + (-hh / 2 + 16) + '" r="5" fill="#fff" opacity=".95"/><path d="M' + (-w / 2 + 2) + ' ' + (-hh / 2 + 44) + ' L' + (-w / 6) + ' ' + (-hh / 2 + 24) + ' L' + (w / 8) + ' ' + (-hh / 2 + 36) + ' L' + (w / 2 - 2) + ' ' + (-hh / 2 + 26) + ' L' + (w / 2 - 2) + ' ' + (hh / 2 - 6) + ' L' + (-w / 2 + 2) + ' ' + (hh / 2 - 6) + ' Z" fill="#fff" opacity=".35"/>';
-  const pages = k.in === "brand" ? at(66, 62, -12, card(52, 62, "#5B6BF0")) + at(138, 64, 12, card(52, 62, "#FFC94A")) + at(102, 50, 0, card(58, 68, "#E8F0FF", '<text x="0" y="-6" text-anchor="middle" font-size="28" font-weight="600" fill="#1E3A6E" font-family="inherit">Aa</text>'))
+  const pages = k.in === "brand" ? at(66, 62, -12, card(52, 62, "#5B6BF0", "", 1)) + at(138, 64, 12, card(52, 62, "#FFC94A", "", 1)) + at(102, 50, 0, card(58, 68, "#E8F0FF", '<text x="0" y="-6" text-anchor="middle" font-size="28" font-weight="600" fill="#1E3A6E" font-family="inherit">Aa</text>', 1))
     : k.in === "gfx" ? at(66, 62, -12, card(52, 62, "#FF7AB6")) + at(138, 64, 12, card(52, 62, "#FFD24A")) + at(102, 50, 0, card(58, 68, "#fff", '<path d="M-16 -4 Q0 -30 16 -12" fill="none" stroke="#23242C" stroke-width="4" stroke-linecap="round"/><path d="M8 -20 L17 -11 L5 -8" fill="none" stroke="#23242C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'))
     : k.in === "play" ? at(132, 60, 9, card(64, 76, "url(#" + id + "v)", playM(76))) + at(78, 56, -8, card(70, 82, "url(#" + id + "v)", playM(82)))
     : k.in === "pic" ? at(132, 60, 9, card(64, 76, "url(#" + id + "k)", scene(64, 76))) + at(78, 56, -8, card(70, 82, "url(#" + id + "k2)", scene(70, 82)))
@@ -6809,7 +6813,7 @@ function homeFolders(){
   const disk = (name, kind) => { const has = home && home.dirs.includes(name); const fl = has ? home.files.filter(f => f[0].startsWith(name + "/")) : []; const subs = has ? home.dirs.filter(d => d.startsWith(name + "/")).length : 0;
     tiles.push(folderTile({name, kind, meta:has ? fl.length + (fl.length === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : "") : "On your computer", onclick:() => { if (has){ FS.root = ri; FS.rel = name; } else { FS.root = -1; FS.rel = ""; } go("library"); }})); };
   const sc = S.col.scripts.size, ph = listCol("photos").length;
-  disk("Footage", "video"); disk("B-roll", "broll"); disk("Music", "music");
+  disk("B-roll", "broll"); disk("Music", "music");
   tiles.push(folderTile({name:"Scripts", kind:"doc", meta:sc + (sc === 1 ? " script" : " scripts"), onclick:() => go("scripts")}));
   disk("Docs", "doc"); disk("Research", "research");
   tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")}));
@@ -6886,21 +6890,28 @@ function fsSection(){
       h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub OS folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
   }
   const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
-  const subs = r.dirs.filter(x => x.startsWith(pre) && x !== rel && !x.slice(pre.length).includes("/"));
-  const here = r.files.filter(f => f[0].startsWith(pre) && !f[0].slice(pre.length).includes("/")).sort((a, b) => b[2] - a[2]);
-  const isMedia = f => /\.(mp4|mov|m4v|jpe?g|png|webp|heic)$/i.test(f[0]); const media = here.filter(isMedia); const files = here.filter(f => !isMedia(f));
-  fsThumbs(media.slice(0, 120).map(f => f[3]));
+  // Everything inside opens at once: the folder's own files first, then each subfolder under its name. No second click.
+  const isMedia = f => /\.(mp4|mov|m4v|jpe?g|png|webp|heic)$/i.test(f[0]);
+  const inside = r.files.filter(f => f[0].startsWith(pre)).sort((a, b) => b[2] - a[2]); const groups = new Map([["", []]]);
+  r.dirs.filter(x => x.startsWith(pre) && x !== rel).sort().forEach(x => groups.set(x.slice(pre.length), []));
+  for (const f of inside){ const n = f[0].slice(pre.length); const k = n.includes("/") ? n.slice(0, n.lastIndexOf("/")) : ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+  fsThumbs(inside.filter(isMedia).slice(0, 120).map(f => f[3]));
   const crumbs = [h("button", {type:"button", class:"fs-crumb", onclick:() => open(-1, ""), text:"On your computer"})];
   if (!r.home) crumbs.push(h("span", {class:"fs-sep", text:"/"}), parts.length ? h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, ""), text:r.name}) : h("span", {text:r.name}));
   parts.forEach((p, i) => { crumbs.push(h("span", {class:"fs-sep", text:"/"})); crumbs.push(i === parts.length - 1 ? h("span", {text:p}) : h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, parts.slice(0, i + 1).join("/")), text:p})); });
-  const where = r.root.replace(/\/+$/, "") + (rel ? "/" + rel : "");
+  const base = f => f[0].slice(f[0].lastIndexOf("/") + 1);
+  const cardOf = f => { const nm = base(f); const u = f[3] && FST.links[f[3]];
+    return h("figure", {class:"fs-m"}, h("div", {class:"fs-m-v"}, u ? (() => { const im = h("img", {src:u, alt:"", loading:"lazy"}); im.addEventListener("error", () => { delete FST.links[f[3]]; im.replaceWith(icon(fsIcon(f[0]))); }); return im; })() : icon(fsIcon(f[0]))), h("figcaption", null, h("button", {type:"button", class:"fs-m-n", title:r.home ? "Rename" : nm, onclick:() => fsRename(f[0], r.home), text:nm}), h("span", {class:"meta", text:fsSize(f[1])}))); };
+  const rowOf = f => h("li", null, icon(fsIcon(f[0])), h("button", {type:"button", class:"fs-n fs-m-n", title:r.home ? "Rename" : "", onclick:() => fsRename(f[0], r.home), text:base(f)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""}));
+  const out = []; let shown = 0;
+  for (const [k, list] of groups){ if (!k && !list.length) continue; const media = list.filter(isMedia), files = list.filter(f => !isMedia(f)); const room = Math.max(0, 300 - shown); shown += list.length;
+    if (k) out.push(h("div", {class:"fs-g"}, icon("folder"), h("b", {text:k.split("/").join(" / ")}), h("span", {class:"meta", text:list.length + (list.length === 1 ? " file" : " files")})));
+    if (media.length && room) out.push(h("div", {class:"fs-media"}, media.slice(0, room).map(cardOf)));
+    if (files.length && room) out.push(h("ul", {class:"fs-files"}, files.slice(0, room).map(rowOf)));
+    if (k && !list.length) out.push(h("p", {class:"meta", style:"margin:0", text:"Empty."})); }
   return h("section", {class:"card stack-s", id:"fs"}, head(crumbs, [again, add]),
-    subs.length ? h("div", {class:"fd-grid"}, subs.map(x => folderTile({name:x.slice(pre.length), kind:folderKindOf(x), meta:count(r, x) + (count(r, x) === 1 ? " file" : " files"), onclick:() => open(FS.root, x)}))) : null,
-    media.length ? h("div", {class:"fs-media"}, media.slice(0, 120).map(f => { const nm = f[0].slice(pre.length); const u = f[3] && FST.links[f[3]];
-      return h("figure", {class:"fs-m"}, h("div", {class:"fs-m-v"}, u ? (() => { const im = h("img", {src:u, alt:"", loading:"lazy"}); im.addEventListener("error", () => { delete FST.links[f[3]]; im.replaceWith(icon(fsIcon(f[0]))); }); return im; })() : icon(fsIcon(f[0]))), h("figcaption", null, h("button", {type:"button", class:"fs-m-n", title:r.home ? "Rename" : nm, onclick:() => fsRename(f[0], r.home), text:nm}), h("span", {class:"meta", text:fsSize(f[1])}))); })) : null,
-    files.length ? h("div", {class:"fs-th"}, h("span", {text:"Name"}), h("span", {text:"Size"}), h("span", {text:"Changed"})) : null,
-    files.length ? h("ul", {class:"fs-files"}, files.slice(0, 200).map(f => h("li", null, icon(fsIcon(f[0])), h("button", {type:"button", class:"fs-n fs-m-n", title:r.home ? "Rename" : "", onclick:() => fsRename(f[0], r.home), text:f[0].slice(pre.length)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""})))) : subs.length || media.length ? null : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
-    files.length > 200 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 200 of " + files.length + "."}) : null);
+    out.length ? out : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
+    shown > 300 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 300 of " + shown + "."}) : null);
 }
 Views.library = {
   crumb(){ const r = FS.root >= 0 && FS.data && FS.data.roots ? FS.data.roots[FS.root] : null; return r ? (FS.rel ? FS.rel.split("/").join(" / ") : r.name) : ""; },
