@@ -6,6 +6,7 @@
   "use strict";
   var h = location.hash || "";
   if (/access_token=|error=|error_description=/.test(h) || /[?&]nointro\b/.test(location.search)) return;
+  var me = document.currentScript, BASE = (me && me.getAttribute("data-base")) || "../media/wall/", LABEL = (me && me.getAttribute("data-label")) || "Log in";
   var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
   /* What is on the wall: finished work, each an 8-second silent clip with a clean first frame (media/wall).
@@ -61,9 +62,9 @@
     // A column is always taller than any screen: its clips repeat above and below, so no edge can be reached.
     function fill(list, unit) { var out = list.slice(), a = list.length - 1, b = 0; while (out.length * unit < 7.2) { out.unshift(list[a]); out.push(list[b]); a = (a - 1 + list.length) % list.length; b = (b + 1) % list.length; } return out; }
     var stage = el("div", "chi-stage"); var cols = [], N = COLS.length, c;
-    for (c = 0; c < N; c++) { var col = el("div", "chi-col " + COLS[c][0]); fill(COLS[c][1], COLS[c][0] === "w" ? 1.012 : 1.806).forEach(function (n) { col.appendChild(tile({img:"../media/wall/" + n + ".jpg", vid:"../media/wall/" + n + ".mp4", shape:COLS[c][0]})); }); stage.appendChild(col); cols.push(col); }
+    for (c = 0; c < N; c++) { var col = el("div", "chi-col " + COLS[c][0]); fill(COLS[c][1], COLS[c][0] === "w" ? 1.012 : 1.806).forEach(function (n) { col.appendChild(tile({img:BASE + n + ".jpg", vid:BASE + n + ".mp4", shape:COLS[c][0]})); }); stage.appendChild(col); cols.push(col); }
     var mid = el("div", "chi-mid"); var name = el("h1", "chi-name"); name.appendChild(document.createTextNode("The")); name.appendChild(el("b", "", "Creator")); name.appendChild(document.createTextNode("Hub"));
-    var go = el("button", "chi-go", "Log in"); go.type = "button"; go.id = "chi-go";
+    var go = el("button", "chi-go", LABEL); go.type = "button"; go.id = "chi-go";
     mid.appendChild(name); mid.appendChild(go);
     var veil = el("div", "chi-veil");
     root.appendChild(stage); root.appendChild(veil); root.appendChild(mid);
