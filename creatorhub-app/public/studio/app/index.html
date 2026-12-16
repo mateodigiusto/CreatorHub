@@ -5728,7 +5728,7 @@ function photoSources(){
       h("button", {type:"button", class:"psrc-way", id:"psrc-folder", disabled:busy, onclick:photosFromFolder}, icon("folder"), h("b", {text:PSRC.busy === "folder" ? "Adding…" : "My Photos folder"}), h("span", {text:"Takes every new photo from TheCreatorHub OS, Photos."}))),
     BRAIN.drive ? h("div", {class:"toolbar"}, h("div", {class:"grow"}, link), btn(PSRC.busy === "drive" ? "Getting…" : "Add from Drive", {class:"btn sm", id:"psrc-drive", disabled:busy, onclick:() => photosFromDrive(link.value)}, "link")) : null,
     PSRC.msg ? h("p", {class:"meta", id:"psrc-msg", "aria-live":"polite", style:"margin:0", text:PSRC.msg}) : null, PSRC.err ? h("p", {class:"err", id:"psrc-err", style:"margin:0", text:PSRC.err}) : null, PH.msg ? h("p", {class:"err", style:"margin:0", text:PH.msg}) : null,
-    h("p", {class:"meta", style:"margin:0", text:"You add a photo once. It is kept in your Photo library and reused for every carousel and story" + (BRAIN.drive ? "." : ". Adding from a Google Drive link is not switched on yet.")}));
+    h("p", {class:"meta", style:"margin:0", text:"You add a photo once. It is kept in your Photo library and reused for every carousel and story." + (BRAIN.drive ? " For a Drive link, share the folder with “Anyone with the link” first." : "")}));
 }
 /* ---- A style from an inspo: screenshots of a carousel they like, and a few words if they want. The AI sets the style up; it is saved as theirs. ---- */
 function psInspo(format){
