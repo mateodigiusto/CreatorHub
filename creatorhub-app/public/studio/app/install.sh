@@ -78,7 +78,7 @@ sub timed { my ($secs, @cmd) = @_; my $pid = fork(); return 0 unless defined $pi
 sub thumbs { my $n = 0; my $dir = "$ENV{HOME}/.creatorhub/thumb-tmp"; my $ff = (grep { -x "$_/ffmpeg" } split /:/, ($ENV{PATH} || ""))[0];
   for my $k (sort keys %want) { last if $n >= 8 || keys(%have) >= 600; my $p = delete $want{$k}; next unless -f $p; $n++;
     system("rm", "-rf", $dir); mkdir $dir; my $jpg = "$dir/t.jpg";
-    if ($p =~ /\.(jpe?g|png|webp|heic)$/i) { timed(20, "sips", "-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "55", $p, "--out", $jpg); }
+    if ($p =~ /\.(jpe?g|png|webp|heic)$/i) { my $px = $p =~ m{/Photos/}i ? "1800" : "360"; timed(25, "sips", "-Z", $px, "-s", "format", "jpeg", "-s", "formatOptions", "55", $p, "--out", $jpg); }
     elsif ($ff) { timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg) or timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg); }
     else { timed(25, "qlmanage", "-t", "-s", "360", "-o", $dir, $p); my ($png) = glob("'$dir'/*.png"); timed(20, "sips", "-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "55", $png, "--out", $jpg) if $png && -s $png; }
     next unless -s $jpg;

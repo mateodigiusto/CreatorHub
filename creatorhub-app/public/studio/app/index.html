@@ -2264,6 +2264,22 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fs-g{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line-2)}
 .fs-g .i{width:16px;height:16px;color:var(--ink-3)}
 .fs-g b{font-weight:600}
+
+.psrc{display:grid;gap:12px;width:100%}
+.psrc-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.psrc-way{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);position:relative}
+.psrc-way:hover{border-color:var(--ink-3)}
+.psrc-way:focus-visible,.psrc-way:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.psrc-way[disabled],.psrc-way.disabled{opacity:.55;pointer-events:none}
+.psrc-way span{font-size:12.5px;color:var(--ink-3)}
+.pm-hero{margin:0 auto}
+.pm-hero .hero-row{grid-template-columns:108px 148px minmax(0,1fr)}
+.pm-hero .hero-box textarea{min-height:148px;padding:20px 70px 20px 22px;font-size:18px;line-height:1.5;letter-spacing:-.01em}
+.pm-hero .hero-ex{justify-items:stretch}
+@media (max-width:640px){.pm-hero .hero-row{grid-template-columns:1fr 1fr}.pm-hero .hero-box{grid-column:1 / -1}}
+.pm-open{display:grid;gap:12px;width:min(100%,760px)}
+.pm-hero .pw-styles{width:100%}
+@media (max-width:560px){.psrc-ways{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2833,7 +2849,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, pack_link:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, drive_image:60000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, pack_link:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -5349,7 +5365,7 @@ Views.photos = {
       h("label", {class:"btn primary" + (PH.busy ? " disabled" : "")}, icon("image"), PH.busy ? "Adding…" : "Choose photos", pick));
     drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
     drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); photoAdd(e.dataTransfer.files); });
-    root.replaceChildren(pageHead("Photo library", list.length ? list.length + " of 300 photos. Stored privately with your account." : "Upload once. Every story sequence and carousel picks from here."), drop,
+    root.replaceChildren(pageHead("Photo library", list.length ? list.length + " of 300 photos. Stored privately with your account." : "Add a photo once. Every story sequence and carousel picks from here."), drop, h("div", {class:"card"}, photoSources()),
       PH.msg ? h("p", {class:"err", id:"ph-msg", text:PH.msg}) : null,
       list.length ? h("div", {class:"ph-grid"}, list.map(p => h("button", {type:"button", class:"ph-card", onclick:() => photoEdit(p.id)}, h("img", {src:p.thumb, alt:(p.analysis && p.analysis.caption) || p.name || "Photo", loading:"lazy"}),
         h("span", {class:"meta", text:(p.analysis && p.analysis.caption) || p.note || (apiOK() ? "Describing…" : p.name || "")}), used.get(p.id) ? h("span", {class:"pill neutral", text:"Used " + used.get(p.id) + "×"}) : null))) : null);
@@ -5653,6 +5669,84 @@ function psWizard(format){
   return h("div", {class:"card pw", id:"pw"}, h("div", {class:"toolbar"}, dots, h("span", {class:"grow"}), btn("", {class:"btn ghost icon", "aria-label":"Close", disabled:PS.busy, onclick:() => { PW.on = false; render(); }}, "close")),
     h("div", {class:"pw-body"}, body), h("div", {class:"toolbar pw-foot"}, step > 0 ? btn("Back", {class:"btn ghost", disabled:PS.busy, onclick:() => { PW.step--; render(); }}) : null, h("span", {class:"grow"}), next));
 }
+/* ---- Bringing photos in without uploading them one by one ----
+   Three ways: pick them on this computer, take everything in the Photos folder of TheCreatorHub OS, or paste a Google Drive link.
+   Each ends in the same place: a resized copy in the creator's private Photo library, described once, ready for carousels and stories. */
+const PSRC = {busy:"", msg:"", err:""};
+async function photosImport(files, key){   // files: [{file, src}] ; src marks where one came from, so it is never added twice
+  const have = new Set(listCol("photos").map(p => p.src).filter(Boolean)); let n = 0;
+  for (const x of files){ if (x.src && have.has(x.src)) continue; const before = new Set(listCol("photos").map(p => p.id)); await photoAdd([x.file]);
+    const made = listCol("photos").find(p => !before.has(p.id)); if (made){ if (x.src) upsert("photos", made.id, {src:x.src}); n++; } if (PH.msg) break; }
+  return n;
+}
+async function photosFromFolder(){
+  if (PSRC.busy) return; PSRC.busy = "folder"; PSRC.err = ""; PSRC.msg = "Looking in your Photos folder…"; render();
+  try {
+    await fsLoad(true); const home = FS.data && (FS.data.roots || []).find(r => r.home);
+    if (!home) throw {message:codeSeen() ? "Update the editor first: paste your install line once more (Connectors)." : "Install the editor on your computer first (Connectors). It makes the Photos folder."};
+    const pics = home.files.filter(f => /^Photos\//i.test(f[0]) && /\.(jpe?g|png|webp|heic)$/i.test(f[0]) && f[3]);
+    if (!pics.length) throw {message:"Your Photos folder is empty. Put photos in TheCreatorHub OS, Photos, on your computer, then press this again."};
+    const fresh = pics.filter(f => !listCol("photos").some(p => p.src === "os:" + f[3])).slice(0, 40);
+    if (!fresh.length){ PSRC.msg = "Every photo in your Photos folder is already here."; return; }
+    const r = await brainPost("thumbs_get", {keys:fresh.map(f => f[3])}); const out = [];
+    for (const f of fresh){ const u = r.links && r.links[f[3]]; if (!u) continue; try { const b = await (await fetch(u)).blob(); out.push({file:new File([b], f[0].split("/").pop(), {type:"image/jpeg"}), src:"os:" + f[3]}); } catch (e){} }
+    if (!out.length) throw {message:"Your computer is still preparing those photos. Try again in a minute."};
+    PSRC.msg = "Adding " + out.length + (out.length === 1 ? " photo…" : " photos…"); render(); const n = await photosImport(out);
+    PSRC.msg = n + (n === 1 ? " photo" : " photos") + " added from your Photos folder." + (fresh.length > out.length ? " The rest are still being prepared on your computer." : "");
+  } catch (e){ PSRC.msg = ""; PSRC.err = (e && e.message) || claudeCopy(e) || "Your Photos folder could not be read."; }
+  finally { PSRC.busy = ""; render(); }
+}
+async function photosFromDrive(link){
+  if (PSRC.busy) return; link = String(link || "").trim(); if (!link){ PSRC.err = "Paste the link to your Google Drive folder first."; render(); return; }
+  PSRC.busy = "drive"; PSRC.err = ""; PSRC.msg = "Reading the folder…"; render();
+  try {
+    const r = await brainPost("drive_scan", {link}); const pics = (r.files || []).filter(x => /^image\//.test(x.mime || "")).filter(x => !listCol("photos").some(p => p.src === "drive:" + x.id)).slice(0, 40);
+    if (!pics.length){ PSRC.msg = "No new photos in that folder."; return; }
+    const out = [];
+    for (const x of pics){ PSRC.msg = "Getting " + (out.length + 1) + " of " + pics.length + "…"; scheduleRender();
+      try { const res = await fetch(BRAIN.url + "/", {method:"POST", headers:{"content-type":"application/json", "x-studio-code":BRAIN.code}, body:JSON.stringify({skill:"drive_image", vars:{id:x.id}})}); if (!res.ok) continue; const b = await res.blob(); if (/^image\//.test(b.type)) out.push({file:new File([b], x.name || "photo.jpg", {type:b.type}), src:"drive:" + x.id}); } catch (e){} }
+    if (!out.length) throw {message:"The photos in that folder could not be opened. Share the folder with “Anyone with the link”."};
+    const n = await photosImport(out); PSRC.msg = n + (n === 1 ? " photo" : " photos") + " added from Google Drive.";
+  } catch (e){ PSRC.msg = ""; PSRC.err = (e && e.message) || claudeCopy(e) || "That folder could not be read."; }
+  finally { PSRC.busy = ""; render(); }
+}
+function photoSources(){
+  const pick = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"psrc-pick", onchange:e => { const fl = [...e.target.files]; e.target.value = ""; photoAdd(fl); }});
+  const link = h("input", {class:"in", id:"psrc-link", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"}); link.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); photosFromDrive(link.value); } });
+  const busy = !!PSRC.busy || PH.busy;
+  return h("div", {class:"psrc", id:"psrc"},
+    h("div", {class:"psrc-ways"},
+      h("label", {class:"psrc-way" + (busy ? " disabled" : "")}, icon("upload"), h("b", {text:PH.busy ? "Adding " + Math.min(PH.done + 1, PH.total) + " of " + PH.total + "…" : "Choose on this computer"}), h("span", {text:"Pick photos from any folder."}), pick),
+      h("button", {type:"button", class:"psrc-way", id:"psrc-folder", disabled:busy, onclick:photosFromFolder}, icon("folder"), h("b", {text:PSRC.busy === "folder" ? "Adding…" : "My Photos folder"}), h("span", {text:"Takes every new photo from TheCreatorHub OS, Photos."}))),
+    BRAIN.drive ? h("div", {class:"toolbar"}, h("div", {class:"grow"}, link), btn(PSRC.busy === "drive" ? "Getting…" : "Add from Drive", {class:"btn sm", id:"psrc-drive", disabled:busy, onclick:() => photosFromDrive(link.value)}, "link")) : null,
+    PSRC.msg ? h("p", {class:"meta", id:"psrc-msg", "aria-live":"polite", style:"margin:0", text:PSRC.msg}) : null, PSRC.err ? h("p", {class:"err", id:"psrc-err", style:"margin:0", text:PSRC.err}) : null, PH.msg ? h("p", {class:"err", style:"margin:0", text:PH.msg}) : null,
+    h("p", {class:"meta", style:"margin:0", text:"You add a photo once. It is kept in your Photo library and reused for every carousel and story" + (BRAIN.drive ? "." : ". Adding from a Google Drive link is not switched on yet.")}));
+}
+/* ---- Carousel maker and Story sequencing, opened in the middle of the page like the Auto Editor ---- */
+const PMH = {open:"", idea:{}, look:{}, count:{}};
+function pmHero(format){
+  const one = format === "story" ? "story sequence" : "carousel"; const n = listCol("photos").length;
+  const look = PMH.look[format] || (psStyles().some(s => s.id === PS.form.look) ? PS.form.look : ""); const count = PMH.count[format] || (format === "story" ? 5 : 6);
+  const ta = bindText(h("textarea", {id:"pm-idea", rows:"2", placeholder:"What is it about? “3 mistakes that keep your reels under 1,000 views”", "aria-label":"What the " + one + " is about"}), v => { PMH.idea[format] = v; }, 0); ta.value = PMH.idea[format] || "";
+  const run = () => { if (PS.busy) return; PS.err = "";
+    if (!listCol("photos").length){ PMH.open = "photos"; PS.err = "Add at least one photo first. Your " + one + " is built from your own photos."; render(); return; }
+    if (!look){ PMH.open = "style"; PS.err = "Choose a style first."; render(); return; }
+    Object.assign(PW, {on:false, step:2, picked:[], look, count, idea:PMH.idea[format] || "", format}); psCreate(format); };
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); run(); } });
+  const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0; const st = look ? psStyleById(look) : null;
+  return h("div", {class:"ec pb hero sc-hero pm-hero", id:"pm-hero"},
+    h("div", {class:"hero-h"}, h("h1", {text:"What are we making?"}), h("p", {text:"Add your photos, choose a style, and say what it is about."})),
+    h("div", {class:"hero-row"},
+      h("button", {type:"button", class:"hero-tile" + (n ? " on" : "") + (PMH.open === "photos" ? " open" : ""), id:"pm-photos", "aria-expanded":String(PMH.open === "photos"), onclick:() => { PMH.open = PMH.open === "photos" ? "" : "photos"; render(); }}, icon(n ? "check" : "plus"), h("span", {text:n ? n + (n === 1 ? " photo" : " photos") : "Photos"})),
+      h("button", {type:"button", class:"hero-tile" + (st ? " on" : "") + (PMH.open === "style" ? " open" : ""), id:"pm-style", "aria-expanded":String(PMH.open === "style"), onclick:() => { PMH.open = PMH.open === "style" ? "" : "style"; render(); }}, icon(st ? "check" : "plus"), st ? h("span", null, h("small", {text:"Style"}), h("b", {text:st.name})) : h("span", {text:"Style"})),
+      h("div", {class:"hero-box"}, ta, h("button", {type:"button", class:"hero-go", id:"pm-go", "aria-label":PS.busy ? "Creating" : "Create", title:"Create", disabled:PS.busy, onclick:run}, PS.busy ? h("span", {class:"spin"}) : icon("arrowR")))),
+    PMH.open === "photos" ? h("div", {class:"hero-ex pm-open"}, photoSources(), n ? h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:n + " in your Photo library. The best ones for the topic are chosen for you."}), btn("Open Photo library", {class:"btn sm ghost", onclick:() => go("photos")}, "image")) : null) : null,
+    PMH.open === "style" ? h("div", {class:"hero-ex pm-open"}, h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, psStyles().map(s2 => h("button", {type:"button", class:"pw-style" + (look === s2.id ? " on" : ""), "aria-pressed":String(look === s2.id), onclick:() => { PMH.look[format] = s2.id; PMH.open = ""; if (PS.err === "Choose a style first.") PS.err = ""; render(); }},
+      psCanvas({format, style:s2, look:s2.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:(photoList()[0] || {}).id || ""}, {head:"", body:""}]}, 0), h("b", {text:s2.name}))))) : null,
+    PS.err ? h("p", {class:"err", id:"pm-err", "aria-live":"polite", style:"text-align:center;margin:0", text:PS.err}) : PS.busy ? h("p", {class:"meta", "aria-live":"polite", style:"text-align:center;margin:0", text:(PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "")}) : null,
+    h("div", {class:"hero-foot"}, h("span", {class:"hero-eng"}, h("span", {class:"meta", text:"Frames"}), h("span", {class:"ap-step"}, h("button", {type:"button", "aria-label":"One fewer", disabled:count <= 2 || PS.busy, onclick:() => { PMH.count[format] = count - 1; render(); }}, "−"), h("span", {id:"pm-n", text:String(count)}), h("button", {type:"button", "aria-label":"One more", disabled:count >= 10 || PS.busy, onclick:() => { PMH.count[format] = count + 1; render(); }}, "+"))),
+      h("button", {type:"button", class:"hero-more", onclick:() => pwStart(format)}, "Pick the photos myself", icon("chevR"))));
+}
 function psView(format){ return {
   mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
   update(root){
@@ -5665,9 +5759,10 @@ function psView(format){ return {
     const label = VIEW_META[PS_VIEW[format]].label; const one = format === "story" ? "story sequence" : "carousel";
     if (PW.on){ root.replaceChildren(pageHead("New " + one, ""), psWizard(format)); if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000); return; }
     const decks = psDecks().filter(d => (d.format || "carousel") === format);
-    const grid = h("div", {class:"ps-grid"}, h("button", {type:"button", class:"ps-deck ps-new", id:"ps-new", onclick:() => pwStart(format)}, h("span", {class:"ps-newbox" + (format === "story" ? " tall" : "")}, icon("plus")), h("b", {text:"New " + one}), h("span", {class:"meta", text:"Photos, style, done"})),
+    const grid = h("div", {class:"ps-grid"},
       decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; PS.cur = 0; render(); }}, psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:d.slides.length + " frames · " + psStyleOf(d).name}))));
-    root.replaceChildren(pageHead(label, (format === "story" ? "Story frames" : "Carousels") + " made from your own photos."), grid);
+    root.replaceChildren(pmHero(format), decks.length ? h("div", {class:"card-h", style:"margin-top:18px"}, h("h2", {text:"Your " + (format === "story" ? "story sequences" : "carousels")}), h("span", {class:"muted small", text:String(decks.length)})) : null, decks.length ? grid : null);
+    if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000);
   },
 }; }
 Views.carousels = psView("carousel"); Views.stories = psView("story");
