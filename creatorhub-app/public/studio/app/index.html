@@ -2304,7 +2304,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["home","connectors","editor","finals"]], ["Make", ["scripts","carousels","stories"]], ["Plan", ["tracker","library"]], ["Grow", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
+const NAV_GROUPS = [["", ["home","connectors"]], ["Tools", ["editor","finals","scripts","carousels","stories"]], ["Plan", ["tracker"]], ["Grow", ["performance","competitors","reports"]], ["You", ["brain","academy","help","library"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -6881,9 +6881,17 @@ function fsSection(){
   const open = (ri, rel) => { FS.root = ri; FS.rel = rel; render(); };
   const count = (root, rel) => root.files.filter(f => rel === "" || f[0].startsWith(rel + "/")).length;
   if (!r){
-    // the top: every folder inside the TheCreatorHub OS folder, then the other folders they added
-    const tiles = []; roots.forEach((root, ri) => { if (root.home) root.dirs.filter(x => !x.includes("/")).forEach(x => { const subs = root.dirs.filter(dd => dd.startsWith(x + "/")).length; const last = root.files.filter(f => f[0].startsWith(x + "/")).reduce((m, f) => Math.max(m, f[2]), 0); tiles.push(folderTile({name:x, meta:count(root, x) + (count(root, x) === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), badge:last && Date.now() / 1000 - last < 7 * 86400 ? "Updated " + ago(new Date(last * 1000).toISOString()).replace(" ago", "") : "", onclick:() => open(ri, x)})); });
-      else tiles.push(folderTile({name:root.name, meta:count(root, "") + " files · " + root.root, onclick:() => open(ri, "")})); });
+    // the top: the same folders as on Home, then any they made or added themselves. The editor's own asset folders stay out of the way.
+    const HIDE = /^(graphics|colou?r looks|sound effects|brand|finals|footage|photos)$/i; const ORDER = ["B-roll", "Music", "Docs", "Research"]; const tiles = [];
+    const tileOf = (root, ri, x) => { const subs = root.dirs.filter(dd => dd.startsWith(x + "/")).length; return folderTile({name:x, meta:count(root, x) + (count(root, x) === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), onclick:() => open(ri, x)}); };
+    const sc = S.col.scripts.size, ph = listCol("photos").length;
+    roots.forEach((root, ri) => { if (!root.home) return; const top = root.dirs.filter(x => !x.includes("/") && !HIDE.test(x));
+      ORDER.filter(x => top.includes(x)).slice(0, 2).forEach(x => tiles.push(tileOf(root, ri, x)));
+      tiles.push(folderTile({name:"Scripts", kind:"doc", meta:sc + (sc === 1 ? " script" : " scripts"), onclick:() => go("scripts")}));
+      ORDER.filter(x => top.includes(x)).slice(2).forEach(x => tiles.push(tileOf(root, ri, x)));
+      tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")}));
+      top.filter(x => !ORDER.includes(x)).forEach(x => tiles.push(tileOf(root, ri, x))); });
+    roots.forEach((root, ri) => { if (!root.home) tiles.push(folderTile({name:root.name, meta:count(root, "") + " files · " + root.root, onclick:() => open(ri, "")})); });
     footageFolders().filter(x => !x.home && /^https?:/.test(x.where)).forEach(x => tiles.push(h("a", {class:"fs-tile", href:x.where, target:"_blank", rel:"noopener noreferrer"}, icon("link"), h("b", {text:x.name}), h("span", {text:folderKind(x.where) + " · opens in a new tab"}))));
     return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [again, add]),
       tiles.length ? h("div", {class:"fd-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub OS folder is empty. Make a folder to start."}),
