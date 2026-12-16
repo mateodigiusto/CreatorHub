@@ -10,7 +10,7 @@
 <title>TheCreatorHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">
 <script>document.documentElement.dataset.theme = "dark"; try { if (localStorage.getItem("ch-theme-2") === "light") { delete document.documentElement.dataset.theme; document.querySelector('meta[name="theme-color"]').content = "#f3f6fa"; } } catch (e) {}</script>
 <script>window.CH_CONFIG = {"brain":"https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio","auth":"https://knlkkdabdhficbzxtffb.supabase.co/auth/v1","authKey":"sb_publishable_I1FTk_MHQquyqGofxlCM3Q_Znk5FWCQ"};</script>
 <style>
@@ -5398,9 +5398,11 @@ function psStyleClean(x, base){
   const b = base || POST_STYLES[0]; x = x && typeof x === "object" ? x : {}; const hex = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? String(v) : d); const one = (v, list, d) => (list.includes(v) ? v : d);
   const ov = Number(x.overlay);
   return {id:String(x.id || b.id), name:String(x.name || b.name).slice(0, 40), text:hex(x.text, b.text), accent:hex(x.accent, b.accent), panel:hex(x.panel, b.panel), treatment:one(x.treatment, ["full","split","inset"], b.treatment), overlay:Number.isFinite(ov) ? Math.max(0, Math.min(0.9, ov)) : b.overlay,
-    position:one(x.position, ["bottom","center","top"], b.position), align:one(x.align, ["left","center"], b.align), box:one(x.box, ["none","panel","highlight"], b.box), case:one(x.case, ["upper","sentence"], b.case), weight:one(x.weight, ["heavy","medium"], b.weight), grade:one(x.grade, ["none","warm","cool","mono"], b.grade)};
+    position:one(x.position, ["bottom","center","top"], b.position), align:one(x.align, ["left","center"], b.align), box:one(x.box, ["none","panel","highlight"], b.box), case:one(x.case, ["upper","sentence"], b.case), weight:one(x.weight, ["heavy","medium"], b.weight), grade:one(x.grade, ["none","warm","cool","mono"], b.grade),
+    font:one(x.font, ["sans","serif"], b.font || "sans"), mark:one(x.mark, ["color","italic"], b.mark || "color"), rule:x.rule === true || (x.rule === undefined && b.rule === true), chrome:one(x.chrome, ["full","none"], b.chrome || "full")};
 }
 function psStyles(){ return [...listCol("poststyles").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(s => psStyleClean(s)), ...POST_STYLES]; }
+function psOwnStyles(){ return listCol("poststyles").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(s => psStyleClean(s)); }
 function psStyleById(id){ return psStyles().find(s => s.id === id) || POST_STYLES[0]; }
 function psStyleOf(deck){ return deck.style ? psStyleClean(deck.style) : psStyleById(deck.look); }
 function psDecks(){ return listCol("queue").filter(d => d.slides).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))); }
@@ -5508,12 +5510,14 @@ function psDraw(canvas, deck, i){
       g.addColorStop(0, "rgba(0,0,0," + Math.min(0.92, o * 1.25).toFixed(3) + ")"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     th = H - topSafe - botSafe - 170;
   } else { const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, st.panel); g.addColorStop(1, dark ? "#1A2030" : "#E8E1D3"); c.fillStyle = g; c.fillRect(0, 0, W, H); const gl = c.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9); gl.addColorStop(0, psRGBA(st.accent, 0.2)); gl.addColorStop(1, psRGBA(st.accent, 0)); c.fillStyle = gl; c.fillRect(0, 0, W, H); }
-  const fam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const headFont = s => (st.weight === "medium" ? "600 " : "800 ") + s + "px " + fam, bodyFont = s => "500 " + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
+  const fam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const serif = st.font === "serif"; const hfam = serif ? '"Playfair Display",Georgia,"Times New Roman",serif' : fam; const bare = st.chrome === "none";
+  const headFont = s => (serif ? (st.weight === "medium" ? "400 " : "500 ") : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, italFont = s => "italic " + (serif ? "400 " : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, bodyFont = s => (serif ? "400 " : "500 ") + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
   const ink = onPhoto && st.box !== "panel" ? "#FFFFFF" : st.text; const shadow = on => { c.shadowColor = on && onPhoto && st.box === "none" ? "rgba(0,0,0,.55)" : "transparent"; c.shadowBlur = on && onPhoto && st.box === "none" ? 22 : 0; c.shadowOffsetY = on && onPhoto && st.box === "none" ? 3 : 0; };
   c.textBaseline = "alphabetic"; c.textAlign = "left"; shadow(true);
   const topInk = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.text;
-  c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.font = smallFont(30); c.fillText(String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"), pad, topSafe + 30);
-  shadow(false); c.fillStyle = psRGBA(topInk, 0.28); c.fillRect(pad, topSafe + 58, W - pad * 2, 4); c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.fillRect(pad, topSafe + 58, (W - pad * 2) * (i + 1) / n, 4);
+  if (!bare){ c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.font = smallFont(30); c.fillText(String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"), pad, topSafe + 30);
+  shadow(false); c.fillStyle = psRGBA(topInk, 0.28); c.fillRect(pad, topSafe + 58, W - pad * 2, 4); c.fillStyle = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.accent; c.fillRect(pad, topSafe + 58, (W - pad * 2) * (i + 1) / n, 4); }
+  if (bare && onPhoto){ ty = topSafe + 20; th = H - topSafe - botSafe - 40; }
   const headText = st.case === "upper" ? String(sl.head || "").toUpperCase() : String(sl.head || ""); const hasBody = !!String(sl.body || "").trim(); const first = i === 0;
   const boxPad = st.box === "panel" ? 44 : 0; const aw = tw - boxPad * 2;
   const head = psFit(c, headText, headFont, aw, th * (hasBody ? 0.62 : 0.9), first ? 124 : 100, 46, 1.08); const headH = head.lines.length * head.size * 1.08;
@@ -5522,21 +5526,26 @@ function psDraw(canvas, deck, i){
   if (!photo || st.treatment !== "full") y0 = ty + Math.max(0, (th - blockH) * (photo ? 0.12 : first ? 0.5 : 0.38));
   if (st.box === "panel"){ c.fillStyle = psRGBA(st.panel, 0.84); psRound(c, tx, y0, tw, blockH, 34); c.fill(); }
   const center = st.align === "center"; const key = String(sl.highlight || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
-  let y = y0 + boxPad; c.font = headFont(head.size);
+  let y = y0 + boxPad; c.font = headFont(head.size); const ital = st.mark === "italic"; let li = 0;
   for (const line of head.lines){
+    li++; const lastIt = ital && !key.length && head.lines.length > 1 && li === head.lines.length;   // with no key word chosen, the last line carries the italics
+    c.font = lastIt ? italFont(head.size) : headFont(head.size);
     const lw = c.measureText(line).width; let x = center ? tx + (tw - lw) / 2 : tx + boxPad; y += head.size;
     if (st.box === "highlight"){ shadow(false); c.fillStyle = st.panel; c.fillRect(x - 16, y - head.size * 0.88, lw + 32, head.size * 1.14); }
     shadow(true);
-    for (const word of line.split(" ")){ const hit = key.length && key.includes(word.toLowerCase().replace(/[^a-z0-9]+/g, "")); c.fillStyle = hit ? st.accent : (st.box === "highlight" || st.box === "panel" ? st.text : ink); c.fillText(word, x, y); x += c.measureText(word + " ").width; }
+    for (const word of line.split(" ")){ const hit = key.length && key.includes(word.toLowerCase().replace(/[^a-z0-9]+/g, "")); const base = st.box === "highlight" || st.box === "panel" ? st.text : ink;
+      if (ital){ c.font = hit || lastIt ? italFont(head.size) : headFont(head.size); c.fillStyle = base; } else c.fillStyle = hit ? st.accent : base;
+      c.fillText(word, x, y); x += c.measureText(word + " ").width; }
     y += head.size * 0.08;
   }
+  if (st.rule && body){ shadow(false); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.85); const rw = 150; c.fillRect(center ? tx + (tw - rw) / 2 : tx + boxPad, y + 30, rw, 3); y += 34; }
   if (body){ y += 36; c.font = bodyFont(body.size); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.9); if (onPhoto && st.box === "highlight"){ c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 18; c.shadowOffsetY = 2; } for (const line of body.lines){ const lw = c.measureText(line).width; y += body.size; c.fillText(line, center ? tx + (tw - lw) / 2 : tx + boxPad, y); y += body.size * 0.38; } }
   const handle = String((S.profile && S.profile.handle) || "").trim(); const fy = H - botSafe; const low = onPhoto ? "#FFFFFF" : st.text;
-  c.font = smallFont(30); c.fillStyle = psRGBA(low, 0.75); if (handle) c.fillText(handle.startsWith("@") ? handle : "@" + handle, pad, fy);
-  c.textAlign = "right"; c.fillStyle = onPhoto ? "#FFFFFF" : st.accent; if (sl.cta) c.fillText(story ? "Reply to this story" : "Save this post", W - pad, fy); else if (i < n - 1 && !story) c.fillText("Swipe →", W - pad, fy);
+  if (!bare){ c.font = smallFont(30); c.fillStyle = psRGBA(low, 0.75); if (handle) c.fillText(handle.startsWith("@") ? handle : "@" + handle, pad, fy);
+  c.textAlign = "right"; c.fillStyle = onPhoto ? "#FFFFFF" : st.accent; if (sl.cta) c.fillText(story ? "Reply to this story" : "Save this post", W - pad, fy); else if (i < n - 1 && !story) c.fillText("Swipe →", W - pad, fy); }
   c.textAlign = "left"; shadow(false);
 }
-async function psFonts(){ try { await Promise.all([document.fonts.load('800 80px "Inter"'), document.fonts.load('600 80px "Inter"'), document.fonts.load('500 40px "Inter"')]); } catch (e){} }
+async function psFonts(){ try { await Promise.all([document.fonts.load('800 80px "Inter"'), document.fonts.load('600 80px "Inter"'), document.fonts.load('500 40px "Inter"'), document.fonts.load('400 40px "Inter"'), document.fonts.load('500 80px "Playfair Display"'), document.fonts.load('400 80px "Playfair Display"'), document.fonts.load('italic 400 80px "Playfair Display"')]); } catch (e){} }
 function psCanvas(deck, i, cls){ const cv = h("canvas", {class:cls || "", "aria-label":"Frame " + (i + 1) + ": " + ((deck.slides[i] || {}).head || "")}); psDraw(cv, deck, i); return cv; }
 function psBlob(deck, i){ const cv = document.createElement("canvas"); psDraw(cv, deck, i); return new Promise((res, rej) => { try { cv.toBlob(b => (b ? res(b) : rej(new Error("blob"))), "image/png"); } catch (e){ rej(e); } }); }
 async function psSave(deck, only){
@@ -5614,7 +5623,7 @@ function psEditor(deck){
   const pos = h("select", {id:"pe-pos", onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null}); }}, opt("", "As the style"), opt("top", "Top"), opt("center", "Middle"), opt("bottom", "Bottom")); pos.value = (s.over && s.over.position) || "";
   const mine = listCol("poststyles").map(x => psStyleClean(x));
   const look = h("select", {id:"ps-look", onchange:e => { const v = e.target.value; if (v === "+"){ e.target.value = st.id; psStyleBuilder(deck, null); return; } const ns = psStyleById(v); set({look:ns.id, style:ns, slides:deck.slides.map(x => { const {over, ...rest} = x; return rest; })}); }},
-    mine.length ? h("optgroup", {label:"Your styles"}, mine.map(x => opt(x.id, x.name))) : null, h("optgroup", {label:"Ready styles"}, POST_STYLES.map(x => opt(x.id, x.name))), opt("+", "Create a style…")); look.value = psStyles().some(x => x.id === st.id) ? st.id : POST_STYLES[0].id;
+    mine.length ? h("optgroup", {label:"Styles"}, mine.map(x => opt(x.id, x.name))) : null, mine.some(x => x.id === st.id) ? null : opt(st.id, st.name), opt("+", "Create a style…")); look.value = st.id;
   const sel = deck.selection || {mode:"variety", text:""};
   const how = bindText(h("input", {class:"in", id:"ps-how", value:sel.text || "", placeholder:"Only photos with me in them…", "aria-label":"How photos should be chosen"}), v => set({selection:{...sel, text:v.slice(0, 240)}}), 700);
   const cap = bindText(h("textarea", {rows:"5", id:"ps-cap", "aria-label":"Caption", placeholder:"The caption that goes under the post"}), v => set({caption:v.slice(0, 2200)}), 600); cap.value = deck.caption || "";
@@ -5661,10 +5670,11 @@ function psWizard(format){
     next = btn(PW.picked.length ? "Next: " + PW.picked.length + " chosen" : "Choose for me", {class:"btn primary lg", disabled:!lib.length || PH.busy, onclick:() => { PW.step = 1; render(); }}, "arrowR");
   } else if (step === 1){
     const sampleId = PW.picked[0] || (lib[0] && lib[0].id) || "";
-    body = [h("h2", {text:"Pick a style"}), h("p", {class:"meta", text:"This is how every frame looks. Use one of yours, share an inspo to make a new one, or start from a ready-made look."}),
-      h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, h("button", {type:"button", class:"pw-style pw-inspo", id:"pw-inspo", onclick:() => psInspo(format)}, h("span", {class:"pw-inspo-box"}, icon("wand"), h("span", {text:"Share an inspo"})), h("b", {text:"Make my own"})), psStyles().map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
+    const own = psOwnStyles(); if (own.length && !own.some(x => x.id === PW.look)) PW.look = own[0].id;
+    body = [h("h2", {text:"Styles"}), h("p", {class:"meta", text:own.length ? "This is how every frame looks. Pick one of yours, or create another." : "Create your style once: show it a carousel you like and it becomes yours. Every frame is then made in it."}),
+      h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, h("button", {type:"button", class:"pw-style pw-inspo", id:"pw-inspo", onclick:() => psInspo(format)}, h("span", {class:"pw-inspo-box"}, icon("plus"), h("span", {text:"From screenshots you like"})), h("b", {text:"Create a style"})), own.map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
         psCanvas({format, style:st, look:st.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:sampleId}, {head:"", body:""}]}, 0), h("b", {text:st.name}))))];
-    next = btn("Next", {class:"btn primary lg", onclick:() => { PW.step = 2; render(); }}, "arrowR");
+    next = btn("Next", {class:"btn primary lg", disabled:!own.length, title:own.length ? "" : "Create a style first", onclick:() => { PW.step = 2; render(); }}, "arrowR");
   } else {
     const idea = bindText(h("textarea", {id:"pw-idea", rows:"3", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { PW.idea = v; }, 0); idea.value = PW.idea;
     const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0;
@@ -5749,11 +5759,11 @@ function psInspo(format){
     if (!st8.files.length && !st8.words.trim()){ st8.msg = "Add a screenshot, or describe the look."; draw(); return; }
     if (!claudeOK()){ st8.msg = "The AI is off. Turn it on in Connectors to make a style from an inspo."; draw(); return; }
     st8.busy = true; st8.msg = ""; draw();
-    try { const base = psStyleById(PW.look || "ink"); const r = await skillJSON("style_from_text", {description:st8.words.trim(), base:JSON.stringify(psStyleClean(base))}, {images:st8.files, small:true});
+    try { const base = psOwnStyles().find(x => x.id === PW.look) || POST_STYLES[0]; const r = await skillJSON("style_from_text", {description:st8.words.trim(), base:JSON.stringify(psStyleClean(base))}, {images:st8.files, small:true});
       const id = uid("pst"); const made = psStyleClean({...r, id, name:(r && r.name ? String(r.name).slice(0, 40) : "My style")}, base); upsert("poststyles", id, made); PW.look = id; PS.form.look = id; closeLayer(); toast("“" + made.name + "” is your style now"); render(); }
     catch (e){ st8.msg = claudeCopy(e) || "The style could not be made. Try again."; st8.busy = false; draw(); }
   };
-  draw(); openModal({title:"A style from an inspo", body});
+  draw(); openModal({title:"Create a style", body});
 }
 function psView(format){ return {
   mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
