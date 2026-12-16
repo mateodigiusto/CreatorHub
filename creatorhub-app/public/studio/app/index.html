@@ -2037,6 +2037,72 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vd.ok[aria-pressed="true"]{background:color-mix(in srgb,#30D158 16%,transparent);border-color:color-mix(in srgb,#30D158 50%,transparent);color:#30D158}
 .vd.no[aria-pressed="true"]{background:color-mix(in srgb,#FF9F0A 14%,transparent);border-color:color-mix(in srgb,#FF9F0A 50%,transparent);color:#FF9F0A}
+
+/* ---- onboarding: one question per screen ---- */
+.ob{display:grid;gap:22px;width:min(100%,640px);margin:0 auto;padding:clamp(20px,7vh,72px) 0 40px}
+.ob-top{display:flex;align-items:center;gap:14px}
+.ob-dots{display:flex;gap:6px;flex:1}
+.ob-dots i{flex:1;height:3px;border-radius:99px;background:var(--line-2);transition:background .3s}
+.ob-dots i.done{background:var(--ink-2)}.ob-dots i.now{background:var(--ink)}
+.ob-count{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ob-q{display:grid;gap:10px;animation:hoIn .3s cubic-bezier(.23,1,.32,1)}
+.ob-q h1{margin:0;font-size:clamp(28px,4.6vw,40px);font-weight:500;letter-spacing:-.03em;line-height:1.08}
+.ob-q p{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink-3);max-width:54ch}
+.ob-body{display:grid;gap:12px;animation:hoIn .34s cubic-bezier(.23,1,.32,1)}
+.ob-in{width:100%;box-sizing:border-box;padding:16px 18px;border-radius:16px;border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));color:var(--ink);font-size:17px;line-height:1.45;resize:vertical;transition:border-color .2s,box-shadow .2s}
+.ob-in:focus{outline:none;border-color:rgba(255,255,255,.42);box-shadow:0 0 0 4px rgba(255,255,255,.05)}
+.ob-in::placeholder{color:var(--ink-3);opacity:.75}
+:root:not([data-theme="dark"]) .ob-in{background:#fff}
+:root:not([data-theme="dark"]) .ob-in:focus{border-color:rgba(12,16,24,.45);box-shadow:0 0 0 4px rgba(12,16,24,.05)}
+.ob-f{display:grid;gap:6px}.ob-f > span{font-size:13px;color:var(--ink-3)}
+.ob-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ob-card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:5px;padding:18px;border-radius:18px;border:1px solid var(--line-2);background:var(--glass-flat);transition:border-color .15s,background .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.ob-card:hover{transform:translateY(-2px);border-color:var(--ink-3)}
+.ob-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ob-card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--glass-2)}
+.ob-card b{font-size:15.5px;font-weight:600}.ob-card span{font-size:13px;line-height:1.45;color:var(--ink-3)}
+.ob-busy{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2);padding:4px 2px}
+.ob-who{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--glass-2);border:1px solid var(--line)}
+.ob-who img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.ob-who div{display:grid;gap:2px}.ob-who span{font-size:12.5px;color:var(--ink-3)}
+.ob-ok{display:flex;align-items:center;gap:10px;padding:16px 18px;border-radius:16px;font-size:15px;color:#30D158;background:color-mix(in srgb,#30D158 12%,transparent);border:1px solid color-mix(in srgb,#30D158 36%,transparent)}
+.ob-ok svg{width:18px;height:18px}
+.ob-note{margin:0;font-size:14px;line-height:1.5;color:var(--ink-2);padding:14px 16px;border-radius:14px;background:var(--glass-2);border:1px solid var(--line)}
+.ob-os{display:flex;gap:6px}
+.ob-os button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;border-radius:99px;font-size:13px;color:var(--ink-2);border:1px solid var(--line-2)}
+.ob-os button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ob-os button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ob-err{margin:0;min-height:1.2em}.ob-err:empty{min-height:0}
+.ob-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ob-demo{display:grid;gap:12px;border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--glass-flat)}
+.od-screen{position:relative;height:150px;border-radius:12px;background:linear-gradient(160deg,#2b3140,#14171d);overflow:hidden}
+.od-search{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;background:rgba(245,245,247,.94);color:#111;font-size:13px;min-width:200px;animation:odSearch 9s infinite}
+.od-key{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.1);white-space:nowrap}
+.od-type{display:inline-block;overflow:hidden;white-space:nowrap;width:0;animation:odType 9s steps(10) infinite}
+.od-term{position:absolute;left:8%;right:8%;top:26px;bottom:-6px;border-radius:10px 10px 0 0;background:#0d0f13;border:1px solid rgba(255,255,255,.14);opacity:0;animation:odTerm 9s infinite}
+.od-bar{display:flex;align-items:center;gap:5px;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px;color:#8b8f98}
+.od-bar i{width:8px;height:8px;border-radius:50%;background:#5b5f68}.od-bar span{margin-left:8px}
+.od-body{padding:10px 12px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6e6ea;white-space:nowrap;overflow:hidden}
+.od-prompt{color:#8b8f98}
+.od-paste{display:inline-block;overflow:hidden;vertical-align:bottom;width:0;animation:odPaste 9s infinite}
+.od-caret{display:inline-block;width:7px;height:13px;margin-left:2px;vertical-align:-2px;background:#e6e6ea;animation:actBlink 1s steps(2) infinite}
+.od-done{margin-top:6px;color:#30D158;opacity:0;animation:odDone 9s infinite}
+.od-steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+@keyframes odSearch{0%,3%{opacity:0;transform:translate(-50%,-6px)}8%,30%{opacity:1;transform:translate(-50%,0)}36%,100%{opacity:0;transform:translate(-50%,-6px)}}
+@keyframes odType{0%,10%{width:0}26%,100%{width:5.4em}}
+@keyframes odTerm{0%,34%{opacity:0;transform:translateY(10px)}42%,96%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes odPaste{0%,50%{width:0}52%,100%{width:31em}}
+@keyframes odDone{0%,70%{opacity:0}76%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.od-search{animation:none;opacity:0}.od-type,.od-paste{animation:none;width:auto}.od-term,.od-done{animation:none;opacity:1}.ob-q,.ob-body{animation:none}.ob-card:hover{transform:none}}
+/* ---- sidebar groups are plain labels again; a referral card on Home ---- */
+div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.hm-refer{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:16px;width:100%;padding:16px 20px;border-radius:18px;border:1px solid var(--line-2);background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,.02));transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.hm-refer:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+.hm-refer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hm-refer-n{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.hm-refer .grow{display:grid;gap:3px;min-width:0}
+.hm-refer b{font-size:15.5px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.hm-refer:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -2075,7 +2141,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["home","connectors","editor"]], ["Plan and write", ["tracker","library","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
+const NAV_GROUPS = [["", ["home","connectors","editor"]], ["Make", ["scripts","carousels","stories"]], ["Plan", ["tracker","library"]], ["Grow", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -3421,8 +3487,8 @@ function renderRail(){
   const openGroups = pref("navOpen", {}) || {};
   for (const [label, views] of NAV_GROUPS){
     // A group is open when the creator opened it, or when the screen they are on lives in it.
-    const open = !label || openGroups[label] !== false || views.includes(S.view); const total = views.reduce((n, v) => n + ((counts[v] && counts[v].n) || 0), 0);
-    const g = h("div", {class:"tree-g" + (label ? " fold" : " lead")}, label ? h("button", {type:"button", class:"tree-gl", "aria-expanded":String(open), onclick:() => { const o = pref("navOpen", {}) || {}; o[label] = !open; setPref("navOpen", o); renderRail(); }}, h("span", {text:label}), !open && total ? h("span", {class:"count", text:String(total)}) : null, icon("chevR")) : null);
+    const open = true; const total = views.reduce((n, v) => n + ((counts[v] && counts[v].n) || 0), 0);
+    const g = h("div", {class:"tree-g" + (label ? " fold" : " lead")}, label ? h("div", {class:"tree-gl"}, h("span", {text:label})) : null);
     if (!open){ tree.append(g); continue; }
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
@@ -3457,7 +3523,7 @@ function renderMain(){
   if (SYNC.loading){ S.mountedView = null; root.replaceChildren(h("div", {class:"loading", id:"ws-loading"}, h("span", {class:"spin"}), "Loading your workspace…")); return; }
   if (S.mode === "loading"){ S.mountedView = null; root.replaceChildren(h("div", {class:"loading"}, h("span", {class:"spin"}), S.slow ? "Still opening your workspace. The connection is slow; this keeps trying." : "Opening your workspace…")); return; }
   const key = S.view + (!S.profile && S.view === "home" ? ":wizard" : "");
-  if (!S.profile && S.view === "home"){ if (S.mountedView !== key){ root.replaceChildren(wizard()); enterAnim(root); } else wizardUpdate(root); S.mountedView = key; return; }
+  if (!S.profile && S.view === "home"){ if (S.mountedView !== key){ root.replaceChildren(onboard()); enterAnim(root); } else obDraw(); S.mountedView = key; return; }
   const V = Views[S.view] || Views.home;
   if (S.mountedView !== key){
     const prev = Views[S.mountedView]; if (prev && prev.unmount) prev.unmount();
@@ -3611,6 +3677,91 @@ function wizardUpdate(root, el){
       btn("Create my workspace", {class:"btn primary", onclick:finishWizard}, "check"));
   wrap.replaceChildren(side, h("div", {class:"wz-body"}, ...body, foot));
 }
+/* ---------- Onboarding: one question at a time ----------
+   Each screen asks one thing and can be skipped. The Instagram screen reads the account and writes the niche, the audience and the
+   offer, so the creator does not fill in a form. Where they are is saved as they go, so the owner can follow it. */
+const OB = {i:0, busy:"", note:"", err:"", os:/Win/i.test(navigator.platform || "") ? "win" : "mac", el:null};
+const OB_STEPS = ["name", "role", "instagram", "about", "app", "install", "docs"];
+function obTrack(done){ const step = done ? OB_STEPS.length : OB.i; if (OB.tracked === step) return; OB.tracked = step;
+  persist(userRoot() + "/onboarding", {step, steps:OB_STEPS.length, name:done ? "Finished" : OB_STEPS[step], at:new Date().toISOString(), startedAt:OB.startedAt || (OB.startedAt = new Date().toISOString())}); }
+function onboard(){ OB.el = h("div", {class:"ob", id:"onboard"}); const d = wizardDraft(); if (!d.email && BRAIN.google) d.email = BRAIN.google; obDraw(); obTrack(); return OB.el; }
+function obGo(n){ OB.i = Math.max(0, Math.min(OB_STEPS.length, OB.i + n)); OB.err = ""; if (OB.i >= OB_STEPS.length){ obFinish(); return; } obTrack(); obDraw(true); }
+async function obFinish(){ const d = wizardDraft(); if (!d.name.trim()) d.name = (loginInfo() || {}).username || "Creator"; obTrack(true); await finishWizard(); OB.i = 0; }
+/* Reads the Instagram account, then has the AI work out who they are from it. Nothing here blocks: any failure moves on with what there is. */
+async function obScan(){
+  const d = wizardDraft(); const hd = String(d.handle || "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "");
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(hd)){ OB.err = "That does not look like an Instagram handle. Check it, or skip this."; obDraw(); return; }
+  d.handle = "@" + hd; OB.err = ""; OB.note = "";
+  if (BRAIN.apify){
+    OB.busy = "Reading @" + hd + "…"; obDraw();
+    try { const r = (await brainPost("ig_pull", {handle:hd, days:90})).json || {}; WZ.pulled = hd; WZ.igPosts = normalizePosts(r.posts);
+      if (r.bio) d.bio = String(r.bio).trim().slice(0, 400); if (Number(r.followers) > 0) d.followers = Math.round(Number(r.followers)); if (typeof r.pic === "string" && /^https:\/\//.test(r.pic)) OB.pic = r.pic.slice(0, 900);
+      if (!d.name.trim() && r.name) d.name = String(r.name).trim().slice(0, 60);
+    } catch (e){ OB.note = (e && e.message) || "Your Instagram could not be read just now. You can tell it about yourself on the next screen."; }
+  }
+  if (claudeOK() && (String(d.bio || "").trim() || (WZ.igPosts || []).length)){
+    OB.busy = "Working out what you make and who it is for…"; obDraw();
+    try {
+      const tops = (WZ.igPosts || []).slice().sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 8).map(p => "- " + p.title + (p.views ? " (" + compact(p.views) + " views)" : "")).join("\n");
+      const r = await skillJSON("profile_scan", {name:d.name, handle:d.handle, platforms:d.platforms.join(", "), bio:(String(d.bio || "").trim() + (tops ? "\nTHEIR MOST VIEWED RECENT POSTS:\n" + tops : "")).slice(0, 1500)}, {}) || {};
+      const str = v => (typeof v === "string" ? v.trim() : "");
+      if (str(r.niche)) d.niche = str(r.niche).slice(0, 160); if (str(r.audience)) d.audience = str(r.audience).slice(0, 200); if (str(r.offer)) d.offer = str(r.offer).slice(0, 160); if (str(r.summary)) d.summary = str(r.summary).slice(0, 400);
+      if (Array.isArray(r.pillars)) d.pillars = r.pillars.map(x => String(x).trim()).filter(Boolean).slice(0, 4);
+      if (Array.isArray(r.contentStyles)){ const cs = CONTENT_STYLES.filter(x => r.contentStyles.includes(x)).slice(0, 3); if (cs.length) d.contentStyles = cs; }
+      if (Array.isArray(r.tone)){ const tn = TONES.filter(x => r.tone.includes(x)).slice(0, 3); if (tn.length) d.tone = tn; }
+    } catch (e){ if (!OB.note) OB.note = "It could not work the rest out by itself. Add a line about yourself on the next screen."; }
+  }
+  OB.busy = ""; OB.scanned = hd; obGo(1);
+}
+/* A small looping picture of the install step, drawn in the page: open Terminal, paste the line, press Enter. */
+function obDemo(){
+  const mac = OB.os !== "win";
+  return h("div", {class:"ob-demo " + (mac ? "mac" : "win"), "aria-hidden":"true"},
+    h("div", {class:"od-screen"},
+      h("div", {class:"od-search"}, h("span", {class:"od-key", text:mac ? "⌘ Space" : "⊞ Win"}), h("span", {class:"od-type", text:mac ? "Terminal" : "PowerShell"})),
+      h("div", {class:"od-term"}, h("div", {class:"od-bar"}, h("i"), h("i"), h("i"), h("span", {text:mac ? "Terminal" : "Windows PowerShell"})),
+        h("div", {class:"od-body"}, h("span", {class:"od-prompt", text:mac ? "~ % " : "PS > "}), h("span", {class:"od-paste", text:"curl -fsSL thecreatorhub.app/app/install.sh | bash"}), h("span", {class:"od-caret"}),
+          h("div", {class:"od-done", text:"Done. TheCreatorHub editor is running."})))),
+    h("ol", {class:"od-steps"}, h("li", {text:mac ? "Press ⌘ and Space, type Terminal, press Enter." : "Press the Windows key, type PowerShell, press Enter."}), h("li", {text:"Paste the line (" + (mac ? "⌘V" : "Ctrl V") + ") and press Enter."}), h("li", {text:"Wait about a minute. This page turns green by itself."})));
+}
+function obDraw(fresh){
+  const root = OB.el; if (!root) return; const d = wizardDraft(); const key = OB_STEPS[OB.i] || "name"; const n = OB_STEPS.length;
+  const a = document.activeElement; if (!fresh && a && root.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && !OB.busy && root.dataset.step === key && root.dataset.err === OB.err) return;
+  const input = (id, k, ph, attrs) => { const el = h("input", Object.assign({id, class:"ob-in", placeholder:ph, autocomplete:"off", spellcheck:"false"}, attrs || {})); el.value = d[k] || ""; el.addEventListener("input", () => { d[k] = el.value; }); el.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const b = root.querySelector("#ob-next"); if (b) b.click(); } }); return el; };
+  const area = (id, k, ph) => { const el = h("textarea", {id, class:"ob-in", rows:"3", placeholder:ph}); el.value = d[k] || ""; el.addEventListener("input", () => { d[k] = el.value; }); return el; };
+  const cards = (list, cur, pick) => h("div", {class:"ob-cards", role:"group"}, list.map(([id, title, text]) => h("button", {type:"button", class:"ob-card", "aria-pressed":String(cur === id), onclick:() => { pick(id); obDraw(true); }}, h("b", {text:title}), text ? h("span", {text}) : null)));
+  let q = "", sub = "", body = [], next = () => obGo(1), nextLabel = "Continue", canSkip = true;
+  if (key === "name"){ q = "What should we call you?"; sub = "Your first name is enough."; canSkip = false;
+    body = [input("ob-name", "name", "Your first name", {autocomplete:"given-name", maxlength:"60"}), input("ob-email", "email", "Your email, so we can reach you about your account", {type:"email", autocomplete:"email", maxlength:"120"})];
+    next = () => { if (!d.name.trim()){ OB.err = "Add your name first."; obDraw(true); return; } if (String(d.email || "").trim() && !EMAIL_OK.test(String(d.email).trim())){ OB.err = "That email does not look right. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
+  else if (key === "role"){ q = "Whose content is it?"; sub = "This decides who the AI writes and edits for.";
+    body = [cards([["creator", "Mine", "I make my own content."], ["editor", "Someone else's", "I edit for a creator or a client."]], d.role, v => { d.role = v; }), d.role === "editor" ? input("ob-client", "client", "Who do you edit for?", {maxlength:"80"}) : null]; }
+  else if (key === "instagram"){ const them = d.role === "editor"; q = them ? "What is their Instagram?" : "What is your Instagram?"; sub = "It reads the account and works out the niche, the audience and what the content sells. Nothing is posted or changed.";
+    body = [input("ob-handle", "handle", "@handle", {autocapitalize:"off", maxlength:"80"}), OB.busy ? h("div", {class:"ob-busy"}, h("span", {class:"spin"}), h("span", {text:OB.busy})) : null];
+    nextLabel = OB.busy ? "Reading…" : "Read it"; next = () => { if (OB.busy) return; if (!String(d.handle || "").trim()){ obGo(1); return; } obScan(); }; }
+  else if (key === "about"){ const got = d.niche || d.audience || d.offer; q = got ? "Here is what it found" : "Tell it about the content"; sub = got ? "Fix anything that is off. Every script and edit starts from this." : (OB.note || "One line each is enough. You can skip this and fill it in later.");
+    body = [OB.pic || d.followers ? h("div", {class:"ob-who"}, OB.pic ? h("img", {src:OB.pic, alt:"", referrerpolicy:"no-referrer", width:"44", height:"44"}) : null, h("div", null, h("b", {text:d.handle || d.name}), d.followers ? h("span", {text:compact(d.followers) + " followers · " + ((WZ.igPosts || []).length) + " posts read"}) : null)) : null,
+      h("label", {class:"ob-f"}, h("span", {text:"What the content is about"}), area("ob-niche", "niche", "Fitness coaching for busy founders")), h("label", {class:"ob-f"}, h("span", {text:"Who it is for"}), area("ob-aud", "audience", "Founders in their thirties who have no time to train")), h("label", {class:"ob-f"}, h("span", {text:"What it sells"}), area("ob-offer", "offer", "A 12-week coaching programme"))]; }
+  else if (key === "app"){ q = "What do you edit in?"; sub = "The AI can build the whole video itself, or work inside the app you already use. You can change this for any edit.";
+    body = [cards(ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; })]; }
+  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. Your footage never leaves it." : "One line, once. It installs a small helper that edits your videos on your own computer, so your footage is never uploaded.";
+    body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
+      OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
+    nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
+  else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in the Library.";
+    body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")]; nextLabel = "Finish";
+    next = () => { const u = String(d.docLink || "").trim(); if (u && !/^https?:\/\//.test(u)){ OB.err = "Links start with https://. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
+  root.dataset.step = key; root.dataset.err = OB.err;
+  root.replaceChildren(
+    h("div", {class:"ob-top"}, h("div", {class:"ob-dots", role:"progressbar", "aria-valuemin":"1", "aria-valuemax":String(n), "aria-valuenow":String(OB.i + 1), "aria-label":"Step " + (OB.i + 1) + " of " + n}, OB_STEPS.map((_, i) => h("i", {class:i < OB.i ? "done" : i === OB.i ? "now" : ""}))), h("span", {class:"ob-count", text:(OB.i + 1) + " of " + n})),
+    h("div", {class:"ob-q"}, h("h1", {text:q}), h("p", {text:sub})),
+    h("div", {class:"ob-body"}, body),
+    h("p", {class:"err ob-err", role:"alert", text:OB.err}),
+    h("div", {class:"ob-foot"}, OB.i > 0 ? btn("Back", {class:"btn ghost", onclick:() => obGo(-1)}) : h("span"), h("span", {class:"grow"}),
+      canSkip ? btn(OB.i === n - 1 ? "Skip and finish" : "Skip", {class:"btn ghost", id:"ob-skip", disabled:!!OB.busy, onclick:() => obGo(1)}) : null,
+      btn(nextLabel, {class:"btn primary lg", id:"ob-next", disabled:!!OB.busy, onclick:next}, "arrowR")));
+  if (fresh) setTimeout(() => { const el = root.querySelector(".ob-in"); if (el) el.focus(); }, 60);
+}
 async function finishWizard(){
   const d = wizardDraft();
   const n = Number(d.cadence) || 3;
@@ -3620,6 +3771,8 @@ async function finishWizard(){
     contentStyles:d.contentStyles, tone:d.tone, goal:d.goal, goalDetail:d.goalDetail.trim(), blockers:d.blockers, hours:d.hours, filming:d.filming, admired:d.admired.filter(Boolean), cadence:n, editingStyle:d.editingStyle, engine:engineId(d.engine), notes:"", examplesOk:false});
   for (const handle of d.admired.filter(Boolean)) upsert("competitors", uid("cp"), {name:handle.replace(/^@/, ""), handle:handle.startsWith("@") ? handle : "@" + handle, platform:d.platforms[0] || "Instagram", niche:"", notes:"Added during setup. Add their best posts and press Analyze.", posts:[]});
   if (WZ.igPosts && WZ.igPosts.length){ savePosts(WZ.igPosts, "Instagram"); setProfile({igSyncedAt:new Date().toISOString(), igAuto:true}); }
+  if (String(d.docLink || "").trim()) upsert("assets", uid("as"), {kind:"doc", title:"Brand and sales document", url:String(d.docLink).trim().slice(0, 500), text:"Added during setup: " + String(d.docLink).trim().slice(0, 500), group:"Documents", order:0});
+  if (OB.pic) setProfile({igPic:OB.pic});
   wzTrack(true);
   WZ.draft = null; WZ.step = 0; WZ.shots = []; WZ.scanMsg = ""; WZ.igPosts = []; WZ.pulled = "";
   toast("You are in, " + firstName() + ". Drop a video here to start.");
@@ -3848,6 +4001,7 @@ Views.home = {
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
+      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"10%"}), h("span", {class:"grow"}, h("b", {text:"Invite a creator, pay less"}), h("span", {class:"meta", text:"Every person who joins through your link takes 10% off your own plan. Ten people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -6193,7 +6347,7 @@ Views.brain = {
    Everything the team gathers for a creator lives here, one workspace document per item (collection "assets"), so the creator,
    the team and the AI all work from the same list. Clips carry a status, and a clip can be sent to the Planner in one click. */
 const LB = {q:"", cat:"", status:"", doc:null};
-const LIB_TABS = [["footage", "Footage"], ["clips", "Clips"], ["music", "Music"], ["reels", "Research"], ["docs", "Docs"], ["brand", "Brand kit"]];
+const LIB_TABS = [["footage", "Footage"], ["clips", "Clips"], ["photos", "Photos"], ["music", "Music"], ["reels", "Research"], ["docs", "Docs"], ["brand", "Brand kit"]];
 const LIB_KIND = {footage:"footage", clips:"clip", music:"music", reels:"reel", docs:"doc"};
 const CLIP_STATES = [["candidate", "Candidate"], ["approved", "Approved"], ["editing", "Editing"], ["review", "In review"], ["posted", "Posted"], ["rejected", "Not using"]];
 function libItems(kind){ return listCol("assets").filter(a => a.kind === kind).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.title || "").localeCompare(String(b.title || ""))); }
@@ -6217,8 +6371,9 @@ Views.library = {
   update(root){
     if (!LIB_TABS.some(t => t[0] === S.ui.libTab)) S.ui.libTab = "footage";
     const all = listCol("assets"); const tab = S.ui.libTab;
-    const kit = brandKit(); const count = k => k === "brand" ? kit.colors.length + kit.fonts.length + kit.logos.length : k === "reels" ? all.filter(a => a.kind === "reel").length + researchReels().length : all.filter(a => a.kind === LIB_KIND[k]).length;
-    const head = pageHead("Library", "The footage, clips, music, reels and documents behind your content. Your team adds to it, and every edit, script and plan can start from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
+    if (S.ui.libTab === "photos"){ S.ui.libTab = "footage"; go("photos"); return; }
+    const kit = brandKit(); const count = k => k === "photos" ? listCol("photos").length : k === "brand" ? kit.colors.length + kit.fonts.length + kit.logos.length : k === "reels" ? all.filter(a => a.kind === "reel").length + researchReels().length : all.filter(a => a.kind === LIB_KIND[k]).length;
+    const head = pageHead("Library", "Everything your content is made from: footage, photos, music, research, documents and your brand kit. Every edit, script and post starts from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
     const tabs = h("div", {class:"tabs", role:"tablist"}, LIB_TABS.map(([id, l]) => h("button", {type:"button", role:"tab", "aria-selected":String(tab === id), onclick:() => { if (S.ui.libTab !== id){ S.ui.libTab = id; LB.q = ""; LB.cat = ""; LB.status = ""; } render(); }}, l, h("span", {class:"muted", style:"margin-left:6px;font-size:12px", text:String(count(id))}))));
     if (!all.length && tab !== "brand" && tab !== "reels" && tab !== "footage"){
       root.replaceChildren(head, tabs, emptyState("Your library is empty", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
