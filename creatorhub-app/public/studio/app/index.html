@@ -2114,6 +2114,18 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .rf-steps i{height:8px;border-radius:99px;background:var(--line-2);transition:background .3s}
 .rf-steps i.on{background:#30D158}
 .rf-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3)}
+
+.hero-ask{display:grid;gap:10px;justify-items:center;text-align:center;padding:14px 18px;border-radius:16px;border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
+.hero-ask p{margin:0;font-size:14.5px;color:var(--ink)}
+.hero-ask-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cc-card{display:grid;gap:12px;margin-top:14px;padding:18px;border-radius:18px;border:1px solid rgba(217,119,87,.45);background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04) 60%,rgba(255,255,255,.02))}
+.cc-top{display:flex;gap:14px;align-items:center}
+.cc-top b{display:block;font-weight:600}
+.cc-logo{flex:none;width:44px;height:44px;border-radius:12px;background:#D97757;display:grid;place-items:center}
+.cc-mark{width:26px;height:26px;stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}
+.cc-tag{flex:none;font-size:12px;padding:4px 10px;border-radius:99px;color:#F0A58C;border:1px solid rgba(217,119,87,.45)}
+.cc-card details summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
+.cc-card details[open] summary{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -2910,11 +2922,24 @@ function connectPanel(onChange){
     wrap.append(h("ol", {class:"cn-steps"},
       h("li", null, h("b", {text:"Open Terminal on your Mac."}), " Press Cmd and Space, type Terminal, press Enter."),
       h("li", null, h("b", {text:"Paste this line and press Enter."}), " It installs TheCreatorHub editor. It takes about a minute, once.", copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
-      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. From then on you only use this app: the editor runs quietly on your computer and your footage never leaves it."),
-      h("li", {class:"alt"}, h("details", null, h("summary", {text:"Already use Claude Code? Connect that instead"}), h("p", {class:"meta", text:"Paste this line into Terminal, then open Claude Code and say “run TheCreatorHub”. Edits then run on your own Claude plan."}), copyBox("old", "Connect line", connectLine()), h("p", {class:"meta", text:"Or in the Claude desktop app: Customize, Connectors, Add custom connector, with these two values."}), copyBox("url", "Server URL", mcpUrl()), copyBox("hdr", "Request header: Authorization", "Bearer " + BRAIN.code)))));
+      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. From then on you only use this app: the editor runs quietly on your computer and your footage never leaves it.")),
+      claudeCodeCard());
   } else wrap.append(h("div", {class:"toolbar"}, btn("Show the connect steps", {class:"btn sm ghost", onclick:() => { CN.open = true; again(); }})));
   if (msg) wrap.append(msg);
   return wrap;
+}
+/* Claude's mark, drawn: twelve rays from one centre. */
+function claudeMark(){
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("class", "cc-mark");
+  for (let i = 0; i < 12; i++){ const l = document.createElementNS(ns, "line"), a = i * Math.PI / 6, r = i % 2 ? 8.2 : 10; l.setAttribute("x1", (12 + Math.cos(a) * 2.4).toFixed(2)); l.setAttribute("y1", (12 + Math.sin(a) * 2.4).toFixed(2)); l.setAttribute("x2", (12 + Math.cos(a) * r).toFixed(2)); l.setAttribute("y2", (12 + Math.sin(a) * r).toFixed(2)); svg.append(l); }
+  return svg;
+}
+function claudeCodeCard(){
+  return h("div", {class:"cc-card", id:"cn-claude"},
+    h("div", {class:"cc-top"}, h("span", {class:"cc-logo"}, claudeMark()), h("div", {style:"flex:1;min-width:0"}, h("b", {text:"Connect Claude Code"}), h("div", {class:"meta", text:"Already have your own Claude plan? Connect it and your edits run on that plan."})), h("span", {class:"cc-tag", text:"Optional"})),
+    h("p", {class:"meta", style:"margin:0", text:"Paste this line into Terminal, then open Claude Code and say “run TheCreatorHub”."}),
+    copyBox("old", "Connect line", connectLine(), "It contains your key. Don’t share it."),
+    h("details", null, h("summary", {text:"Use the Claude desktop app instead"}), h("p", {class:"meta", text:"In the Claude app: Customize, Connectors, Add custom connector, with these two values."}), copyBox("url", "Server URL", mcpUrl()), copyBox("hdr", "Request header: Authorization", "Bearer " + BRAIN.code)));
 }
 function connectModal(){
   const body = h("div", {class:"stack-s"}); let closed = false;
@@ -3762,7 +3787,7 @@ function obDraw(fresh){
   else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in the Library.";
     body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")];
     next = () => { const u = String(d.docLink || "").trim(); if (u && !/^https?:\/\//.test(u)){ OB.err = "Links start with https://. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
-  else if (key === "refer"){ q = "Refer a friend, save 10% every month"; sub = "Each creator who joins through your link takes 10% off your own monthly payment. It is counted for you: two friends is 20%, ten and your plan is free.";
+  else if (key === "refer"){ q = "Refer a friend, save 20% every month"; sub = "Each creator who joins through your link takes 20% off your own monthly payment. It is counted for you: two friends is 40%, five and your plan is free.";
     body = [referMeter(REF.data), REF.data ? copyBox("ob-ref", "Your link", REF.data.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Making your link…"})];
     if (!REF.data && !REF.busy && !REF.err) refLoad().then(() => obDraw(true));
     nextLabel = "Start editing"; }
@@ -4016,7 +4041,7 @@ Views.home = {
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
-      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"\u221210%"}), h("span", {class:"grow"}, h("b", {text:"for every creator you bring"}), h("span", {class:"meta", text:"Each person who joins through your link takes 10% off your own plan, every month. Ten people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
+      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"\u221220%"}), h("span", {class:"grow"}, h("b", {text:"for every creator you bring"}), h("span", {class:"meta", text:"Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -4176,7 +4201,7 @@ function openStyleBuilder(id, onSaved){
 function edits(){ return listCol("projects").filter(p => p.jobId).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); }
 function editOpen(p){ return p.status === "queued" || p.status === "working"; }
 function cloudReady(){ return !!BRAIN.cloud; }
-function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:defaultStyleId(), engine:defaultEngine(), effort:effortId(S.profile && S.profile.effort), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
+function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:(S.profile && S.profile.editingStyle) || "", engine:defaultEngine(), effort:effortId(S.profile && S.profile.effort), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
 
 /* ---------- The brief Claude gets ----------
    Built from everything on this screen, and richer than what was typed: a short "cut it and add captions" becomes a
@@ -4388,7 +4413,7 @@ function composer(){
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
   // the style: a dropdown of the creator's own styles and the built-in ones
   const mine = customStyles().map(c => styleFrom(c));
-  const onStyle = sid => { d.styleId = sid; d.extras = null; EDJ.stylesOpen = false; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; d.reels = STYLE_MANY.has(styleBase(sid)); d.cut = true; render(); };
+  const onStyle = sid => { d.styleId = sid; d.extras = null; EDJ.stylesOpen = false; if (EDJ.need){ EDJ.need = null; EDJ.err = ""; } const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; d.reels = STYLE_MANY.has(styleBase(sid)); d.cut = true; render(); };
   const stSel = h("select", {id:"ec-style", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "__new"){ e.target.value = d.styleId; openStyleBuilder(null, onStyle); return; } onStyle(v); }},
     mine.length ? h("optgroup", {label:"Your styles"}, mine.map(st => opt(st.id, st.name))) : null,
     h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name))),
@@ -4447,7 +4472,7 @@ function composer(){
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
       line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; d.engineFrom = ""; if (S.profile) setProfile({engine:v}); }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc + " Remembered for your next edits."})),
       line("Cutting", bs[0], h("span", {class:"ho-hint", text:(d.cut !== false ? "Silences, false starts and repeated takes come out." : "Your pacing is kept; only clear mistakes come out.") + (d.reels ? " You get several short videos back, one per strong moment." : " You get one video back.")})),
-      line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : "Set by " + styleById(d.styleId).name + ". Change any of them for this edit."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
+      line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : d.styleId ? "Set by " + styleById(d.styleId).name + ". Change any of them for this edit." : "The style you choose sets these."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null);
   };
   if (!EDJ.expanded){
@@ -4455,19 +4480,20 @@ function composer(){
     const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
       h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; if (EDJ.fgOpen) EDJ.exOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
       h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; if (EDJ.exOpen) EDJ.fgOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
-      h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, stylePic(styleById(d.styleId)), h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name}))),
+      h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, d.styleId ? stylePic(styleById(d.styleId)) : icon("plus"), d.styleId ? h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name})) : h("span", {text:"Style"})),
       h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
     row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const to = e.target.closest && e.target.closest("#hero-example") ? d.insp : d.sources; const n = addSources(to, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(to, dt.files); if (n){ clearErr(); edRedraw(); } });
     return h("div", {class:"ec pb hero", id:"composer"},
-      h("div", {class:"hero-h"}, liquidTitle("What are we editing?"), h("p", {text:"Drop your footage and say what you want."})),
+      h("div", {class:"hero-h"}, liquidTitle("What are we editing?"), h("p", {text:"Add your footage, choose a style, and say what you want."})),
       row,
-      EDJ.stylesOpen ? h("div", {class:"hero-styles"}, styleMenu(d.styleId, onStyle)) : null, styleNeeds(d.styleId) ? h("div", {class:"hero-styles"}, styleNeeds(d.styleId)) : null,
+      EDJ.stylesOpen ? h("div", {class:"hero-styles"}, styleMenu(d.styleId, onStyle)) : null, d.styleId && styleNeeds(d.styleId) ? h("div", {class:"hero-styles"}, styleNeeds(d.styleId)) : null,
       EDJ.fgOpen ? h("div", {class:"hero-ex", id:"hero-fg"}, h("div", {class:"hero-ex-in"}, icon("link"), src, h("span", {class:"or", text:"or"}), h("label", {class:"hero-ex-file", for:"ec-pick"}, icon("upload"), "Choose files"), footageFolders().length ? h("button", {type:"button", class:"hero-ex-alt", onclick:() => { const x = footageFolders()[0]; addSources(d.sources, x.where); EDJ.fgOpen = false; edRedraw(); }}, icon("folder"), footageFolders()[0].name) : null),
         h("span", {class:"meta", text:"Where your footage is. Paste a Google Drive or Dropbox link (shared with anyone with the link), choose files from this computer, or drop them on Footage."})) : null,
       sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
         h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, sourceChips(d.insp),
-      h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
+      EDJ.need && EDJ.need.length && EDJ.err ? h("div", {class:"hero-ask", id:"ec-ask", role:"status"}, h("p", {id:"ec-err", text:EDJ.err}), h("div", {class:"hero-ask-b"}, EDJ.need.map(n => h("button", {type:"button", class:"btn sm", "data-need":n.id, onclick:n.go, text:n.label}))))
+        : h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
       h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => { EDJ.optsOpen = true; edRedraw(); setTimeout(() => { const el = $("#hero-opts"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }, text:"Change"})),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
       EDJ.optsOpen ? heroOpts() : null);
@@ -4487,12 +4513,33 @@ function editTitle(d){
   return ((sc && sc.title) || clean || d.brief.trim().split(/\s+/).slice(0, 6).join(" ").replace(/[.,;:]+$/, "") || "Edit " + fmtD(todayStr())).slice(0, 80);
 }
 function stylePayload(styleId){ const st = styleById(styleId); return st.custom ? {custom:true, name:st.name, description:st.description, refs:st.refs, base:st.base} : null; }
+/* A prompt too thin to act on: a greeting or a word or two that names nothing to do. */
+function vagueBrief(t){
+  t = String(t || "").trim(); if (!t) return false; if (/(https?:\/\/|~\/|\/Users\/|[A-Za-z]:\\)/.test(t)) return false;
+  const w = t.toLowerCase().replace(/[^a-z0-9\u00e0-\u00ff\s-]/g, " ").split(/\s+/).filter(Boolean); if (w.length >= 4) return false;
+  return !w.some(x => /^(cut|cuts|edit|trim|add|make|turn|caption|captions|subtitle|subtitles|remove|shorten|shorter|reel|reels|clip|clips|music|zoom|zooms|broll|b-roll|color|colour|grade|podcast|ad|ads|vsl|tiktok|youtube|short|shorts|vertical|horizontal|fast|punchy|calm|clean|tighten|sync|montage|trailer|hook|intro|outro|logo|export|highlight|highlights|interview|vlog|tutorial|sales|testimonial)$/.test(x));
+}
+/* What an edit still needs before it can start: footage, a style, and words that can be understood. */
+function editMissing(d){
+  const said = d.brief.trim(), need = [];
+  const named = /(https?:\/\/|~\/|\/Users\/|[A-Za-z]:\\)/.test(said);
+  if (!d.sources.length && !named) need.push({id:"footage", label:"Add footage", say:"which footage to edit", go:() => { EDJ.fgOpen = true; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }});
+  if (!d.styleId) need.push({id:"style", label:"Choose a style", say:"which style to use", go:() => { EDJ.stylesOpen = true; EDJ.fgOpen = false; EDJ.exOpen = false; edRedraw(); }});
+  if (vagueBrief(said)) need.push({id:"words", label:"Say more", say:"what you mean by \u201c" + said.slice(0, 40) + "\u201d", go:() => { const el = $("#ec-brief"); if (el){ el.focus(); el.select(); } }});
+  return need;
+}
+function askLine(need){
+  const w = need.find(x => x.id === "words"), rest = need.filter(x => x.id !== "words").map(x => x.say);
+  if (w && !rest.length) return "I did not get " + w.say + ". Say what the video is for and how it should feel, or clear the box and the style decides.";
+  const list = rest.length > 1 ? rest.slice(0, -1).join(", ") + " and " + rest[rest.length - 1] : rest[0];
+  return "Before I start, I need to know " + list + "." + (w ? " I also did not get " + w.say + "." : "");
+}
 async function runEdit(){
   const d = EDJ.draft; if (EDJ.sending) return; { const e = engineFromText(d.brief); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; } }
   if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} }
   for (const [id, list] of [["ec-src", d.sources], ["ec-insp", d.insp]]){ const el = $("#" + id); if (el && el.value.trim()){ addSources(list, el.value); el.value = ""; } }
-  if (!d.brief.trim() && !d.sources.length){ EDJ.err = "Say where your footage is, or what you want, first."; render(); return; }
-  EDJ.sending = true; EDJ.err = ""; render();
+  { const need = editMissing(d); if (need.length){ EDJ.err = askLine(need); EDJ.need = need; render(); return; } }
+  EDJ.sending = true; EDJ.err = ""; EDJ.need = null; render();
   // The creator's own words are tidied into a proper brief first. If that cannot be done quickly, their words go as they are.
   const said = d.brief.trim(); let sent = "";
   if (said && apiOK() && !d.finalEdited && EDJ.polish !== false){
@@ -7006,9 +7053,9 @@ async function refLoad1(){
   try { REF.data = await brainPost("ref_info", {}); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
   finally { REF.busy = false; scheduleRender(); }
 }
-/* Ten steps from full price to free, filled as people join. */
+/* Steps from full price to free, filled as people join. */
 function referMeter(r){
-  const pct = (r && r.percent) || 10, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, steps = Math.max(1, Math.round(max / pct)), on = Math.min(steps, Math.round(off / pct));
+  const pct = (r && r.percent) || 20, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, steps = Math.max(1, Math.round(max / pct)), on = Math.min(steps, Math.round(off / pct));
   return h("div", {class:"rf-meter", role:"img", "aria-label":off + " percent off so far"},
     h("div", {class:"rf-big"}, h("b", {text:"\u2212" + (off || pct) + "%"}), h("span", {text:off ? "off your plan right now" : "off your plan for every creator you bring"})),
     h("div", {class:"rf-steps"}, Array.from({length:steps}, (_, i) => h("i", {class:i < on ? "on" : ""}))),
@@ -7016,7 +7063,7 @@ function referMeter(r){
 }
 function referSection(){
   const r = REF.data; if (!r && !REF.busy && !REF.err) refLoad();
-  const pct = (r && r.percent) || 10, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
+  const pct = (r && r.percent) || 20, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
   return h("div", {class:"card stack", style:"gap:16px", id:"refer-card"},
     referMeter(r),
     h("p", {class:"prose", style:"margin:0", text:"Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
