@@ -6,6 +6,8 @@
   "use strict";
   var h = location.hash || "";
   if (/access_token=|error=|error_description=/.test(h) || /[?&]nointro\b/.test(location.search)) return;
+  // Once per visit: the wall greets you when you arrive. A refresh, or coming back to the tab, stays on the page you were on.
+  try { var seenKey = "chi-seen:" + location.pathname; if (sessionStorage.getItem(seenKey)) return; sessionStorage.setItem(seenKey, "1"); } catch (e) {}
   var me = document.currentScript, BASE = (me && me.getAttribute("data-base")) || "../media/wall/", LABEL = (me && me.getAttribute("data-label")) || "Log in";
   var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
