@@ -2096,17 +2096,19 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.od-search{animation:none;opacity:0}.od-type,.od-paste{animation:none;width:auto}.od-term,.od-done{animation:none;opacity:1}.ob-q,.ob-body{animation:none}.ob-card:hover{transform:none}}
 /* ---- sidebar groups are plain labels again; a referral card on Home ---- */
 div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
-.hm-refer{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:16px;width:100%;padding:16px 20px;border-radius:18px;border:1px solid var(--line-2);background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,.02));transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
-.hm-refer:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+.hm-refer{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:16px;width:100%;padding:16px 20px;border-radius:18px;border:1px solid rgba(48,209,88,.28);background:linear-gradient(120deg,rgba(48,209,88,.13),rgba(48,209,88,.02) 55%,rgba(255,255,255,.02));transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.hm-refer:hover{border-color:rgba(48,209,88,.6);transform:translateY(-1px)}
 .hm-refer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hm-refer-n{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.hm-refer-n{font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#30D158;font-variant-numeric:tabular-nums}
+.hm-refer .btn{background:#30D158;border-color:#30D158;color:#04130A;font-weight:600}
 .hm-refer .grow{display:grid;gap:3px;min-width:0}
 .hm-refer b{font-size:15.5px;font-weight:600}
 @media (prefers-reduced-motion:reduce){.hm-refer:hover{transform:none}}
 
 .rf-meter{display:grid;gap:10px;padding:18px 20px;border-radius:18px;border:1px solid var(--line-2);background:linear-gradient(120deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
 .rf-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.rf-big b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.rf-big b{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#30D158}
+.rf-meter{border-color:rgba(48,209,88,.28) !important;background:linear-gradient(120deg,rgba(48,209,88,.12),rgba(48,209,88,.02) 55%,rgba(255,255,255,.02)) !important}
 .rf-big span{font-size:14px;color:var(--ink-2)}
 .rf-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
 .rf-steps i{height:8px;border-radius:99px;background:var(--line-2);transition:background .3s}
@@ -4014,7 +4016,7 @@ Views.home = {
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
-      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"10%"}), h("span", {class:"grow"}, h("b", {text:"Invite a creator, pay less"}), h("span", {class:"meta", text:"Every person who joins through your link takes 10% off your own plan. Ten people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
+      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"\u221210%"}), h("span", {class:"grow"}, h("b", {text:"for every creator you bring"}), h("span", {class:"meta", text:"Each person who joins through your link takes 10% off your own plan, every month. Ten people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -7008,7 +7010,7 @@ async function refLoad1(){
 function referMeter(r){
   const pct = (r && r.percent) || 10, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, steps = Math.max(1, Math.round(max / pct)), on = Math.min(steps, Math.round(off / pct));
   return h("div", {class:"rf-meter", role:"img", "aria-label":off + " percent off so far"},
-    h("div", {class:"rf-big"}, h("b", {text:off + "%"}), h("span", {text:off ? "off your plan right now" : "off your plan for every creator you bring"})),
+    h("div", {class:"rf-big"}, h("b", {text:"\u2212" + (off || pct) + "%"}), h("span", {text:off ? "off your plan right now" : "off your plan for every creator you bring"})),
     h("div", {class:"rf-steps"}, Array.from({length:steps}, (_, i) => h("i", {class:i < on ? "on" : ""}))),
     h("div", {class:"rf-ends"}, h("span", {text:"Full price"}), h("span", {text:max >= 100 ? "Free" : max + "% off"})));
 }
