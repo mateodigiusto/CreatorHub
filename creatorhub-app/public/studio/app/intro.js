@@ -100,7 +100,7 @@
     }
     function kick() { if (!raf && !done) raf = requestAnimationFrame(tick); if (target >= 1 && !bail) bail = setTimeout(close, 1800); }   // never leave anyone stuck behind the wall
     function close() {
-      if (done) return; done = true; root.classList.add("out");
+      if (done) return; done = true; root.classList.add("out"); try { window.dispatchEvent(new Event("chi:done")); } catch (e) {}
       window.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", size);
       setTimeout(function () { if (root.parentNode) root.parentNode.removeChild(root); if (st.parentNode) st.parentNode.removeChild(st); }, 600);
     }

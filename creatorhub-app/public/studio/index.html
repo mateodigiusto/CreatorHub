@@ -662,8 +662,9 @@ dialog.ap.wide{width:min(1120px,calc(100vw - 24px))}
   // after a few seconds on the page, ask once; a "Not now" waits a week
   var seen = mem(), wait = /^later:(\d+)$/.exec(seen), quiet = seen === "applied" || (wait && Date.now() - Number(wait[1]) < 7 * 864e5);
   ad.addEventListener("close", function () { later(); lock(false); ad.classList.remove("wide"); });
-  function pop() { if (document.querySelector("dialog[open]") || document.hidden) { setTimeout(pop, 8000); return; } startApply("", true); }
-  if (!quiet) setTimeout(pop, 20000);
+  function pop() { if (document.querySelector("dialog[open]") || document.hidden || document.getElementById("chi")) { setTimeout(pop, 8000); return; } startApply("", true); }
+  // never over the opening wall: the wait starts once they have pressed "See for yourself" and are on the page
+  if (!quiet) { if (document.getElementById("chi")) window.addEventListener("chi:done", function () { setTimeout(pop, 20000); }, { once: true }); else setTimeout(pop, 20000); }
 })();
 </script>
 <script>(function(){try{var m=/[?&]ref=([A-Za-z0-9]{5,12})/.exec(location.search);if(m)localStorage.setItem("ch-ref",m[1].toUpperCase());}catch(e){}})();</script>
