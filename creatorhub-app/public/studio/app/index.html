@@ -1868,6 +1868,35 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lb-md code{font-size:12.5px;background:var(--glass-2);padding:1px 5px;border-radius:5px}
 .lb-md hr{border:0;border-top:1px solid var(--line);margin:16px 0}.lb-md .tbl-wrap{margin:0 0 12px}.lb-md b{color:var(--ink)}
 @media (max-width:760px){.lb-docs{grid-template-columns:minmax(0,1fr)}.lb-side{position:static}.lb-kv{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* ---- colour: one hue per module, on a black and white base ---- */
+:root,:root[data-theme="dark"]{--h-home:#64D2FF;--h-connectors:#30D158;--h-editor:#6E8BFF;--h-tracker:#4CD9B0;--h-library:#5AC8FA;--h-scripts:#8E7CFF;--h-carousels:#FF6B9A;--h-posts:#FF6B9A;--h-stories:#FF9F0A;--h-photos:#FFD60A;--h-performance:#34C759;--h-competitors:#FF6B5E;--h-reports:#BF5AF2;--h-brain:#FF9F0A;--h-academy:#FFD60A;--h-help:#5AC8FA;--h-settings:#8E8E93;--h-integrations:#30D158}
+.tree-item svg{color:var(--hue,var(--ink-3))}
+.tree-item:hover svg{color:var(--hue,var(--ink))}
+.tree-item[aria-current="page"]:not(.star){background:color-mix(in srgb,var(--hue,var(--ink)) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue,var(--ink)) 34%,transparent)}
+.tree-item[aria-current="page"]:not(.star)::after{background:var(--hue,var(--ink));opacity:1}
+.tree-item[aria-current="page"]:not(.star) svg{color:var(--hue,var(--ink))}
+.tree-item.star{margin-top:8px;padding:13px 14px;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;border-radius:14px;background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%);box-shadow:0 8px 26px -8px rgba(124,108,255,.75),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
+.tree-item.star svg,.tree-item.star:hover svg{color:#fff}
+.tree-item.star:hover{transform:translateY(-1px);box-shadow:0 12px 30px -8px rgba(124,108,255,.9),inset 0 1px 0 rgba(255,255,255,.28);background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%)}
+.tree-item.star[aria-current="page"]{background:linear-gradient(135deg,#4C8DFF 0%,#7C6CFF 55%,#BF5AF2 100%);color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #7C6CFF,0 10px 28px -8px rgba(124,108,255,.9)}
+.tree-item.star[aria-current="page"] svg{color:#fff}
+.tree-item.star .count{background:rgba(255,255,255,.22);color:#fff}
+.tree-item.gold{background:color-mix(in srgb,var(--h-academy) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h-academy) 26%,transparent)}
+.tree-item.gold .lab{color:var(--ink)}
+.tile{background:color-mix(in srgb,var(--hue,var(--ink)) 18%,transparent);color:var(--hue,var(--ink));border-color:color-mix(in srgb,var(--hue,var(--ink)) 30%,transparent)}
+.tile svg{color:inherit}
+.hm-makes .hm-make:nth-child(1) .tile{--hue:var(--h-editor)}.hm-makes .hm-make:nth-child(2) .tile{--hue:var(--h-scripts)}.hm-makes .hm-make:nth-child(3) .tile{--hue:var(--h-carousels)}.hm-makes .hm-make:nth-child(4) .tile{--hue:var(--h-stories)}.hm-makes .hm-make:nth-child(5) .tile{--hue:var(--h-performance)}.hm-makes .hm-make:nth-child(6) .tile{--hue:var(--h-competitors)}
+.hm-make:hover{border-color:color-mix(in srgb,var(--h-editor) 45%,var(--line))}
+.hm-next{position:relative;overflow:hidden;border-color:color-mix(in srgb,#7C6CFF 40%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,#4C8DFF 16%,transparent),color-mix(in srgb,#BF5AF2 10%,transparent) 60%,transparent),var(--card-bg)}
+.hm-next .eyebrow{color:#9DB2FF}
+.hm-next .btn.primary{background:linear-gradient(135deg,#4C8DFF,#7C6CFF 60%,#BF5AF2);border-color:transparent;color:#fff}
+.pb-go{background:linear-gradient(135deg,#4C8DFF,#7C6CFF 60%,#BF5AF2);color:#fff;border-color:transparent;box-shadow:0 10px 28px -10px rgba(124,108,255,.8)}
+.pb-go svg{color:#fff}
+.pb-go:disabled{background:var(--glass-2);color:var(--ink-3);box-shadow:none}
+.pb-go:disabled svg{color:var(--ink-3)}
+#tabbar button[aria-current="page"] svg{color:#7C6CFF}
+@media (prefers-reduced-motion:reduce){.tree-item.star{transition:none}.tree-item.star:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1896,7 +1925,7 @@ const VIEW_META = {
   photos:{label:"Photo library", icon:"image", hint:"Your photos, for stories and carousels"},
   stories:{label:"Story sequencing", icon:"phone", hint:"Story frames, written and designed"},
   carousels:{label:"Carousel maker", icon:"layers", hint:"Carousels, written and designed"},
-  editor:{label:"Auto editor", icon:"film", hint:"Auto-edit your videos"},
+  editor:{label:"Auto Editor", icon:"film", hint:"Auto-edit your videos"},
   scripts:{label:"Scriptwriter", icon:"pen", hint:"Scripts with hook options"},
   tracker:{label:"Planner", icon:"columns", hint:"What to make and when"},
   library:{label:"Library", icon:"folder", hint:"Footage, clips, music and docs"},
@@ -1906,7 +1935,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["editor"]], ["Plan and write", ["tracker","library","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["home","brain","connectors","academy","help"]]];
+const NAV_GROUPS = [["", ["home","connectors","editor"]], ["Plan and write", ["tracker","library","scripts","carousels","stories","photos"]], ["Numbers", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -3257,7 +3286,7 @@ function renderRail(){
     if (!open){ tree.append(g); continue; }
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
-      g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : ""), title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
+      g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : "") + (v === "academy" ? " gold" : ""), "data-nav":v, style:"--hue:var(--h-" + v + ", var(--ink-3))", title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
         m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
     }
     tree.append(g);
@@ -3272,7 +3301,7 @@ function renderRail(){
 }
 function renderTopbar(){ $("#topbar").replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
 function renderTabbar(){
-  const tabs = [["editor","Auto editor","film"],["performance","Numbers","chart"],["home","Home","home"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
+  const tabs = [["editor","Auto Editor","film"],["performance","Numbers","chart"],["home","Home","home"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
   const moreViews = ["brain","scripts","tracker","library","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
   $("#tabbar").replaceChildren(tabs.map(([v, l, ic]) => h("button", {type:"button", "aria-current":(S.view === v || (v === "more" && moreViews.includes(S.view))) ? "page" : null,
     onclick:() => v === "more" ? openSheet([...moreViews.map(mv => ({label:VIEW_META[mv].label, icon:VIEW_META[mv].icon, onClick:() => go(mv, viewSub(mv))})), ...(apiOK() ? [{label:"Assistant", icon:"message", onClick:() => openAssistant()}] : []), {label:getTheme() === "dark" ? "Light mode" : "Dark mode", icon:getTheme() === "dark" ? "sun" : "moon", onClick:() => setTheme(getTheme() === "dark" ? "light" : "dark")}, {label:"TheCreatorHub website", icon:"globe", onClick:() => { location.href = "../index.html"; }}]) : go(v, viewSub(v))},
@@ -3933,7 +3962,7 @@ Views.editor = {
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
     root.replaceChildren(
       BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
-      pageHead("Auto editor", ""),
+      pageHead("Auto Editor", ""),
       finalsSection(), editorGate(), h("div", {id:"ed-list", class:"stack"}, ...editsList()), composer());
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
@@ -4331,7 +4360,7 @@ function rvTracks(p, dur){
   return tracks.sort((a, b) => RV_ORDER.indexOf(a.kind) - RV_ORDER.indexOf(b.kind) || a.i - b.i);
 }
 
-/* The comments and marked changes of one edit on its card in the Auto editor, so they are in view where the editing happens. */
+/* The comments and marked changes of one edit on its card in the Auto Editor, so they are in view where the editing happens. */
 function rvCard(p){
   const notes = rvNotes(p.id); const open = notes.filter(n => !n.done).length; const layers = p.timeline && p.timeline.tracks ? p.timeline.tracks.reduce((a, t) => a + (t.items ? t.items.length : 0), 0) : 0;
   return h("div", {class:"rv-card"},
