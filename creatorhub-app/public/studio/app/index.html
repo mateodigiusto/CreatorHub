@@ -2029,6 +2029,14 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sc-hero .ho-c input:not([type=checkbox]),.sc-hero .ho-c select{max-width:280px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--glass-flat);color:var(--ink);font-size:13.5px}
 .sc-hero .ho-c input:not([type=checkbox]):focus,.sc-hero .ho-c select:focus{outline:none;border-color:var(--ink-3)}
 .sc-hero .hero-eng .err:empty{display:none}
+
+.verdict{display:flex;gap:8px;flex-wrap:wrap}
+.vd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;font-size:13px;color:var(--ink-2);border:1px solid var(--line-2);transition:background .15s,color .15s,border-color .15s}
+.vd svg{width:13px;height:13px}
+.vd:hover{color:var(--ink);border-color:var(--ink-3)}
+.vd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vd.ok[aria-pressed="true"]{background:color-mix(in srgb,#30D158 16%,transparent);border-color:color-mix(in srgb,#30D158 50%,transparent);color:#30D158}
+.vd.no[aria-pressed="true"]{background:color-mix(in srgb,#FF9F0A 14%,transparent);border-color:color-mix(in srgb,#FF9F0A 50%,transparent);color:#FF9F0A}
 </style>
 </head>
 <body>
@@ -3871,8 +3879,8 @@ const ENGINES = [
   {id:"resolve", name:"DaVinci Resolve", short:"Inside your Resolve", desc:"The AI builds the timeline in your DaVinci Resolve Studio. You look it over and export there. The free version of Resolve gets a timeline file to import."},
   {id:"capcut", name:"CapCut", short:"Layers for CapCut", desc:"The AI makes the cut, the captions and the graphics as layers you drop into CapCut and finish there."}];
 /* How hard the editor works. The level picks the model on the server; the page only names the level. */
-const EFFORTS = [["low", "Low", "Fast and light. Good for a clean cut with captions."], ["standard", "Standard", "Thinks longer about the cut and the graphics. A good default for most videos."], ["high", "High", "Works through every choice in detail. Slower, and uses more of your allowance."], ["ultimate", "Ultimate", "The most capable model. Slowest, and uses the most of your allowance."]];
-function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "standard"; }
+const EFFORTS = [["low", "Low", "Fast and light. Good for a clean cut with captions."], ["standard", "Standard", "Thinks longer about the cut and the graphics. Quicker than High."], ["high", "High", "Works through every choice in detail. The usual choice for a finished video."], ["ultimate", "Ultimate", "The most capable model. Slowest, and uses the most of your allowance."]];
+function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "high"; }
 function effortName(e){ return EFFORTS.find(x => x[0] === effortId(e))[1]; }
 function engineId(e){ return ENGINES.some(x => x.id === e) ? e : "hyperframes"; }
 const FORMATS = [["9:16","Vertical · Reels, TikTok, Shorts"],["16:9","Horizontal · YouTube"],["4:5","Instagram feed post"],["1:1","Square"]];
@@ -3946,6 +3954,8 @@ function styleMenu(cur, onPick){
   setTimeout(() => { const on = list.querySelector('[aria-selected="true"]'); if (on && !EDJ.menuY) on.scrollIntoView({block:"nearest"}); }, 0);
   return menu;
 }
+/* Styles that are made by cutting several short clips out of one long video. */
+const STYLE_MANY = new Set(["clipping", "podcast", "david-senra"]);
 function styleStrip(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const strip = h("div", {class:"st-strip", id:"ec-styles", role:"group", "aria-label":"Style"}, [...mine, ...EDITING_STYLES].map(st => styleTile(st, st.id === id, onPick)),
@@ -4004,9 +4014,9 @@ function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", s
    numbered plan with the cut, the opening, the length, the captions, the graphics, the camera, the transitions, the sound
    and the grade, in the words of the chosen style. The creator sees it and can change it. The server adds its own editing
    rules and the HyperFrames or Premiere playbook on top when Claude Code picks the job up; those never come to the page. */
-const EXTRAS = [["captions", "Captions"], ["bigwords", "Big words"], ["graphics", "Motion graphics"], ["zooms", "Smooth zooms"], ["blur", "Blur transitions"], ["sfx", "Sound effects"], ["music", "Music"], ["grade", "Colour grade"]];
+const EXTRAS = [["captions", "Captions"], ["bigwords", "Big words"], ["graphics", "Motion graphics"], ["zooms", "Smooth zooms"], ["blur", "Blur transitions"], ["sfx", "Sound effects"], ["music", "Music"], ["grade", "Colour grade"], ["higgsfield", "Higgsfield animations"]];
 const RICH = ["captions", "bigwords", "graphics", "zooms", "blur", "sfx", "grade"];
-const STYLE_EXTRAS = {"youtube-classic-style":["captions", "graphics", "zooms", "sfx", "music", "grade"], "sales-videos":["captions", "graphics", "zooms", "sfx", "music", "grade"], "clipping":["captions", "bigwords", "graphics", "zooms", "sfx"], "ecom-v1":["captions", "graphics", "zooms", "blur", "music", "grade"], "jake-hughes":["captions", "bigwords", "graphics", "music"], "vox-style":["captions", "graphics", "sfx", "music"], "david-senra":["captions", "graphics", "zooms", "music"], bigcaps:["captions", "bigwords", "zooms", "sfx"], glass:["captions", "graphics", "zooms", "blur", "sfx"], realestate:["captions", "bigwords", "graphics", "zooms", "sfx", "music", "grade"], rating:["captions", "graphics", "sfx"], versus:["captions", "graphics", "sfx"], podcast:["captions", "zooms"], tutorial:["captions", "graphics", "zooms", "sfx"], clean:["captions"], editorial:["captions", "blur", "music", "grade"], minimal:["captions"]};
+const STYLE_EXTRAS = {"youtube-classic-style":["captions", "graphics", "zooms", "sfx", "music", "grade"], "sales-videos":["captions", "graphics", "zooms", "sfx", "music", "grade"], "clipping":["captions", "bigwords", "graphics", "zooms", "sfx"], "ecom-v1":["captions", "graphics", "zooms", "blur", "music", "grade", "higgsfield"], "jake-hughes":["captions", "bigwords", "graphics", "music"], "vox-style":["captions", "graphics", "sfx", "music", "higgsfield"], "david-senra":["captions", "graphics", "zooms", "music"], bigcaps:["captions", "bigwords", "zooms", "sfx"], glass:["captions", "graphics", "zooms", "blur", "sfx"], realestate:["captions", "bigwords", "graphics", "zooms", "sfx", "music", "grade"], rating:["captions", "graphics", "sfx"], versus:["captions", "graphics", "sfx"], podcast:["captions", "zooms"], tutorial:["captions", "graphics", "zooms", "sfx"], clean:["captions"], editorial:["captions", "blur", "music", "grade"], minimal:["captions"]};
 const STYLE_LOOK = {
   "youtube-classic-style":{captions:"clean white type, short lines", graphics:"light full-screen graphics, a title lockup behind the speaker, a list that reframes the shot"},
   "sales-videos":{captions:"clean and small, centred in the bottom band", graphics:"short scenes of real proof on a white stage, ad creatives in real ad frames, gradient charts"},
@@ -4036,7 +4046,8 @@ function extraLine(k, look, custom){
     blur:"Transitions: a soft blur or whip between sections, so it flows. No hard jumps inside a graphic.",
     sfx:"Sound effects: a soft whoosh on each transition and a light pop on each graphic, well under the voice.",
     music:"Music: a bed from my own music files, well under the voice, fading out at the end.",
-    grade:"Colour: an even, clean grade, with the clips matched to each other."}[k];
+    grade:"Colour: an even, clean grade, with the clips matched to each other.",
+    higgsfield:"Generated pictures and animations: use Higgsfield for the pieces this style calls for (collage cut-outs, product mock-ups, animated B-roll). When no Higgsfield connection is available on this computer, make the edit without them and say so in the summary."}[k];
 }
 function lengthAsked(text){
   const t = String(text || ""); const m = /(\d{1,3})\s*(?:-|\s)?(s|sec|secs|seconds?|min|mins|minutes?)\b/i.exec(t); if (!m) return "";
@@ -4067,7 +4078,7 @@ function finalBrief(d){ return d.finalEdited && d.final.trim() ? d.final.trim() 
 function refreshBrief(){ const d = EDJ.draft; const el = $("#ec-final-view"); if (d && el && !d.finalEdited) el.textContent = buildBrief(d); }
 function briefStep(d){
   const ex = new Set(draftExtras(d));
-  const basics = h("div", {class:"seg extras", role:"group", "aria-label":"The cut"}, [["cut", "Cut the pauses", d.cut !== false, () => { d.cut = d.cut === false; }], ["reels", "Make several reels from it", !!d.reels, () => { d.reels = !d.reels; }]].map(([k, l, on, flip]) => h("button", {type:"button", "data-extra":k, "aria-pressed":String(on), onclick:() => { flip(); edRedraw(); }}, l)));
+  const basics = h("div", {class:"seg extras", role:"group", "aria-label":"Cutting"}, [["cut", "Remove pauses and mistakes", d.cut !== false, () => { d.cut = d.cut === false; }], ["reels", "Split one long video into several reels", !!d.reels, () => { d.reels = !d.reels; }]].map(([k, l, on, flip]) => h("button", {type:"button", "data-extra":k, "aria-pressed":String(on), onclick:() => { flip(); edRedraw(); }}, l)));
   const toggles = h("div", {class:"seg extras", role:"group", "aria-label":"What to add"}, EXTRAS.map(([k, l]) => h("button", {type:"button", "data-extra":k, "aria-pressed":String(ex.has(k)), onclick:() => { const s = new Set(draftExtras(d)); s.has(k) ? s.delete(k) : s.add(k); d.extras = EXTRAS.map(x => x[0]).filter(x => s.has(x)); edRedraw(); }}, l)));
   const allRich = RICH.every(k => ex.has(k));
   const richer = btn(allRich ? "Rich already" : "Make it richer", {class:"btn sm", id:"ec-richer", disabled:allRich, onclick:() => { d.extras = EXTRAS.map(x => x[0]).filter(x => ex.has(x) || RICH.includes(x)); edRedraw(); }}, "wand");
@@ -4208,7 +4219,7 @@ function composer(){
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
   // the style: a dropdown of the creator's own styles and the built-in ones
   const mine = customStyles().map(c => styleFrom(c));
-  const onStyle = sid => { d.styleId = sid; d.extras = null; EDJ.stylesOpen = false; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; render(); };
+  const onStyle = sid => { d.styleId = sid; d.extras = null; EDJ.stylesOpen = false; const b = builtinStyle(styleBase(sid)); if (b.format && b.id === styleBase(sid)) d.format = b.format; d.reels = STYLE_MANY.has(styleBase(sid)); d.cut = true; render(); };
   const stSel = h("select", {id:"ec-style", "aria-label":"Style", onchange:e => { const v = e.target.value; if (v === "__new"){ e.target.value = d.styleId; openStyleBuilder(null, onStyle); return; } onStyle(v); }},
     mine.length ? h("optgroup", {label:"Your styles"}, mine.map(st => opt(st.id, st.name))) : null,
     h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name))),
@@ -4266,7 +4277,7 @@ function composer(){
       line("Effort", seg("Effort", EFFORTS, effortId(d.effort), id => { d.effort = id; if (S.profile) setProfile({effort:id}); }), h("span", {class:"ho-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
       line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; d.engineFrom = ""; if (S.profile) setProfile({engine:v}); }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc + " Remembered for your next edits."})),
-      line("The cut", bs[0]),
+      line("Cutting", bs[0], h("span", {class:"ho-hint", text:(d.cut !== false ? "Silences, false starts and repeated takes come out." : "Your pacing is kept; only clear mistakes come out.") + (d.reels ? " You get several short videos back, one per strong moment." : " You get one video back.")})),
       line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : "Set by " + styleById(d.styleId).name + ". Change any of them for this edit."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null);
   };
@@ -4387,12 +4398,20 @@ function finalPlayer(p){
   if (!v && c.url){ v = h("video", {src:c.url + "#t=0.1", controls:true, playsinline:true, preload:"metadata", "aria-label":p.name || "Final video"}); EDJ.finEls.set(p.jobId, v); }
   return v || (c.err ? h("p", {class:"meta", style:"color:#fff;padding:12px", text:"This video could not be loaded. Refresh to try again."}) : h("span", {class:"spin"}));
 }
+/* A finished video is approved, or sent back with what should change. The verdict is kept with the edit. */
+function verdictBar(p){
+  const v = p.verdict || "";
+  const set = x => { upsert("projects", p.id, {verdict:v === x ? "" : x, verdictAt:new Date().toISOString()}); toast(v === x ? "Cleared" : x === "approved" ? "Approved" : "Marked for changes"); };
+  return h("div", {class:"verdict", "data-verdict":v || "none"},
+    h("button", {type:"button", class:"vd ok", "aria-pressed":String(v === "approved"), onclick:() => set("approved")}, icon("check"), v === "approved" ? "Approved" : "Approve"),
+    h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"));
+}
 function finalsSection(){
   const list = finals(); if (!list.length) return null; list.forEach(finalUrl);
   return h("section", {class:"card", id:"ed-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Finals"}), h("span", {class:"muted small", text:String(list.length)})),
     h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId},
       h("div", {class:"final-v"}, finalPlayer(p)),
-      h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:p.styleName || ""})))));
+      h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:p.styleName || ""}), verdictBar(p)))));
 }
 function editsList(){
   const list = edits(); if (!list.length) return [];
@@ -4475,7 +4494,7 @@ function editCard(p){
     body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
       p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
       p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" || p.engine === "resolve" ? "Your project" : p.engine === "capcut" ? "Your layers" : "Your video", p.output) : null),
-      rvCard(p),
+      verdictBar(p), rvCard(p),
       h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];
   } else if (p.status === "failed"){
     body = [h("p", {class:"prose", text:p.reason || "The AI couldn’t finish this one."}), h("div", {class:"toolbar"}, btn("Run it again", {class:"btn primary", onclick:again}, "refresh"))];
