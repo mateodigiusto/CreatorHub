@@ -4132,13 +4132,14 @@ function ownPic(st){
    It is a sketch of the layout, not a frame from a real edit. A style with its own video shows that instead. */
 function stylePic(st){
   const base = st.custom ? st.base : st.id; const wide = builtinStyle(base).format === "16:9";
-  if (!st.custom && STYLE_MEDIA.has(st.id)){ const v = h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}); v.muted = true; return h("span", {class:"sv" + (wide ? " wide" : "")}, v); }
-  return h("span", {class:"sv sv-" + base + (wide ? " wide" : ""), "aria-hidden":"true"}, h("i", {class:"p"}), h("i", {class:"a"}), h("i", {class:"b"}), h("i", {class:"c"}));
+  if (st.custom){ const pic = ownPic(st); return pic ? h("span", {class:"sv sv-own" + (wide ? " wide" : "")}, pic) : null; }   // a real frame from their own videos, or nothing
+  if (!STYLE_MEDIA.has(st.id)) return null;   // no drawn stand-ins: a style shows a picture only once it has a real one
+  const v = h("video", {src:"../media/styles/" + st.id + ".mp4", poster:"../media/styles/" + st.id + ".jpg", loop:true, playsinline:true, preload:"none", "aria-hidden":"true", tabindex:"-1"}); v.muted = true; return h("span", {class:"sv" + (wide ? " wide" : "")}, v);
 }
 function styleMenu(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
-    st.custom ? (pic => pic ? h("span", {class:"sv sv-own"}, pic) : null)(ownPic(st)) : stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
+    stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
     const v = b.querySelector("video"); if (v && st.custom && !matchMedia("(prefers-reduced-motion: reduce)").matches){ v.autoplay = true; v.preload = "auto"; }
     if (v && !v.autoplay){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
     return b; };
