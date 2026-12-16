@@ -71,6 +71,28 @@ cat > "$DIR/files.pl" <<'FILESPL'
 use strict; use warnings; use JSON::PP; use File::Find; use Digest::MD5 qw(md5_hex); use Encode qw(decode);
 my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $home = "$ENV{HOME}/Movies/TheCreatorHub";
 my $tmp = "$ENV{HOME}/.creatorhub/files-body.json"; my ($sent, $sentAt, $scanAt) = ("", 0, 0);
+# Small stills of clips and photos, so a folder can be looked at in the app. Each is made once (Quick Look, then shrunk) and remembered.
+my (%have, %want); my $doneFile = "$ENV{HOME}/.creatorhub/thumbs.done"; if (open(my $d, "<", $doneFile)) { while (<$d>) { chomp; $have{$_} = 1 if /^[a-f0-9]{32}$/; } close $d; }
+sub timed { my ($secs, @cmd) = @_; my $pid = fork(); return 0 unless defined $pid; if ($pid == 0) { open(STDOUT, ">", "/dev/null"); open(STDERR, ">", "/dev/null"); exec(@cmd) or exit 1; }
+  for (1 .. $secs * 4) { my $r = waitpid($pid, 1); return ($? == 0 ? 1 : 0) if $r == $pid; select(undef, undef, undef, 0.25); } kill 9, $pid; waitpid($pid, 0); return 0; }
+sub thumbs { my $n = 0; my $dir = "$ENV{HOME}/.creatorhub/thumb-tmp"; my $ff = (grep { -x "$_/ffmpeg" } split /:/, ($ENV{PATH} || ""))[0];
+  for my $k (sort keys %want) { last if $n >= 8 || keys(%have) >= 600; my $p = delete $want{$k}; next unless -f $p; $n++;
+    system("rm", "-rf", $dir); mkdir $dir; my $jpg = "$dir/t.jpg";
+    if ($p =~ /\.(jpe?g|png|webp|heic)$/i) { timed(20, "sips", "-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "55", $p, "--out", $jpg); }
+    elsif ($ff) { timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg) or timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg); }
+    else { timed(25, "qlmanage", "-t", "-s", "360", "-o", $dir, $p); my ($png) = glob("'$dir'/*.png"); timed(20, "sips", "-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "55", $png, "--out", $jpg) if $png && -s $png; }
+    next unless -s $jpg;
+    my $r = post("helper_thumb", { key => $k }); next unless $r =~ /^URL (\S+)/; my $u = $1;
+    my $code = `curl -sS -m 25 -o /dev/null -w '%{http_code}' -X PUT -H 'content-type: image/jpeg' --data-binary \@'$jpg' '$u' 2>/dev/null`;
+    if (defined $code && $code =~ /^2/) { if (open(my $a, ">>", $doneFile)) { print $a "$k\n"; close $a; } }
+  }
+  system("rm", "-rf", $dir); }
+# Stills are made by a second process, so a slow one never holds up a folder window or a rename.
+my $tpid = 0;
+sub thumbs_bg { if ($tpid) { return if waitpid($tpid, 1) == 0; $tpid = 0; }
+  if (open(my $d, "<", $doneFile)) { while (<$d>) { chomp; $have{$_} = 1 if /^[a-f0-9]{32}$/; } close $d; } delete $want{$_} for grep { $have{$_} } keys %want;
+  return unless %want; my $pid = fork(); return unless defined $pid; if ($pid == 0) { $tmp = "$ENV{HOME}/.creatorhub/thumb-body.json"; eval { thumbs(); }; exit 0; } $tpid = $pid; }
+sub quote { my ($s) = @_; $s =~ s/'/'\\''/g; return "'$s'"; }
 sub post { my ($skill, $vars) = @_; open(my $f, ">:raw", $tmp) or return ""; print $f $json->encode({skill => $skill, vars => $vars}); close $f;
   my $out = `curl -sS -m 40 -X POST "$url/" -H 'content-type: application/json' -H "x-studio-code: $key" --data-binary \@"$tmp" 2>/dev/null`; return defined $out ? $out : ""; }
 sub full { my ($p) = @_; $p =~ s/^~(?=\/|$)/$ENV{HOME}/; $p =~ s{/+$}{}; return $p; }
@@ -78,7 +100,9 @@ sub scan { my ($root, $name, $isHome) = @_; my $base = full($root); return undef
   find({ no_chdir => 1, preprocess => sub { return sort grep { !/^\./ } @_; }, wanted => sub {
       my $p = $File::Find::name; return if $p eq $base; my $rel = substr($p, length($base) + 1); my $depth = () = $rel =~ m{/}g;
       if (-d $p) { if ($depth >= 4) { $File::Find::prune = 1; return; } push @dirs, decode("UTF-8", $rel) if @dirs < 400; return; }
-      return if $n++ >= 3000; my @s = stat($p); push @files, [decode("UTF-8", $rel), ($s[7] || 0) + 0, ($s[9] || 0) + 0];
+      return if $n++ >= 3000; my @s = stat($p); my @row = (decode("UTF-8", $rel), ($s[7] || 0) + 0, ($s[9] || 0) + 0);
+      if ($p =~ /\.(mp4|mov|m4v|jpe?g|png|webp|heic)$/i) { my $k = md5_hex("$p|$row[1]|$row[2]"); push @row, $k; $want{$k} = $p unless $have{$k}; }
+      push @files, [@row];
     } }, $base);
   return { root => $root, name => $name, home => ($isHome ? JSON::PP::true : JSON::PP::false), dirs => \@dirs, files => \@files }; }
 sub report { my ($force, @extra) = @_; my @roots; my $h = scan("~/Movies/TheCreatorHub", "TheCreatorHub folder", 1); push @roots, $h if $h;
@@ -100,10 +124,16 @@ while (1) {
       my @parts = grep { length && !/^\./ && !/[\x00-\x1f:]/ } split m{/}, $arg;
       if (@parts && @parts <= 4) { my $d = join("/", $home, @parts); system("mkdir", "-p", $d); done($id, (-d $d ? 1 : 0), join("/", @parts)); } else { done($id, 0, "That name cannot be used."); }
       $force = 1;
+    } elsif ($op eq "rename") {
+      my ($from, $to) = split /\t/, $arg, 2; $from = "" unless defined $from; $to = "" unless defined $to; my $src = "$home/$from";
+      if ($from eq "" || $to eq "" || $from =~ m{(^|/)\.} || $to =~ m{[/\\]} || $to =~ /^\./ || !-e $src) { done($id, 0, "That could not be renamed."); }
+      else { if (-f $src && $to !~ /\.[A-Za-z0-9]{2,5}$/ && $from =~ /(\.[A-Za-z0-9]{2,5})$/) { $to .= $1; } (my $dir = $src) =~ s{/[^/]+$}{}; my $dst = "$dir/$to";
+        if (-e $dst) { done($id, 0, "There is already something with that name."); } elsif (rename($src, $dst)) { done($id, 1, decode("UTF-8", $to)); } else { done($id, 0, "That could not be renamed."); } }
+      $force = 1;
     } elsif ($op eq "scan") { done($id, 1, "Looked again."); $force = 1; }
     else { done($id, 0, "Update the editor: paste the install line once more."); }
   }
-  if ($force || time - $scanAt >= 45) { $scanAt = time; eval { report($force, @extra); }; }
+  if ($force || time - $scanAt >= 45) { $scanAt = time; eval { report($force, @extra); }; eval { thumbs_bg(); }; }
   sleep 6;
 }
 FILESPL

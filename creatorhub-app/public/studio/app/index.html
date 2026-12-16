@@ -2210,30 +2210,17 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fdt b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdt-m{font-size:12.5px;color:var(--ink-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fdt-art{position:relative;width:100%;max-width:190px;margin-bottom:8px}
-.fd{position:relative;display:block;width:100%;aspect-ratio:4/3;transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.fd{position:relative;display:block;width:100%;transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.fd svg{display:block;width:100%;height:auto;overflow:visible}
+.fd-pages{transition:transform .35s cubic-bezier(.23,1,.32,1)}
 .fdt:hover .fd{transform:translateY(-3px)}
-.fd-back{position:absolute;left:6%;right:6%;top:16%;bottom:6%;border-radius:14px;background:linear-gradient(180deg,#2a2b30,#17181b)}
-.fd-back::before{content:"";position:absolute;left:0;top:-13%;width:42%;height:22%;border-radius:10px 14px 0 0;background:#2a2b30}
-.fd-p{position:absolute;top:3%;width:44%;height:66%;border-radius:8px;background:linear-gradient(180deg,#f4f4f6,#d9dae0);box-shadow:0 6px 16px rgba(0,0,0,.35);display:grid;place-items:center;overflow:hidden;transition:transform .35s cubic-bezier(.23,1,.32,1)}
-.fd-p.a{left:13%;transform:rotate(-7deg)}.fd-p.b{right:13%;top:7%;transform:rotate(6deg)}
-.fdt:hover .fd-p.a{transform:rotate(-10deg) translateY(-6px)}.fdt:hover .fd-p.b{transform:rotate(9deg) translateY(-5px)}
-.fd-front{position:absolute;left:3%;right:3%;top:50%;bottom:3%;border-radius:14px;background:linear-gradient(180deg,rgba(120,124,140,.5),rgba(40,42,50,.92));border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.fd-music .fd-front,.fd-sfx .fd-front{background:linear-gradient(180deg,rgba(88,160,120,.5),rgba(24,44,36,.94))}
-.fd-brand .fd-front{background:linear-gradient(180deg,rgba(212,175,106,.5),rgba(52,42,22,.94))}
-.fd-doc .fd-front{background:linear-gradient(180deg,rgba(128,138,190,.5),rgba(30,32,52,.94))}
-.fd-lines{display:grid;gap:6px;width:68%;margin-bottom:30%}.fd-lines i{display:block;height:4px;border-radius:2px;background:#b9bbc6}.fd-lines i:nth-child(2){width:80%}.fd-lines i:nth-child(3){width:55%}
-.fd-bars{display:flex;align-items:center;gap:3px;height:44%;width:74%;margin-bottom:26%}.fd-bars i{flex:1;border-radius:2px;background:#3a3d48}
-.fd-p.type{align-items:start;padding-top:10%;font-size:26px;font-weight:600;letter-spacing:-.04em;color:#17181b}
-.fd-p.sw{display:flex;gap:4px;padding:0 12% 30%}.fd-p.sw i{flex:1;aspect-ratio:1;border-radius:50%;background:#17181b}.fd-p.sw i:nth-child(2){background:#D4AF6A}.fd-p.sw i:nth-child(3){background:#8b8f9c}
-.fd-p.dot i{width:34%;aspect-ratio:1;border-radius:50%;border:4px solid #3a3d48}
-.fd-p.pic{background:linear-gradient(180deg,#c9d6e8,#e9d9c4)}.fd-p.pic i{position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;border-radius:50% 50% 0 0;background:#7d8a78}
-.fd-p.vid{background:linear-gradient(160deg,#3b3e4a,#15161a)}.fd-p.vid{align-items:start;padding-top:16%}.fd-p.vid .i{width:30%;height:30%;color:#fff}
-.fd-badge{position:absolute;right:9%;bottom:10%;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);pointer-events:none}
+.fdt:hover .fd-pages{transform:translateY(-5px)}
+.fd-badge{position:absolute;right:13%;bottom:15%;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);pointer-events:none}
 .fs-th{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;gap:12px;padding:8px 4px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
 .fs-th span:first-child{grid-column:2}
 .hm-folders{display:grid;gap:10px}
 @media (max-width:560px){.fd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.fd,.fd-p{transition:none}.fdt:hover .fd{transform:none}}
+@media (prefers-reduced-motion:reduce){.fd,.fd-pages{transition:none}.fdt:hover .fd,.fdt:hover .fd-pages{transform:none}}
 
 .bld-view{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
 .bld-view.wide{grid-template-columns:minmax(240px,420px) minmax(0,1fr)}
@@ -2254,6 +2241,21 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 @keyframes bld-in{from{opacity:.3}to{opacity:1}}
 @media (max-width:640px){.bld-view,.bld-view.wide{grid-template-columns:1fr}.bld-screen{max-width:220px}}
 @media (prefers-reduced-motion:reduce){.bld-screen.empty,.bld-screen img{animation:none}}
+
+.bld-kind{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+.bld-asks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bld-asks li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);font-size:13.5px}
+.bld-asks .i{width:14px;height:14px;flex:none;margin-top:2px;color:var(--ink-3)}
+
+.fs-media{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fs-m{margin:0;display:grid;gap:6px;min-width:0}
+.fs-m-v{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#0c0c0e;border:1px solid var(--line-2);display:grid;place-items:center}
+.fs-m-v img{width:100%;height:100%;object-fit:cover;display:block}
+.fs-m-v .i{width:22px;height:22px;color:var(--ink-3)}
+.fs-m figcaption{display:grid;gap:2px;min-width:0}
+.fs-m-n{all:unset;cursor:text;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.fs-m-n:hover{text-decoration:underline;text-underline-offset:3px}
+.fs-m-n:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2823,7 +2825,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -4172,7 +4174,7 @@ Views.home = {
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
       S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% from every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
-      homeFolders(),
+      homeFolders(), homeFinals(),
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -4865,6 +4867,11 @@ function actWatch(){
   clearTimeout(EDJ.actT); const live = listCol("projects").filter(p => p.jobId && p.status === "working"); if (!live.length || S.view !== "editor") return;
   EDJ.actT = setTimeout(async () => { for (const p of live.slice(0, 3)) await actPull(p.jobId); scheduleRender(); actWatch(); }, 2200);
 }
+/* What a step says. A raw command line (paths, pipes) is replaced by what it is doing in plain words. */
+function actText(e){
+  const t = String(e.t || ""); if (e.k !== "run" || !/(^|\s)(cd |ls |find |grep |mdfind |cat |ffprobe |ffmpeg |python3? |node |curl |echo )|[|;]|\/Users\/|\/Volumes\//.test(t)) return e.k === "tool" && /ToolSearch/i.test(t) ? "its tools" : t;
+  return /ffmpeg/.test(t) ? "the video through the renderer" : /ffprobe/.test(t) ? "a check of the video file" : /mdfind|find |ls /.test(t) ? "a search for the files of this edit" : /grep|cat /.test(t) ? "a read of the edit's files" : /python|node /.test(t) ? "the build script" : /curl/.test(t) ? "a download" : "a step on your computer";
+}
 function actPanel(p, live){
   const a = EDJ.acts[p.jobId]; const ev = (a && a.events) || []; if (!live && !ev.length) return null;
   const started = ev.length ? ev[0].at * 1000 : Date.parse(p.updatedAt || p.createdAt) || Date.now(); const secs = Math.max(0, Math.round(((live ? Date.now() : (ev[ev.length - 1] || {at:started / 1000}).at * 1000) - started) / 1000));
@@ -4874,7 +4881,7 @@ function actPanel(p, live){
   return h("div", {class:"act" + (live ? " live" : ""), "data-act":p.jobId},
     h("div", {class:"act-h"}, live ? h("span", {class:"spin"}) : icon("check"), h("b", {text:(stage && stage.t) || p.progress || (live ? "Starting" : "Finished")}), h("span", {class:"grow"}), h("span", {class:"meta", text:clock})),
     frames.length && !live ? h("div", {class:"act-frames", "aria-label":"Frames it looked at"}, frames.map(f => h("figure", null, h("img", {src:f.img, alt:"Frame " + f.t, loading:"lazy"}), h("figcaption", {text:f.t})))) : null,
-    rows.length ? h("ol", {class:"act-feed", "aria-live":"polite"}, rows.map((e, i) => h("li", {class:"k-" + e.k + (i === last && typing ? " now" : "")}, icon(ACT_ICON[e.k] || "bolt"), h("span", null, e.k === "say" ? null : h("em", {text:(ACT_WORD[e.k] || "") + " "}), e.t))))
+    rows.length ? h("ol", {class:"act-feed", "aria-live":"polite"}, rows.map((e, i) => h("li", {class:"k-" + e.k + (i === last && typing ? " now" : "")}, icon(ACT_ICON[e.k] || "bolt"), h("span", null, e.k === "say" ? null : h("em", {text:(ACT_WORD[e.k] || "") + " "}), actText(e)))))
       : live ? h("p", {class:"meta", style:"margin:0", text:"Waiting for the first step. On a new computer it sets up its tools first."}) : null);
 }
 /* A running edit, drawn like the timeline it is building. The steps along the top light up as the editor reports them, and each
@@ -4883,27 +4890,35 @@ function actPanel(p, live){
 const BUILD_STEPS = [["Start", null], ["Footage", /footage|clip|download|found|file|folder|import|source/i], ["Transcript", /transcri|listen|spoken|speech|words/i], ["Cut", /\bcut|pause|trim|rough|take/i],
   ["Captions", /caption|subtitle/i], ["Graphics", /graphic|title|big word|b-?roll|zoom|motion|card|overlay/i], ["Sound", /sound|music|sfx|audio|mix/i], ["Render", /render|export|encod/i], ["Check", /check|review|verif|upload|frames of the result/i]];
 const BUILD_LANES = [["text", 5], ["captions", 4], ["graphics", 5], ["video", 3], ["sfx", 6], ["music", 6]];
-function buildAt(p){
+/* A change to an edit that already exists is its own, shorter job: find the spot, change it, render, check.
+   It must not look like the whole video is being made again. */
+const CHANGE_STEPS = [["Start", null], ["Your changes", /comment|change|review|asked|request|read/i], ["Finding the spot", /found|find|locat|timeline|earlier|original|clip at|project/i], ["Changing it", /replac|chang|swap|fix|adjust|updat|rebuild|new cutaway|caption|graphic|music|b-?roll/i], ["Render", /render|export|encod/i], ["Check", /check|verif|upload|frames of the result/i]];
+function isChange(p){ return Number(p.version) > 1 || /^Changes from my review/i.test(p.brief || ""); }
+function changeLines(p){ return String(p.brief || "").split("\n").map(l => l.trim()).filter(l => /^- /.test(l)).map(l => l.slice(2).replace(/\s*\([\d.]+ s(?: to [\d.]+ s)?,? ?(?:frame \d+)?\)/, "")).slice(0, 8); }
+function buildAt(p, steps){
+  steps = steps || BUILD_STEPS;
   if (p.status === "queued") return 0;
   const a = EDJ.acts[p.jobId]; const texts = ((a && a.events) || []).filter(e => e.k === "stage").map(e => String(e.t || "")); if (p.progress) texts.push(String(p.progress));
   let at = texts.length || ((a && a.events) || []).length ? 1 : 0;
-  for (const t of texts){ for (let i = BUILD_STEPS.length - 1; i > at; i--) if (BUILD_STEPS[i][1].test(t)){ at = i; break; } }
+  for (const t of texts){ for (let i = steps.length - 1; i > at; i--) if (steps[i][1].test(t)){ at = i; break; } }
   return at;
 }
 function buildPanel(p){
-  const at = buildAt(p); const waiting = p.status === "queued";
+  const change = isChange(p); const STEPS = change ? CHANGE_STEPS : BUILD_STEPS; const at = buildAt(p, STEPS); const waiting = p.status === "queued"; const asks = change ? changeLines(p) : [];
   // What the editor is looking at right now: the frames it pulls and checks as it works, newest large, the last few beside it.
   const a = EDJ.acts[p.jobId]; const ev = (a && a.events) || []; const frames = ev.filter(e => e.k === "frame" && e.img); const pickI = EDJ.bldPick && EDJ.bldPick[p.jobId];
   const big = frames.length ? (pickI != null && frames[pickI] ? frames[pickI] : frames[frames.length - 1]) : null; const wide = p.format === "16:9" || p.format === "4:3";
   const doing = [...ev].reverse().find(e => e.k === "say" || e.k === "run" || e.k === "stage");
   const strip = frames.slice(-7); const base = frames.length - strip.length;
   return h("div", {class:"bld" + (waiting ? " waiting" : ""), "data-build":p.jobId, "data-at":String(at)},
-    h("ol", {class:"bld-steps", "aria-label":"Steps of the edit"}, BUILD_STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, h("i", null, i < at ? icon("check") : null), h("span", {text:i === 0 && waiting ? "Waiting" : st[0]})))),
+    change ? h("p", {class:"bld-kind", text:"Applying your changes to the finished video. Everything else stays as it was."}) : null,
+    h("ol", {class:"bld-steps" + (change ? " short" : ""), "aria-label":change ? "Steps of the change" : "Steps of the edit"}, STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, h("i", null, i < at ? icon("check") : null), h("span", {text:i === 0 && waiting ? "Waiting" : st[0]})))),
     h("div", {class:"bld-view" + (wide ? " wide" : "")},
-      h("div", {class:"bld-screen" + (wide ? " wide" : "") + (big ? "" : " empty")}, big ? h("img", {src:big.img, alt:"The frame the editor is working on: " + (big.t || "")}) : h("span", {class:"bld-wait"}, h("span", {class:"spin"}), h("span", {text:waiting ? "Waiting for your computer to pick it up" : "Getting your footage ready"})),
+      h("div", {class:"bld-screen" + (wide ? " wide" : "") + (big ? "" : " empty")}, big ? h("img", {src:big.img, alt:"The frame the editor is working on: " + (big.t || "")}) : h("span", {class:"bld-wait"}, h("span", {class:"spin"}), h("span", {text:waiting ? "Waiting for your computer to pick it up" : change ? "Opening the finished edit" : "Getting your footage ready"})),
         big ? h("span", {class:"bld-tag", text:pickI != null && frames[pickI] ? big.t || "Frame" : "Working on this frame"}) : null),
       h("div", {class:"bld-side"},
-        h("p", {class:"bld-now", "aria-live":"polite", text:doing ? String(doing.t || "").slice(0, 220) : waiting ? "Your edit is in the queue." : "It has started. The first frames show up here in a moment."}),
+        h("p", {class:"bld-now", "aria-live":"polite", text:doing ? String(doing.k === "run" ? "Running " + actText(doing) : doing.t || "").slice(0, 220) : waiting ? "Your edit is in the queue." : "It has started. The first frames show up here in a moment."}),
+        asks.length ? h("ul", {class:"bld-asks", "aria-label":"The changes being applied"}, asks.map(t => h("li", null, icon(at >= 4 ? "check" : "pen"), h("span", {text:t})))) : null,
         strip.length > 1 ? h("div", {class:"bld-strip", "aria-label":"Frames it has looked at"}, strip.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f && pickI != null ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})))) : null,
         h("p", {class:"meta", style:"margin:0", text:frames.length ? frames.length + (frames.length === 1 ? " frame" : " frames") + " checked so far. It looks at real frames of your video to place captions, cuts and graphics." : "You can keep using TheCreatorHub. This fills in by itself."}))));
 }
@@ -6694,6 +6709,22 @@ async function fsCmd(op, arg, waitMs){
   while (Date.now() < until){ await new Promise(x => setTimeout(x, 1500)); const g = await brainPost("cmd_get", {id:r.id}); if (g.done) return g; }
   return {done:false, good:false, result:"Your computer did not answer. Check it is on and the editor is installed."};
 }
+/* Stills of clips and photos: the helper makes them, private storage keeps them, and a link to each is asked for when it is first shown. */
+const FST = {links:{}, asked:new Set(), busy:false};
+async function fsThumbs(keys){
+  const need = keys.filter(k => k && !FST.links[k] && !FST.asked.has(k)).slice(0, 120); if (!need.length || FST.busy) return; FST.busy = true; need.forEach(k => FST.asked.add(k));
+  try { const r = await brainPost("thumbs_get", {keys:need}); Object.assign(FST.links, r.links || {}); if (Object.keys(r.links || {}).length) scheduleRender(); setTimeout(() => need.forEach(k => { if (!FST.links[k]) FST.asked.delete(k); }), 60000); }
+  catch (e){ need.forEach(k => FST.asked.delete(k)); } finally { FST.busy = false; }
+}
+function fsRename(rel, isHome){
+  if (!isHome){ toast("Renaming works inside your TheCreatorHub folder."); return; }
+  const cur = rel.split("/").pop(); const stem = cur.replace(/\.[A-Za-z0-9]{2,5}$/, ""); const inp = h("input", {class:"in", id:"fs-rn", value:stem, maxlength:"100", autocomplete:"off"}); const msg = h("p", {class:"meta", "aria-live":"polite", style:"margin:0"});
+  const go2 = async () => { const n = inp.value.trim(); if (!n || n === stem){ closeLayer(); return; } msg.className = "meta"; msg.textContent = "Renaming it on your computer…";
+    try { const g = await fsCmd("rename", rel + "\t" + n); if (!g.good){ msg.className = "err"; msg.textContent = g.result || "That could not be renamed."; return; } await fsLoad(true); closeLayer(); toast("Renamed to “" + g.result + "”"); render(); } catch (e){ msg.className = "err"; msg.textContent = (e && e.message) || "That could not be renamed."; } };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); go2(); } });
+  openModal({title:"Rename", body:h("div", {class:"stack-s"}, inp, msg, h("p", {class:"meta", style:"margin:0", text:"The file is renamed on your computer. Its ending (.mp4, .mov) is kept."})), actions:[btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Rename", {class:"btn primary", onclick:go2}, "check")]});
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+}
 function fsSize(n){ return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? Math.round(n / 1048576) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
 function fsIcon(name){ return /\.(mp4|mov|m4v|mkv|avi|webm|mxf)$/i.test(name) ? "film" : /\.(mp3|wav|m4a|aiff?|flac|ogg)$/i.test(name) ? "mic" : /\.(jpe?g|png|webp|heic|gif|tiff?)$/i.test(name) ? "image" : "file"; }
 /* A folder, drawn: a dark glass folder with what is inside peeking out of it. What peeks out depends on what the folder holds. */
@@ -6709,15 +6740,35 @@ function folderKindOf(name){
   return "video";
 }
 function folderArt(kind){
-  const bars = n => h("span", {class:"fd-bars"}, Array.from({length:n}, (_, i) => { const b = h("i"); b.style.height = (28 + ((i * 37 + (kind === "sfx" ? 11 : 0)) % 60)) + "%"; return b; }));
-  const lines = () => h("span", {class:"fd-lines"}, h("i"), h("i"), h("i"));
-  const papers = kind === "music" ? [h("span", {class:"fd-p a"}, bars(9)), h("span", {class:"fd-p b"}, bars(7))]
-    : kind === "sfx" ? [h("span", {class:"fd-p a"}, bars(12)), h("span", {class:"fd-p b dot"}, h("i"))]
-    : kind === "brand" ? [h("span", {class:"fd-p a type", text:"Aa"}), h("span", {class:"fd-p b sw"}, h("i"), h("i"), h("i"))]
-    : kind === "doc" ? [h("span", {class:"fd-p a"}, lines()), h("span", {class:"fd-p b"}, lines())]
-    : kind === "photo" ? [h("span", {class:"fd-p a pic"}, h("i")), h("span", {class:"fd-p b pic"}, h("i"))]
-    : [h("span", {class:"fd-p a vid"}, icon("play")), h("span", {class:"fd-p b vid"}, kind === "final" ? icon("check") : icon("film"))];
-  return h("span", {class:"fd fd-" + kind, "aria-hidden":"true"}, h("span", {class:"fd-back"}), ...papers, h("span", {class:"fd-front"}));
+  // A real folder: a back with its tab, pages standing in it, and a front panel with the raised lip. Colour says what it holds.
+  const C = {video:["glass", "#8E86B8", "#3A3550"], final:["glass", "#8E86B8", "#3A3550"], research:["glass", "#7F8CB0", "#333A50"], brand:["solid", "#8DBBFF", "#4E8BF5"], doc:["solid", "#FFD769", "#F2B93B"], music:["solid", "#7FE0A8", "#34B36F"], sfx:["solid", "#7FE0A8", "#34B36F"], photo:["solid", "#FFB3A1", "#F0785E"]}[kind] || ["glass", "#8E86B8", "#3A3550"];
+  const glass = C[0] === "glass"; const id = "fd" + kind; const back = glass ? "#2B2A33" : C[2];
+  const page = (x, y, rot, inner) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'p)" stroke="rgba(0,0,0,.06)"/>' + inner + '</g>';
+  const lines = '<rect x="-19" y="-22" width="28" height="5" rx="2.5" fill="#C9CAD6"/><rect x="-19" y="-11" width="38" height="4" rx="2" fill="#DCDDE6"/><rect x="-19" y="-2" width="30" height="4" rx="2" fill="#DCDDE6"/>';
+  const bars = n => { let o = ""; for (let i = 0; i < n; i++){ const hh = 8 + ((i * 37 + 11) % 22); o += '<rect x="' + (-20 + i * 6) + '" y="' + (-14 - hh / 2) + '" width="3.4" height="' + hh + '" rx="1.7" fill="#3E4756"/>'; } return o; };
+  const play = '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'v)"/><path d="M-6 -24 L10 -14 L-6 -4 Z" fill="#fff" opacity=".92"/>';
+  const pic = '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'k)"/><circle cx="12" cy="-20" r="6" fill="#fff" opacity=".9"/><path d="M-30 6 L-10 -12 L6 2 L16 -6 L30 8 L30 30 Q30 38 22 38 L-22 38 Q-30 38 -30 30 Z" fill="#5E7F6B" opacity=".85"/>';
+  const pages = kind === "brand" ? page(70, 52, -10, '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="#5B6BF0"/>') + page(104, 44, 0, '<text x="0" y="-8" text-anchor="middle" font-size="26" font-weight="600" fill="#1E3A6E" font-family="inherit">Aa</text>') + page(136, 56, 10, '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="#FFC94A"/>')
+    : kind === "doc" ? page(78, 50, -8, lines) + page(124, 54, 7, lines)
+    : kind === "music" || kind === "sfx" ? page(78, 50, -8, bars(7)) + page(124, 54, 7, bars(7))
+    : kind === "photo" ? page(78, 50, -8, pic) + page(124, 54, 7, pic)
+    : page(78, 50, -8, play) + page(124, 54, 7, play);
+  const emblem = kind === "brand" ? '<text x="100" y="128" text-anchor="middle" font-size="46" font-weight="600" fill="#fff" opacity=".45" font-family="inherit">a</text>'
+    : kind === "music" || kind === "sfx" ? '<g opacity=".4" fill="#fff"><rect x="78" y="108" width="5" height="18" rx="2.5"/><rect x="88" y="100" width="5" height="34" rx="2.5"/><rect x="98" y="106" width="5" height="22" rx="2.5"/><rect x="108" y="96" width="5" height="42" rx="2.5"/><rect x="118" y="110" width="5" height="14" rx="2.5"/></g>'
+    : kind === "final" ? '<path d="M86 116 l10 10 l20 -22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>'
+    : glass && kind !== "research" ? '<path d="M92 102 L116 117 L92 132 Z" fill="#fff" opacity=".32"/>' : "";
+  const svg = '<svg viewBox="0 0 200 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
+    + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity="' + (glass ? ".62" : "1") + '"/><stop offset="1" stop-color="' + C[2] + '" stop-opacity="' + (glass ? ".96" : "1") + '"/></linearGradient>'
+    + '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ECECF2"/></linearGradient>'
+    + '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4D5C"/><stop offset="1" stop-color="#1C1D24"/></linearGradient>'
+    + '<linearGradient id="' + id + 'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD8F2"/><stop offset="1" stop-color="#F4DCC2"/></linearGradient>'
+    + '<filter id="' + id + 's" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+    + '<ellipse cx="100" cy="150" rx="74" ry="9" fill="' + C[2] + '" opacity=".45" filter="url(#' + id + 's)"/>'
+    + '<path d="M24 40 Q24 26 38 26 L84 26 Q92 26 96 32 L100 38 L162 38 Q176 38 176 52 L176 132 Q176 146 162 146 L38 146 Q24 146 24 132 Z" fill="' + back + '"/>'
+    + '<g class="fd-pages">' + pages + '</g>'
+    + '<path d="M16 86 Q16 72 30 72 L88 72 Q96 72 101 66 L104 62 Q108 58 116 58 L170 58 Q184 58 184 72 L184 136 Q184 150 170 150 L30 150 Q16 150 16 136 Z" fill="url(#' + id + 'f)" stroke="rgba(255,255,255,' + (glass ? ".28" : ".5") + ')" stroke-width="1.2"/>'
+    + '<path d="M40 138 L160 138" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" stroke-linecap="round"/>' + emblem + '</svg>';
+  const wrap = h("span", {class:"fd fd-" + kind, "aria-hidden":"true"}); wrap.innerHTML = svg; return wrap;
 }
 function folderTile(o){
   const b = h("button", {type:"button", class:"fdt", "data-folder":o.name, onclick:o.onclick}, h("span", {class:"fdt-art"}, folderArt(o.kind || folderKindOf(o.name)), o.badge ? h("span", {class:"fd-badge", text:o.badge}) : null), h("b", {text:o.name}), h("span", {class:"fdt-m", text:o.meta || ""}));
@@ -6735,6 +6786,12 @@ function homeFolders(){
   tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")}));
   if (!roots.some(r => r.home && r.dirs.includes("Finals"))) tiles.push(folderTile({name:"Finals", kind:"final", meta:fn + (fn === 1 ? " video" : " videos"), onclick:() => go("finals")}));
   return h("section", {class:"hm-folders", id:"hm-folders"}, h("div", {class:"card-h"}, h("h2", {text:"Your folders"}), h("span", {class:"grow"}), btn("All assets", {class:"btn sm ghost", onclick:() => { FS.root = -1; FS.rel = ""; go("library"); }}, "folder")), h("div", {class:"fd-grid"}, tiles));
+}
+/* Home: the newest finished videos, playing in place. The rest are on the Finals page. */
+function homeFinals(){
+  const list = finals().slice(0, 4); if (!list.length) return null; list.forEach(finalUrl);
+  return h("section", {class:"hm-folders", id:"hm-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Latest finals"}), h("span", {class:"grow"}), btn("All finals", {class:"btn sm ghost", onclick:() => go("finals")}, "play")),
+    h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId}, h("div", {class:"final-v"}, finalPlayer(p)), h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:(p.verdict === "approved" ? "Approved · " : p.verdict === "changes" ? "Changes asked · " : "") + ago(p.createdAt)})))));
 }
 function fsNewFolder(){
   const roots = (FS.data && FS.data.roots) || []; const inHome = FS.root >= 0 && roots[FS.root] && roots[FS.root].home; const here = inHome ? FS.rel : "";
@@ -6784,15 +6841,19 @@ function fsSection(){
   }
   const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
   const subs = r.dirs.filter(x => x.startsWith(pre) && x !== rel && !x.slice(pre.length).includes("/"));
-  const files = r.files.filter(f => f[0].startsWith(pre) && !f[0].slice(pre.length).includes("/")).sort((a, b) => b[2] - a[2]);
+  const here = r.files.filter(f => f[0].startsWith(pre) && !f[0].slice(pre.length).includes("/")).sort((a, b) => b[2] - a[2]);
+  const isMedia = f => /\.(mp4|mov|m4v|jpe?g|png|webp|heic)$/i.test(f[0]); const media = here.filter(isMedia); const files = here.filter(f => !isMedia(f));
+  fsThumbs(media.slice(0, 120).map(f => f[3]));
   const crumbs = [h("button", {type:"button", class:"fs-crumb", onclick:() => open(-1, ""), text:"On your computer"})];
   if (!r.home) crumbs.push(h("span", {class:"fs-sep", text:"/"}), parts.length ? h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, ""), text:r.name}) : h("span", {text:r.name}));
   parts.forEach((p, i) => { crumbs.push(h("span", {class:"fs-sep", text:"/"})); crumbs.push(i === parts.length - 1 ? h("span", {text:p}) : h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, parts.slice(0, i + 1).join("/")), text:p})); });
   const where = r.root.replace(/\/+$/, "") + (rel ? "/" + rel : "");
   return h("section", {class:"card stack-s", id:"fs"}, head(crumbs, [btn("Edit from this", {class:"btn sm", onclick:() => useFolder({id:"fs", name:parts[parts.length - 1] || r.name, where})}, "play"), again, add]),
     subs.length ? h("div", {class:"fd-grid"}, subs.map(x => folderTile({name:x.slice(pre.length), kind:folderKindOf(x), meta:count(r, x) + (count(r, x) === 1 ? " file" : " files"), onclick:() => open(FS.root, x)}))) : null,
+    media.length ? h("div", {class:"fs-media"}, media.slice(0, 120).map(f => { const nm = f[0].slice(pre.length); const u = f[3] && FST.links[f[3]];
+      return h("figure", {class:"fs-m"}, h("div", {class:"fs-m-v"}, u ? h("img", {src:u, alt:"", loading:"lazy"}) : icon(fsIcon(f[0]))), h("figcaption", null, h("button", {type:"button", class:"fs-m-n", title:r.home ? "Rename" : nm, onclick:() => fsRename(f[0], r.home), text:nm}), h("span", {class:"meta", text:fsSize(f[1])}))); })) : null,
     files.length ? h("div", {class:"fs-th"}, h("span", {text:"Name"}), h("span", {text:"Size"}), h("span", {text:"Changed"})) : null,
-    files.length ? h("ul", {class:"fs-files"}, files.slice(0, 200).map(f => h("li", null, icon(fsIcon(f[0])), h("span", {class:"fs-n", text:f[0].slice(pre.length)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""})))) : subs.length ? null : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
+    files.length ? h("ul", {class:"fs-files"}, files.slice(0, 200).map(f => h("li", null, icon(fsIcon(f[0])), h("button", {type:"button", class:"fs-n fs-m-n", title:r.home ? "Rename" : "", onclick:() => fsRename(f[0], r.home), text:f[0].slice(pre.length)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""})))) : subs.length || media.length ? null : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
     files.length > 200 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 200 of " + files.length + "."}) : null);
 }
 Views.library = {
