@@ -2168,6 +2168,17 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .linkish{all:unset;cursor:pointer;font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
 .linkish:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:760px){.edit-done{grid-template-columns:1fr}.edit-v{max-width:320px;margin:0 auto;width:100%}}
+
+.mt-bar{height:26px;touch-action:none;user-select:none;-webkit-user-select:none}
+.mt-bar.drag{cursor:grabbing}
+.mt-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:rgba(255,255,255,.16);pointer-events:none}
+.chat-box{position:relative}
+.chat-box textarea{padding-bottom:44px}
+.chat-at{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:10px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--ink-2)}
+.chat-at[data-at=time]{background:rgba(255,159,10,.16);border-color:rgba(255,159,10,.5);color:#FFB340}
+.chat-at .i{width:13px;height:13px}
+.chat-at:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rv-tc.whole{cursor:default;opacity:.8}
 </style>
 </head>
 <body>
@@ -4721,14 +4732,22 @@ function finalPlayer(p){
 }
 /* A finished video is approved, or sent back with what should change. The verdict is kept with the edit. */
 /* A small timeline under the video: where it is now, and a pin for every comment. Click anywhere to jump there. */
-function miniTimeline(p, notes, seek){
-  const head = h("i", {class:"mt-head"}); const bar = h("div", {class:"mt-bar", role:"slider", tabindex:"0", "aria-label":"Timeline of " + (p.name || "the video"), "aria-valuemin":"0", "aria-valuenow":"0"}, head); const clock = h("span", {class:"mt-clock", text:"0:00"});
-  const dur = () => { const v = EDJ.finEls.get(p.jobId); return v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0; };
-  const pins = () => { bar.querySelectorAll(".mt-pin").forEach(x => x.remove()); const d = dur(); if (!d) return; for (const n of notes){ const b = h("button", {type:"button", class:"mt-pin" + (n.done ? " done" : ""), title:rvClock(n.t) + "  " + n.text, "aria-label":"Comment at " + rvClock(n.t), onclick:e => { e.stopPropagation(); seek(n.t); }}); b.style.left = Math.min(100, n.t / d * 100) + "%"; bar.append(b); } };
-  const tick = () => { const v = EDJ.finEls.get(p.jobId), d = dur(); if (!v || !d) return; head.style.left = Math.min(100, v.currentTime / d * 100) + "%"; clock.textContent = rvClock(v.currentTime) + " / " + rvClock(d); bar.setAttribute("aria-valuenow", String(Math.round(v.currentTime))); bar.setAttribute("aria-valuemax", String(Math.round(d))); };
-  const hook = () => { const v = EDJ.finEls.get(p.jobId); if (!v){ setTimeout(hook, 600); return; } v.ontimeupdate = tick; v.onloadedmetadata = () => { pins(); tick(); }; pins(); tick(); };
-  bar.addEventListener("click", e => { const d = dur(); if (!d) return; const r = bar.getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d); });
-  bar.addEventListener("keydown", e => { const v = EDJ.finEls.get(p.jobId); if (!v) return; if (e.key === "ArrowRight"){ e.preventDefault(); v.currentTime += 1; } if (e.key === "ArrowLeft"){ e.preventDefault(); v.currentTime -= 1; } });
+function miniTimeline(p, notes, seek, chip){
+  const fill = h("i", {class:"mt-fill"}); const head = h("i", {class:"mt-head"}); const bar = h("div", {class:"mt-bar", role:"slider", tabindex:"0", "aria-label":"Timeline of " + (p.name || "the video"), "aria-valuemin":"0", "aria-valuenow":"0"}, fill, head); const clock = h("span", {class:"mt-clock", text:"0:00"});
+  const V = () => EDJ.finEls.get(p.jobId); const dur = () => { const v = V(); return v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0; };
+  const pins = () => { bar.querySelectorAll(".mt-pin").forEach(x => x.remove()); const d = dur(); if (!d) return; for (const n of notes){ const b = h("button", {type:"button", class:"mt-pin" + (n.done ? " done" : ""), title:rvClock(n.t) + "  " + n.text, "aria-label":"Change at " + rvClock(n.t), onclick:e => { e.stopPropagation(); seek(n.t); }}); b.addEventListener("pointerdown", e => e.stopPropagation()); b.style.left = Math.min(100, n.t / d * 100) + "%"; bar.append(b); } };
+  let last = -1;
+  const draw = () => { const v = V(), d = dur(); if (!v || !d) return; const t = v.currentTime; if (Math.abs(t - last) < 0.005) return; last = t; const x = Math.min(100, t / d * 100) + "%"; head.style.left = x; fill.style.width = x; clock.textContent = rvClock(t) + " / " + rvClock(d); bar.setAttribute("aria-valuenow", String(Math.round(t))); bar.setAttribute("aria-valuemax", String(Math.round(d))); if (chip && chip._draw) chip._draw(); };
+  // every frame while this timeline is on the page, so the line glides instead of jumping four times a second
+  const loop = () => { if (!bar.isConnected) return; draw(); requestAnimationFrame(loop); };
+  const hook = () => { if (!V()){ setTimeout(hook, 500); return; } V().addEventListener("loadedmetadata", () => { pins(); last = -1; }, {once:true}); pins(); requestAnimationFrame(() => requestAnimationFrame(loop)); };
+  const at = e => { const d = dur(); if (!d) return; const r = bar.getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d); };
+  let drag = false, was = false;
+  bar.addEventListener("pointerdown", e => { const v = V(); if (!v || !dur()) return; drag = true; was = !v.paused; v.pause(); try { bar.setPointerCapture(e.pointerId); } catch (x){} bar.classList.add("drag"); at(e); e.preventDefault(); });
+  bar.addEventListener("pointermove", e => { if (drag) at(e); });
+  const up = () => { if (!drag) return; drag = false; bar.classList.remove("drag"); const v = V(); if (v && was){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+  bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up);
+  bar.addEventListener("keydown", e => { const v = V(); if (!v) return; if (e.key === "ArrowRight"){ e.preventDefault(); v.currentTime += e.shiftKey ? 5 : 1; } if (e.key === "ArrowLeft"){ e.preventDefault(); v.currentTime -= e.shiftKey ? 5 : 1; } if (e.key === " "){ e.preventDefault(); if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } else v.pause(); } });
   hook();
   return h("div", {class:"mt"}, bar, clock);
 }
@@ -4828,19 +4847,31 @@ function editCard(p){
     const send = btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send");
     if (p.cloudPath){
       // The finished video sits in the card, big, with a small timeline under it; the chat and the verdict are beside it.
+      // The chat knows where the video is paused: a change is tied to that second by itself, or to the whole video.
       finalUrl(p); const wide = p.format === "16:9" || p.format === "4:3";
       const vid = () => EDJ.finEls.get(p.jobId); const now = () => { const v = vid(); return v ? v.currentTime || 0 : 0; };
-      const seek = t => { const v = vid(); if (v){ v.currentTime = Math.max(0, t); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
-      const pin = btn("Pin to this moment", {class:"btn", title:"Saves it as a comment at the frame the video is on", onclick:() => { const t = (EDJ.change[p.id] || "").trim(); if (!t){ toast("Write the comment first."); ta.focus(); return; } rvAdd(p, now(), 30, t); EDJ.change[p.id] = ""; toast("Comment pinned at " + rvClock(now())); }}, "pen");
+      const seek = (t, play) => { const v = vid(); if (!v) return; v.currentTime = Math.max(0, t); if (play){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
       const notes = rvNotes(p.id); const open = notes.filter(n => !n.done).length;
+      EDJ.at = EDJ.at || {}; ta.id = "chat-" + p.id;
+      // "auto": the paused second, unless the words are about the whole video (music, pace, every caption) or the video is at the start
+      const allOver = t => /\b(music|song|track|sound ?effects?|volume|louder|quieter|pace|pacing|faster|slower|shorter|longer|whole|entire|everywhere|throughout|all (the )?(captions|subtitles|text|cuts)|every (caption|cut|clip)|colou?r ?grade|font|overall|in general)\b/i.test(t);
+      const where = () => { const m = EDJ.at[p.id] || "auto"; if (m === "whole") return "whole"; if (m === "time") return "time"; return now() < 0.4 || allOver(ta.value) ? "whole" : "time"; };
+      const chip = h("button", {type:"button", class:"chat-at", "data-at":"", title:"Where this change applies. Click to switch between this moment and the whole video.", onclick:() => { EDJ.at[p.id] = where() === "time" ? "whole" : "time"; chipDraw(); ta.focus(); }});
+      const chipDraw = () => { const w = where(); chip.dataset.at = w; chip.replaceChildren(icon(w === "time" ? "clock" : "film"), w === "time" ? "At " + rvClock(now()) : "Whole video"); };
+      chip._draw = chipDraw; ta.addEventListener("input", chipDraw); chipDraw();
+      const add = () => { const t = ta.value.trim(); if (!t) return false; const w = where(); if (w === "time") rvAdd(p, now(), 30, t); else rvAdd(p, 0, 30, t, {whole:true}); EDJ.change[p.id] = ""; EDJ.at[p.id] = "auto"; ta.value = ""; setTimeout(edRedraw, 0); return true; };
+      ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); if (add()) toast("Added. Add more, or apply the changes."); } });
+      ta.placeholder = "Pause the video where something should change and say it here. “Make this word bigger.” “Use calmer music.”";
+      const addB = btn("Add", {class:"btn", id:"chat-add-" + p.id, onclick:() => { if (!add()){ toast("Say what should change first."); ta.focus(); } }}, "plus");
+      const apply = btn(open ? "Apply " + open + (open === 1 ? " change" : " changes") : "Apply changes", {class:"btn ai", onclick:() => { add(); if (!rvNotes(p.id).some(n => !n.done)){ toast("Say what should change first."); ta.focus(); return; } rvSend(p); }}, "send");
       body = [h("div", {class:"edit-done" + (wide ? " wide" : "")},
-        h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p)), miniTimeline(p, notes, seek)),
+        h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p)), miniTimeline(p, notes.filter(n => !n.whole), seek, chip)),
         h("div", {class:"edit-side"},
           h("p", {class:"prose", style:"margin:0", text:p.summary || "Done."}),
           verdictBar(p, () => ta.focus()),
-          h("div", {class:"edit-chat"}, ta, h("div", {class:"toolbar"}, send, pin, h("span", {class:"grow"}), down)),
-          notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 8).map(n => h("li", {class:n.done ? "done" : ""}, h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this comment", onclick:() => remove("notes", n.id)}, "×")))) : null,
-          h("div", {class:"toolbar"}, open ? btn("Apply " + open + (open === 1 ? " comment" : " comments"), {class:"btn sm ai", onclick:() => rvSend(p)}, "send") : null, h("button", {type:"button", class:"linkish", onclick:() => rvOpen(p), text:"Every layer it placed"})),
+          h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, addB, apply, h("span", {class:"grow"}), down)),
+          notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 10).map(n => h("li", {class:n.done ? "done" : ""}, n.whole ? h("span", {class:"rv-tc whole", text:"Whole video"}) : h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this change", onclick:() => remove("notes", n.id)}, "×")))) : null,
+          h("button", {type:"button", class:"linkish", onclick:() => rvOpen(p), text:"Every layer it placed"}),
           did))];
     } else {
       body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
@@ -4900,6 +4931,7 @@ function rvAdd(p, t, fps, text, extra){
 }
 function rvItemName(it){ return (it.text || it.label || it.id || "").replace(/\s+/g, " ").trim(); }
 function rvLine(n){
+  if (n.whole) return "- For the whole video: " + n.text;
   if (!n.item) return "- At " + rvClock(n.t) + " (" + n.t.toFixed(2) + " s, frame " + n.frame + "): " + n.text;
   const one = (RV_KINDS[n.kind] || {one:"piece"}).one; const where = "(id " + n.item + ") at " + rvClock(n.t) + " to " + rvClock(n.end || n.t) + " (" + n.t.toFixed(2) + " to " + Number(n.end || n.t).toFixed(2) + " s)"; const name = n.label ? " “" + n.label + "” " : " ";
   if (n.op === "delete") return "- Delete the " + one + name + where + ". Leave everything else as it is.";
