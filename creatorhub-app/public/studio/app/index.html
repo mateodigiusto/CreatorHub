@@ -2202,6 +2202,38 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fs-link{display:grid;gap:6px}
 @media (prefers-reduced-motion:reduce){.fs-tile:hover{transform:none}}
 @media (max-width:560px){.fs-ways{grid-template-columns:1fr}.fs-files li{grid-template-columns:20px minmax(0,1fr) auto}.fs-files li .meta:last-child{display:none}}
+
+.fd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.fdt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;justify-items:center;text-align:center;padding:16px 12px 14px;border-radius:20px;border:1px solid transparent;min-width:0;transition:background .2s,border-color .2s}
+.fdt:hover{background:rgba(255,255,255,.04);border-color:var(--line-2)}
+.fdt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fdt b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdt-m{font-size:12.5px;color:var(--ink-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdt-art{position:relative;width:100%;max-width:190px;margin-bottom:8px}
+.fd{position:relative;display:block;width:100%;aspect-ratio:4/3;transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.fdt:hover .fd{transform:translateY(-3px)}
+.fd-back{position:absolute;left:6%;right:6%;top:16%;bottom:6%;border-radius:14px;background:linear-gradient(180deg,#2a2b30,#17181b)}
+.fd-back::before{content:"";position:absolute;left:0;top:-13%;width:42%;height:22%;border-radius:10px 14px 0 0;background:#2a2b30}
+.fd-p{position:absolute;top:3%;width:44%;height:66%;border-radius:8px;background:linear-gradient(180deg,#f4f4f6,#d9dae0);box-shadow:0 6px 16px rgba(0,0,0,.35);display:grid;place-items:center;overflow:hidden;transition:transform .35s cubic-bezier(.23,1,.32,1)}
+.fd-p.a{left:13%;transform:rotate(-7deg)}.fd-p.b{right:13%;top:7%;transform:rotate(6deg)}
+.fdt:hover .fd-p.a{transform:rotate(-10deg) translateY(-6px)}.fdt:hover .fd-p.b{transform:rotate(9deg) translateY(-5px)}
+.fd-front{position:absolute;left:3%;right:3%;top:50%;bottom:3%;border-radius:14px;background:linear-gradient(180deg,rgba(120,124,140,.5),rgba(40,42,50,.92));border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fd-music .fd-front,.fd-sfx .fd-front{background:linear-gradient(180deg,rgba(88,160,120,.5),rgba(24,44,36,.94))}
+.fd-brand .fd-front{background:linear-gradient(180deg,rgba(212,175,106,.5),rgba(52,42,22,.94))}
+.fd-doc .fd-front{background:linear-gradient(180deg,rgba(128,138,190,.5),rgba(30,32,52,.94))}
+.fd-lines{display:grid;gap:6px;width:68%;margin-bottom:30%}.fd-lines i{display:block;height:4px;border-radius:2px;background:#b9bbc6}.fd-lines i:nth-child(2){width:80%}.fd-lines i:nth-child(3){width:55%}
+.fd-bars{display:flex;align-items:center;gap:3px;height:44%;width:74%;margin-bottom:26%}.fd-bars i{flex:1;border-radius:2px;background:#3a3d48}
+.fd-p.type{align-items:start;padding-top:10%;font-size:26px;font-weight:600;letter-spacing:-.04em;color:#17181b}
+.fd-p.sw{display:flex;gap:4px;padding:0 12% 30%}.fd-p.sw i{flex:1;aspect-ratio:1;border-radius:50%;background:#17181b}.fd-p.sw i:nth-child(2){background:#D4AF6A}.fd-p.sw i:nth-child(3){background:#8b8f9c}
+.fd-p.dot i{width:34%;aspect-ratio:1;border-radius:50%;border:4px solid #3a3d48}
+.fd-p.pic{background:linear-gradient(180deg,#c9d6e8,#e9d9c4)}.fd-p.pic i{position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;border-radius:50% 50% 0 0;background:#7d8a78}
+.fd-p.vid{background:linear-gradient(160deg,#3b3e4a,#15161a)}.fd-p.vid{align-items:start;padding-top:16%}.fd-p.vid .i{width:30%;height:30%;color:#fff}
+.fd-badge{position:absolute;right:9%;bottom:10%;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);pointer-events:none}
+.fs-th{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;gap:12px;padding:8px 4px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+.fs-th span:first-child{grid-column:2}
+.hm-folders{display:grid;gap:10px}
+@media (max-width:560px){.fd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.fd,.fd-p{transition:none}.fdt:hover .fd{transform:none}}
 </style>
 </head>
 <body>
@@ -4120,6 +4152,7 @@ Views.home = {
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
       S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% from every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
+      homeFolders(),
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -6635,6 +6668,46 @@ async function fsCmd(op, arg, waitMs){
 }
 function fsSize(n){ return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? Math.round(n / 1048576) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
 function fsIcon(name){ return /\.(mp4|mov|m4v|mkv|avi|webm|mxf)$/i.test(name) ? "film" : /\.(mp3|wav|m4a|aiff?|flac|ogg)$/i.test(name) ? "mic" : /\.(jpe?g|png|webp|heic|gif|tiff?)$/i.test(name) ? "image" : "file"; }
+/* A folder, drawn: a dark glass folder with what is inside peeking out of it. What peeks out depends on what the folder holds. */
+function folderKindOf(name){
+  const n = String(name || "").toLowerCase();
+  if (/music|song|track|audio/.test(n)) return "music";
+  if (/sound|sfx|effect/.test(n)) return "sfx";
+  if (/brand|logo|font/.test(n)) return "brand";
+  if (/doc|script|brief|note|offer/.test(n)) return "doc";
+  if (/photo|image|picture|still/.test(n)) return "photo";
+  if (/final|export|done/.test(n)) return "final";
+  if (/research|reference|inspo|competitor/.test(n)) return "research";
+  return "video";
+}
+function folderArt(kind){
+  const bars = n => h("span", {class:"fd-bars"}, Array.from({length:n}, (_, i) => { const b = h("i"); b.style.height = (28 + ((i * 37 + (kind === "sfx" ? 11 : 0)) % 60)) + "%"; return b; }));
+  const lines = () => h("span", {class:"fd-lines"}, h("i"), h("i"), h("i"));
+  const papers = kind === "music" ? [h("span", {class:"fd-p a"}, bars(9)), h("span", {class:"fd-p b"}, bars(7))]
+    : kind === "sfx" ? [h("span", {class:"fd-p a"}, bars(12)), h("span", {class:"fd-p b dot"}, h("i"))]
+    : kind === "brand" ? [h("span", {class:"fd-p a type", text:"Aa"}), h("span", {class:"fd-p b sw"}, h("i"), h("i"), h("i"))]
+    : kind === "doc" ? [h("span", {class:"fd-p a"}, lines()), h("span", {class:"fd-p b"}, lines())]
+    : kind === "photo" ? [h("span", {class:"fd-p a pic"}, h("i")), h("span", {class:"fd-p b pic"}, h("i"))]
+    : [h("span", {class:"fd-p a vid"}, icon("play")), h("span", {class:"fd-p b vid"}, kind === "final" ? icon("check") : icon("film"))];
+  return h("span", {class:"fd fd-" + kind, "aria-hidden":"true"}, h("span", {class:"fd-back"}), ...papers, h("span", {class:"fd-front"}));
+}
+function folderTile(o){
+  const b = h("button", {type:"button", class:"fdt", "data-folder":o.name, onclick:o.onclick}, h("span", {class:"fdt-art"}, folderArt(o.kind || folderKindOf(o.name)), o.badge ? h("span", {class:"fd-badge", text:o.badge}) : null), h("b", {text:o.name}), h("span", {class:"fdt-m", text:o.meta || ""}));
+  return b;
+}
+/* Home: the creator's folders, and the things made in the app that behave like folders (scripts, photos, finished videos). */
+function homeFolders(){
+  if (!S.profile) return null;
+  if (!FS.loaded && !FS.busy) fsLoad();
+  const tiles = []; const roots = (FS.data && FS.data.roots) || [];
+  roots.forEach((root, ri) => { if (!root.home) return; root.dirs.filter(x => !x.includes("/")).slice(0, 14).forEach(x => { const fl = root.files.filter(f => f[0].startsWith(x + "/")); const subs = root.dirs.filter(d => d.startsWith(x + "/")).length; const last = fl.reduce((m, f) => Math.max(m, f[2]), 0);
+    tiles.push(folderTile({name:x, meta:fl.length + (fl.length === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), badge:last && Date.now() / 1000 - last < 7 * 86400 ? "Updated " + ago(new Date(last * 1000).toISOString()).replace(" ago", "") : "", onclick:() => { FS.root = ri; FS.rel = x; go("library"); }})); }); });
+  const sc = S.col.scripts.size, ph = listCol("photos").length, fn = finals().length;
+  tiles.push(folderTile({name:"Scripts", kind:"doc", meta:sc + (sc === 1 ? " script" : " scripts"), onclick:() => go("scripts")}));
+  tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")}));
+  if (!roots.some(r => r.home && r.dirs.includes("Finals"))) tiles.push(folderTile({name:"Finals", kind:"final", meta:fn + (fn === 1 ? " video" : " videos"), onclick:() => go("finals")}));
+  return h("section", {class:"hm-folders", id:"hm-folders"}, h("div", {class:"card-h"}, h("h2", {text:"Your folders"}), h("span", {class:"grow"}), btn("All assets", {class:"btn sm ghost", onclick:() => { FS.root = -1; FS.rel = ""; go("library"); }}, "folder")), h("div", {class:"fd-grid"}, tiles));
+}
 function fsNewFolder(){
   const roots = (FS.data && FS.data.roots) || []; const inHome = FS.root >= 0 && roots[FS.root] && roots[FS.root].home; const here = inHome ? FS.rel : "";
   const name = h("input", {class:"in", id:"fs-name", placeholder:"B-roll, Clips, Client shoots…", maxlength:"60", autocomplete:"off"}); const link = h("input", {class:"in", id:"fs-link", placeholder:"https://… Google Drive, Dropbox or Frame.io", autocomplete:"off", spellcheck:"false"});
@@ -6674,11 +6747,11 @@ function fsSection(){
   const count = (root, rel) => root.files.filter(f => rel === "" || f[0].startsWith(rel + "/")).length;
   if (!r){
     // the top: every folder inside the TheCreatorHub folder, then the other folders they added
-    const tiles = []; roots.forEach((root, ri) => { if (root.home) root.dirs.filter(x => !x.includes("/")).forEach(x => tiles.push(h("button", {type:"button", class:"fs-tile", "data-folder":x, onclick:() => open(ri, x)}, icon("folder"), h("b", {text:x}), h("span", {text:count(root, x) + (count(root, x) === 1 ? " file" : " files")}))));
-      else tiles.push(h("button", {type:"button", class:"fs-tile", "data-folder":root.name, onclick:() => open(ri, "")}, icon("folder"), h("b", {text:root.name}), h("span", {text:count(root, "") + " files · " + root.root}))); });
+    const tiles = []; roots.forEach((root, ri) => { if (root.home) root.dirs.filter(x => !x.includes("/")).forEach(x => { const subs = root.dirs.filter(dd => dd.startsWith(x + "/")).length; const last = root.files.filter(f => f[0].startsWith(x + "/")).reduce((m, f) => Math.max(m, f[2]), 0); tiles.push(folderTile({name:x, meta:count(root, x) + (count(root, x) === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), badge:last && Date.now() / 1000 - last < 7 * 86400 ? "Updated " + ago(new Date(last * 1000).toISOString()).replace(" ago", "") : "", onclick:() => open(ri, x)})); });
+      else tiles.push(folderTile({name:root.name, meta:count(root, "") + " files · " + root.root, onclick:() => open(ri, "")})); });
     footageFolders().filter(x => !x.home && /^https?:/.test(x.where)).forEach(x => tiles.push(h("a", {class:"fs-tile", href:x.where, target:"_blank", rel:"noopener noreferrer"}, icon("link"), h("b", {text:x.name}), h("span", {text:folderKind(x.where) + " · opens in a new tab"}))));
     return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [again, add]),
-      tiles.length ? h("div", {class:"fs-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub folder is empty. Make a folder to start."}),
+      tiles.length ? h("div", {class:"fd-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub folder is empty. Make a folder to start."}),
       h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
   }
   const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
@@ -6689,7 +6762,8 @@ function fsSection(){
   parts.forEach((p, i) => { crumbs.push(h("span", {class:"fs-sep", text:"/"})); crumbs.push(i === parts.length - 1 ? h("span", {text:p}) : h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, parts.slice(0, i + 1).join("/")), text:p})); });
   const where = r.root.replace(/\/+$/, "") + (rel ? "/" + rel : "");
   return h("section", {class:"card stack-s", id:"fs"}, head(crumbs, [btn("Edit from this", {class:"btn sm", onclick:() => useFolder({id:"fs", name:parts[parts.length - 1] || r.name, where})}, "play"), again, add]),
-    subs.length ? h("div", {class:"fs-grid"}, subs.map(x => h("button", {type:"button", class:"fs-tile", "data-folder":x, onclick:() => open(FS.root, x)}, icon("folder"), h("b", {text:x.slice(pre.length)}), h("span", {text:count(r, x) + (count(r, x) === 1 ? " file" : " files")})))) : null,
+    subs.length ? h("div", {class:"fd-grid"}, subs.map(x => folderTile({name:x.slice(pre.length), kind:folderKindOf(x), meta:count(r, x) + (count(r, x) === 1 ? " file" : " files"), onclick:() => open(FS.root, x)}))) : null,
+    files.length ? h("div", {class:"fs-th"}, h("span", {text:"Name"}), h("span", {text:"Size"}), h("span", {text:"Changed"})) : null,
     files.length ? h("ul", {class:"fs-files"}, files.slice(0, 200).map(f => h("li", null, icon(fsIcon(f[0])), h("span", {class:"fs-n", text:f[0].slice(pre.length)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""})))) : subs.length ? null : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
     files.length > 200 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 200 of " + files.length + "."}) : null);
 }
