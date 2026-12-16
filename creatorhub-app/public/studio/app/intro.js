@@ -8,24 +8,17 @@
   if (/access_token=|error=|error_description=/.test(h) || /[?&]nointro\b/.test(location.search)) return;
   var calm = false; try { calm = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
-  /* What is on the wall. A style with a clip in media/styles/<id>.mp4 goes in CLIPS and plays on hover;
-     until then its drawn preview stands in. shape: t = upright, w = wide. */
-  var CLIPS = {};   // e.g. {"clipping": true}
-  var STYLES = [["youtube-classic-style", "YouTube Classic", "w"], ["sales-videos", "Sales Videos", "w"], ["clipping", "Clipping", "t"], ["ecom-v1", "Ecom V1", "t"], ["jake-hughes", "Jake Hughes", "t"], ["vox-style", "VOX Style", "t"], ["david-senra", "David Senra", "t"],
-    ["bigcaps", "Big Caps", "t"], ["glass", "Apple UI", "t"], ["realestate", "Real Estate", "t"], ["rating", "Rating", "t"], ["versus", "Comparison", "t"], ["podcast", "Podcast", "t"], ["tutorial", "Tutorial", "t"], ["clean", "Clean", "t"], ["editorial", "Editorial", "t"], ["minimal", "Minimal", "t"]];
-  var WORK = [{img:"../media/w-lennard.jpg", vid:"../media/w-lennard.mp4", shape:"t", name:"Reel"}, {img:"../media/w-james-vsl.jpg", vid:"../media/w-james-vsl.mp4", shape:"w", name:"Sales video"},
-    {img:"../media/p-serge.jpg", shape:"w", name:"Finished edit"}, {img:"../media/p-bakery.jpg", shape:"w", name:"Finished edit"}, {img:"../media/p-car.jpg", shape:"w", name:"Finished edit"}, {img:"../media/p-launch.jpg", shape:"w", name:"Launch video"},
-    {img:"../img/app-editor-dark.jpg", shape:"w", name:"Auto Editor"}];
-  var ITEMS = [], i;
-  for (i = 0; i < STYLES.length; i++) { ITEMS.push({style:STYLES[i][0], name:STYLES[i][1], shape:STYLES[i][2], tag:"Style"}); if (i % 3 === 1 && WORK[(i - 1) / 3]) ITEMS.push(WORK[(i - 1) / 3]); }
-  for (i = 6; i < WORK.length; i++) ITEMS.push(WORK[i]);
+  /* What is on the wall: finished work, each an 8-second silent clip with a clean first frame (media/wall).
+     shape: t = upright, w = wide. To add one, drop NAME.mp4 and NAME.jpg in media/wall and list it here. */
+  var ITEMS = [["w03", "t"], ["w05", "w"], ["w09", "t"], ["w02", "t"], ["w07", "w"], ["w11", "t"], ["w04", "t"], ["w06", "w"], ["w13", "t"], ["w01", "t"], ["w08", "w"], ["w10", "t"], ["w12", "t"]]
+    .map(function (x) { return {img:"../media/wall/" + x[0] + ".jpg", vid:"../media/wall/" + x[0] + ".mp4", shape:x[1]}; });
 
   var css = "" +
     "#chi{position:fixed;inset:0;z-index:99999;background:#050506;overflow:hidden;color:#fff;font-family:inherit;transition:opacity .55s ease;touch-action:none;cursor:default}" +
     "#chi.out{opacity:0;pointer-events:none}" +
     "#chi .chi-stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}" +
     "#chi .chi-col{position:absolute;left:0;top:0;transform-style:preserve-3d;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}" +
-    "#chi .chi-t{position:relative;width:var(--w);border-radius:20px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.7) saturate(.9);flex:none}" +
+    "#chi .chi-t{position:relative;width:var(--w);border-radius:20px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
     "#chi .chi-t.w{aspect-ratio:16/9}#chi .chi-t.t{aspect-ratio:9/16}" +
     "#chi .chi-t:hover{filter:none;transform:scale(1.04);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 30px 80px rgba(0,0,0,.7)}" +
     "#chi .chi-t img,#chi .chi-t video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}" +
@@ -47,17 +40,15 @@
 
   function tile(it) {
     var t = el("div", "chi-t " + it.shape), vid = null;
-    if (it.style && !CLIPS[it.style]) { var sv = el("span", "sv sv-" + it.style + (it.shape === "w" ? " wide" : "")); ["p", "a", "b", "c"].forEach(function (c) { sv.appendChild(el("i", c)); }); t.appendChild(sv); }
-    else { var im = el("img"); im.src = it.style ? "../media/styles/" + it.style + ".jpg" : it.img; im.alt = ""; im.decoding = "async"; im.draggable = false; t.appendChild(im); }
-    var src = it.style ? (CLIPS[it.style] ? "../media/styles/" + it.style + ".mp4" : "") : it.vid;
+    var im = el("img"); im.src = it.img; im.alt = ""; im.decoding = "async"; im.draggable = false; t.appendChild(im);
+    var src = it.vid;
     if (src && !calm) {
       t.addEventListener("pointerenter", function () {
-        if (!vid) { vid = el("video"); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto"; vid.src = src; vid.addEventListener("playing", function () { t.classList.add("playing"); }); t.insertBefore(vid, t.lastChild); }
+        if (!vid) { vid = el("video"); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto"; vid.src = src; vid.addEventListener("playing", function () { t.classList.add("playing"); }); t.appendChild(vid); }
         var p = vid.play(); if (p && p.catch) p.catch(function () {});
       });
       t.addEventListener("pointerleave", function () { if (vid) { vid.pause(); t.classList.remove("playing"); } });
     }
-    var cap = el("div", "chi-cap"); cap.appendChild(el("span", "", it.name)); if (it.tag) cap.appendChild(el("small", "", it.tag)); t.appendChild(cap);
     return t;
   }
 
@@ -70,7 +61,7 @@
     // deal the tiles out so every column ends up about as tall as the others
     var tall = []; for (c = 0; c < N; c++) tall.push(0);
     ITEMS.forEach(function (it) { var k = 0; for (var j = 1; j < N; j++) if (tall[j] < tall[k]) k = j; tall[k] += it.shape === "t" ? 16 / 9 : 9 / 16; cols[k].appendChild(tile(it)); });
-    for (c = 0; c < N; c++) { var n = 0; while (tall[c] < 4.6 && n < 8) { var more = ITEMS[(c * 5 + n * 3 + 2) % ITEMS.length]; tall[c] += more.shape === "t" ? 16 / 9 : 9 / 16; if (n % 2) cols[c].appendChild(tile(more)); else cols[c].insertBefore(tile(more), cols[c].firstChild); n++; } }
+    for (c = 0; c < N; c++) { var n = 0; while (tall[c] < 4.6 && n < 8) { var q = (c * 4 + n * 5 + 6) % ITEMS.length, tries = 0; while (tries++ < ITEMS.length && cols[c].querySelector('img[src="' + ITEMS[q].img + '"]')) q = (q + 1) % ITEMS.length; var more = ITEMS[q]; tall[c] += more.shape === "t" ? 16 / 9 : 9 / 16; if (n % 2) cols[c].appendChild(tile(more)); else cols[c].insertBefore(tile(more), cols[c].firstChild); n++; } }
     var mid = el("div", "chi-mid"); var name = el("h1", "chi-name"); name.appendChild(document.createTextNode("The")); name.appendChild(el("b", "", "Creator")); name.appendChild(document.createTextNode("Hub"));
     var go = el("button", "chi-go", "Log in"); go.type = "button"; go.id = "chi-go";
     mid.appendChild(name); mid.appendChild(go);
