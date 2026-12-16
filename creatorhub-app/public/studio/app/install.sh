@@ -64,6 +64,51 @@ send_buf();
 PL
 chmod 700 "$DIR/feed.pl"
 
+cat > "$DIR/files.pl" <<'FILESPL'
+#!/usr/bin/perl
+# Tells TheCreatorHub what is in your TheCreatorHub folder (names, sizes and dates only: no file ever leaves this Mac),
+# and does the small things the app asks for: open the "choose a folder" window, make a folder, look again.
+use strict; use warnings; use JSON::PP; use File::Find; use Digest::MD5 qw(md5_hex); use Encode qw(decode);
+my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $home = "$ENV{HOME}/Movies/TheCreatorHub";
+my $tmp = "$ENV{HOME}/.creatorhub/files-body.json"; my ($sent, $sentAt, $scanAt) = ("", 0, 0);
+sub post { my ($skill, $vars) = @_; open(my $f, ">:raw", $tmp) or return ""; print $f $json->encode({skill => $skill, vars => $vars}); close $f;
+  my $out = `curl -sS -m 40 -X POST "$url/" -H 'content-type: application/json' -H "x-studio-code: $key" --data-binary \@"$tmp" 2>/dev/null`; return defined $out ? $out : ""; }
+sub full { my ($p) = @_; $p =~ s/^~(?=\/|$)/$ENV{HOME}/; $p =~ s{/+$}{}; return $p; }
+sub scan { my ($root, $name, $isHome) = @_; my $base = full($root); return undef unless -d $base; my (@dirs, @files); my $n = 0;
+  find({ no_chdir => 1, preprocess => sub { return sort grep { !/^\./ } @_; }, wanted => sub {
+      my $p = $File::Find::name; return if $p eq $base; my $rel = substr($p, length($base) + 1); my $depth = () = $rel =~ m{/}g;
+      if (-d $p) { if ($depth >= 4) { $File::Find::prune = 1; return; } push @dirs, decode("UTF-8", $rel) if @dirs < 400; return; }
+      return if $n++ >= 3000; my @s = stat($p); push @files, [decode("UTF-8", $rel), ($s[7] || 0) + 0, ($s[9] || 0) + 0];
+    } }, $base);
+  return { root => $root, name => $name, home => ($isHome ? JSON::PP::true : JSON::PP::false), dirs => \@dirs, files => \@files }; }
+sub report { my ($force, @extra) = @_; my @roots; my $h = scan("~/Movies/TheCreatorHub", "TheCreatorHub folder", 1); push @roots, $h if $h;
+  for my $r (@extra) { my $f = full($r); next if index($f, $home) == 0; my $nm = $f; $nm =~ s{.*/}{}; my $x = scan($r, $nm, 0); push @roots, $x if $x; last if @roots >= 9; }
+  my $sig = md5_hex($json->encode(\@roots)); return if !$force && $sig eq $sent && time - $sentAt < 1800;
+  my $out = post("helper_files", { roots => \@roots }); if ($out =~ /"ok"\s*:\s*true/) { $sent = $sig; $sentAt = time; } }
+sub done { my ($id, $ok, $res) = @_; post("helper_cmd_done", { id => $id, ok => ($ok ? JSON::PP::true : JSON::PP::false), result => $res }); }
+while (1) {
+  my $resp = post("helper_cmd", {}); my (@extra, $force);
+  if ($resp !~ /^V 3/) { sleep 30; next; }
+  for my $line (split /\n/, $resp) {
+    if ($line =~ /^ROOT (.+)$/) { push @extra, $1; next; }
+    next unless $line =~ /^CMD (\S+) (\S+) ?(.*)$/; my ($id, $op, $arg) = ($1, $2, $3);
+    if ($op eq "pick") {
+      my $p = `osascript -e 'tell current application to activate' -e 'POSIX path of (choose folder with prompt "Choose the folder to add to TheCreatorHub")' 2>/dev/null`; $p = "" unless defined $p; $p =~ s/\s+$//; $p =~ s{/+$}{};
+      if ($p ne "" && -d $p) { (my $short = $p) =~ s/^\Q$ENV{HOME}\E/~/; done($id, 1, decode("UTF-8", $short)); push @extra, $short; } else { done($id, 0, "No folder was chosen."); }
+      $force = 1;
+    } elsif ($op eq "mkdir") {
+      my @parts = grep { length && !/^\./ && !/[\x00-\x1f:]/ } split m{/}, $arg;
+      if (@parts && @parts <= 4) { my $d = join("/", $home, @parts); system("mkdir", "-p", $d); done($id, (-d $d ? 1 : 0), join("/", @parts)); } else { done($id, 0, "That name cannot be used."); }
+      $force = 1;
+    } elsif ($op eq "scan") { done($id, 1, "Looked again."); $force = 1; }
+    else { done($id, 0, "Update the editor: paste the install line once more."); }
+  }
+  if ($force || time - $scanAt >= 45) { $scanAt = time; eval { report($force, @extra); }; }
+  sleep 6;
+}
+FILESPL
+chmod 700 "$DIR/files.pl"
+
 cat > "$DIR/editor.sh" <<'SH'
 #!/bin/bash
 # TheCreatorHub editor: waits for an edit you start in the app, does it on this computer, and goes back to waiting.
@@ -73,9 +118,11 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/us
 # The AI is reached through TheCreatorHub, on TheCreatorHub's account. No Claude login or API key is needed here.
 export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1
 unset ANTHROPIC_API_KEY
+# Beside the editor, a small watcher tells the app what is in your TheCreatorHub folder and opens the folder window when you ask for it there.
+if [ -f "$DIR/files.pl" ]; then perl "$DIR/files.pl" "$URL" "$KEY" >> "$DIR/files.log" 2>&1 & FILES_PID=$!; trap 'kill $FILES_PID 2>/dev/null' EXIT; fi
 ask() { curl -sS -m 40 -X POST "$URL/" -H 'content-type: application/json' -H "x-studio-code: $KEY" -d "$1"; }
 while true; do
-  resp="$(ask '{"skill":"helper_claim","vars":{"plain":true,"v":2}}')" || { sleep 20; continue; }
+  resp="$(ask '{"skill":"helper_claim","vars":{"plain":true,"v":3}}')" || { sleep 20; continue; }
   first="$(printf '%s\n' "$resp" | head -1)"
   case "$first" in
     "JOB "*)
@@ -137,6 +184,15 @@ Finals    finished videos land here
 Drop files in the right folder and just say what you want in the app.
 Nothing in here is uploaded. It stays on this computer.
 TXT
+fi
+# The ready-made pieces every editor gets (sound effects and more) go into the same folder, once.
+if [ ! -f "$HOMEDIR/Sound effects/.pack" ]; then
+  PACK="$(curl -fsS -m 30 -X POST "$URL/" -H 'content-type: application/json' -H "x-studio-code: $KEY" -d '{"skill":"pack_file"}' 2>/dev/null || true)"
+  case "$PACK" in "URL "*)
+    say "Getting the sound effects (one time)..."
+    if curl -fsSL -m 1200 -o "$DIR/pack.zip" "${PACK#URL }" && unzip -oq "$DIR/pack.zip" -d "$HOMEDIR"; then touch "$HOMEDIR/Sound effects/.pack"; fi
+    rm -f "$DIR/pack.zip" ;;
+  esac
 fi
 open "$HOMEDIR" >/dev/null 2>&1 || true
 say "Your TheCreatorHub folder is in Movies. Put your footage in it and the editor finds it by itself."

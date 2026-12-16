@@ -2179,6 +2179,29 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .chat-at .i{width:13px;height:13px}
 .chat-at:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rv-tc.whole{cursor:default;opacity:.8}
+
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fs-tile{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);min-width:0;transition:border-color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.fs-tile:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+.fs-tile:focus-visible,.fs-crumb:focus-visible,.fs-way:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fs-tile .i{width:20px;height:20px;margin-bottom:4px}
+.fs-tile b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-tile span{font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+.fs-crumb{all:unset;cursor:pointer;color:var(--ink-3)}.fs-crumb:hover{color:var(--ink)}
+.fs-sep{color:var(--ink-3)}
+.fs-files{list-style:none;margin:0;padding:0;display:grid}
+.fs-files li{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 4px;border-top:1px solid var(--line-2);font-size:14px}
+.fs-files li:first-child{border-top:0}
+.fs-files .i{width:16px;height:16px;color:var(--ink-3)}
+.fs-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-ways{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fs-way{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:14px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.03)}
+.fs-way:hover{border-color:var(--ink-3)}
+.fs-way span{font-size:12.5px;color:var(--ink-3)}
+.fs-link{display:grid;gap:6px}
+@media (prefers-reduced-motion:reduce){.fs-tile:hover{transform:none}}
+@media (max-width:560px){.fs-ways{grid-template-columns:1fr}.fs-files li{grid-template-columns:20px minmax(0,1fr) auto}.fs-files li .meta:last-child{display:none}}
 </style>
 </head>
 <body>
@@ -2748,7 +2771,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -6594,9 +6617,86 @@ function libFilters(list, field, label){
 }
 function libApply(list, field){ return list.filter(a => libMatch(a, LB.q) && (!LB.cat || String(a[field] || "") === LB.cat)); }
 
+/* ---- Assets, as the folders really are on the creator's computer ----
+   The helper there reports names, sizes and dates (never the files). This shows them as folders you can open, lets you
+   add a folder (a new one, one chosen in the Mac folder window, or a link), and starts an edit from any of them. */
+const FS = {data:null, loaded:false, at:0, busy:false, err:"", root:-1, rel:"", timer:0, wait:""};
+async function fsLoad(force){
+  if (!signedIn() || (FS.busy && !force)) return; FS.busy = true;
+  try { const r = await brainPost("files_get", {}); const was = FS.data && FS.data.at; FS.data = r.files || null; FS.loaded = true; FS.err = ""; if (!was || (FS.data && FS.data.at !== was)) scheduleRender(); }
+  catch (e){ FS.loaded = true; }
+  finally { FS.busy = false; }
+}
+/* Ask the helper to do something and wait for its answer. */
+async function fsCmd(op, arg, waitMs){
+  const r = await brainPost("cmd_add", {op, arg:arg || ""}); const until = Date.now() + (waitMs || 30000);
+  while (Date.now() < until){ await new Promise(x => setTimeout(x, 1500)); const g = await brainPost("cmd_get", {id:r.id}); if (g.done) return g; }
+  return {done:false, good:false, result:"Your computer did not answer. Check it is on and the editor is installed."};
+}
+function fsSize(n){ return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? Math.round(n / 1048576) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
+function fsIcon(name){ return /\.(mp4|mov|m4v|mkv|avi|webm|mxf)$/i.test(name) ? "film" : /\.(mp3|wav|m4a|aiff?|flac|ogg)$/i.test(name) ? "mic" : /\.(jpe?g|png|webp|heic|gif|tiff?)$/i.test(name) ? "image" : "file"; }
+function fsNewFolder(){
+  const roots = (FS.data && FS.data.roots) || []; const inHome = FS.root >= 0 && roots[FS.root] && roots[FS.root].home; const here = inHome ? FS.rel : "";
+  const name = h("input", {class:"in", id:"fs-name", placeholder:"B-roll, Clips, Client shoots…", maxlength:"60", autocomplete:"off"}); const link = h("input", {class:"in", id:"fs-link", placeholder:"https://… Google Drive, Dropbox or Frame.io", autocomplete:"off", spellcheck:"false"});
+  const msg = h("p", {class:"meta", id:"fs-msg", "aria-live":"polite", style:"margin:0"}); const say = (t, bad) => { msg.textContent = t; msg.className = bad ? "err" : "meta"; };
+  const ready = !!FS.data; const need = () => { say("This needs the editor on your computer. Paste the install line once more (Connectors) to update it.", true); };
+  const make = async () => { const n = name.value.trim(); if (!n){ say("Give the folder a name first.", true); name.focus(); return; } if (!ready) return need(); say("Making the folder on your computer…");
+    try { const g = await fsCmd("mkdir", (here ? here + "/" : "") + n); if (!g.good){ say(g.result || "The folder could not be made.", true); return; } await fsLoad(true); closeLayer(); toast("“" + n + "” is in your TheCreatorHub folder"); render(); } catch (e){ say((e && e.message) || "The folder could not be made.", true); } };
+  const pick = async () => { if (!ready) return need(); say("Look at your computer: a window has opened to choose the folder.");
+    try { const g = await fsCmd("pick", "", 180000); if (!g.good){ say(g.result || "No folder was chosen.", true); return; } const where = g.result; const n = name.value.trim() || where.split("/").filter(Boolean).pop() || "Folder";
+      setProfile({footageFolders:[...footageFolders().filter(y => !y.home && y.where !== where), {id:uid("ff"), name:n.slice(0, 60), where}].slice(0, 12)}); await fsLoad(true); closeLayer(); toast("“" + n + "” added"); render(); } catch (e){ say((e && e.message) || "The folder could not be chosen.", true); } };
+  const byLink = () => { const w = link.value.trim(); if (!/^https?:\/\/\S+\.\S+/.test(w)){ say("Paste the link to the folder first.", true); link.focus(); return; } const n = name.value.trim() || folderKind(w) || "Folder";
+    setProfile({footageFolders:[...footageFolders().filter(y => !y.home && y.where !== w), {id:uid("ff"), name:n.slice(0, 60), where:w}].slice(0, 12)}); closeLayer(); toast("“" + n + "” added"); render(); };
+  openModal({title:"New folder", body:h("div", {class:"stack-s"},
+      h("label", {class:"stack-s", style:"gap:6px"}, h("span", {class:"meta", text:"Name"}), name),
+      h("div", {class:"fs-ways"},
+        h("button", {type:"button", class:"fs-way", id:"fs-make", onclick:make}, icon("plus"), h("b", {text:"Create it"}), h("span", {text:"A new, empty folder inside " + (here ? "“" + here + "”" : "your TheCreatorHub folder") + "."})),
+        h("button", {type:"button", class:"fs-way", id:"fs-pick", onclick:pick}, icon("folder"), h("b", {text:"Choose on this computer"}), h("span", {text:"Opens the folder window on your Mac. Pick a folder you already have."}))),
+      h("div", {class:"fs-link"}, h("span", {class:"meta", text:"Or a folder that lives online"}), h("div", {class:"toolbar"}, h("div", {class:"grow"}, link), btn("Add link", {class:"btn sm", id:"fs-link-go", onclick:byLink}, "link"))),
+      msg, h("p", {class:"meta", style:"margin:0", text:"Nothing is uploaded. The folder stays where it is; TheCreatorHub only remembers where to look."})),
+    actions:[btn("Close", {class:"btn ghost", onclick:() => closeLayer()})]});
+  setTimeout(() => name.focus(), 30);
+}
+function fsSection(){
+  if (!S.profile) return null;
+  const d = FS.data; const head = (crumbs, acts) => h("div", {class:"card-h"}, h("h3", {class:"fs-crumbs"}, crumbs), h("span", {class:"grow"}), ...acts);
+  const again = btn(FS.wait ? "Looking…" : "Look again", {class:"btn sm ghost", id:"fs-again", disabled:!!FS.wait || !d, onclick:async () => { FS.wait = "scan"; render(); try { await fsCmd("scan", ""); await fsLoad(true); } catch (e){} FS.wait = ""; render(); }}, "refresh");
+  const add = btn("New folder", {class:"btn sm primary", id:"fs-new", onclick:fsNewFolder}, "plus");
+  if (!d){
+    const links = footageFolders().filter(x => !x.home);
+    return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [add]),
+      h("p", {class:"meta", style:"margin:0", text:!FS.loaded ? "Looking for your folders…" : codeSeen() ? "To see your folders here, update the editor once: paste your install line again (Connectors, Set up). It takes a minute." : "Install the editor on your computer and your TheCreatorHub folder shows up here, with a place for footage, B-roll, music and sound effects."}),
+      FS.loaded && !codeSeen() ? h("div", {class:"toolbar"}, btn("Install the editor", {class:"btn sm", onclick:() => go("connectors")}, "download")) : null,
+      links.length ? h("div", {class:"fs-grid"}, links.map(x => h("button", {type:"button", class:"fs-tile", onclick:() => useFolder(x)}, icon(/^https?:/.test(x.where) ? "link" : "folder"), h("b", {text:x.name}), h("span", {text:x.where})))) : null);
+  }
+  const roots = d.roots || []; const r = FS.root >= 0 ? roots[FS.root] : null; if (FS.root >= 0 && !r){ FS.root = -1; FS.rel = ""; }
+  const open = (ri, rel) => { FS.root = ri; FS.rel = rel; render(); };
+  const count = (root, rel) => root.files.filter(f => rel === "" || f[0].startsWith(rel + "/")).length;
+  if (!r){
+    // the top: every folder inside the TheCreatorHub folder, then the other folders they added
+    const tiles = []; roots.forEach((root, ri) => { if (root.home) root.dirs.filter(x => !x.includes("/")).forEach(x => tiles.push(h("button", {type:"button", class:"fs-tile", "data-folder":x, onclick:() => open(ri, x)}, icon("folder"), h("b", {text:x}), h("span", {text:count(root, x) + (count(root, x) === 1 ? " file" : " files")}))));
+      else tiles.push(h("button", {type:"button", class:"fs-tile", "data-folder":root.name, onclick:() => open(ri, "")}, icon("folder"), h("b", {text:root.name}), h("span", {text:count(root, "") + " files · " + root.root}))); });
+    footageFolders().filter(x => !x.home && /^https?:/.test(x.where)).forEach(x => tiles.push(h("a", {class:"fs-tile", href:x.where, target:"_blank", rel:"noopener noreferrer"}, icon("link"), h("b", {text:x.name}), h("span", {text:folderKind(x.where) + " · opens in a new tab"}))));
+    return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [again, add]),
+      tiles.length ? h("div", {class:"fs-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub folder is empty. Make a folder to start."}),
+      h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
+  }
+  const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
+  const subs = r.dirs.filter(x => x.startsWith(pre) && x !== rel && !x.slice(pre.length).includes("/"));
+  const files = r.files.filter(f => f[0].startsWith(pre) && !f[0].slice(pre.length).includes("/")).sort((a, b) => b[2] - a[2]);
+  const crumbs = [h("button", {type:"button", class:"fs-crumb", onclick:() => open(-1, ""), text:"On your computer"})];
+  if (!r.home) crumbs.push(h("span", {class:"fs-sep", text:"/"}), parts.length ? h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, ""), text:r.name}) : h("span", {text:r.name}));
+  parts.forEach((p, i) => { crumbs.push(h("span", {class:"fs-sep", text:"/"})); crumbs.push(i === parts.length - 1 ? h("span", {text:p}) : h("button", {type:"button", class:"fs-crumb", onclick:() => open(FS.root, parts.slice(0, i + 1).join("/")), text:p})); });
+  const where = r.root.replace(/\/+$/, "") + (rel ? "/" + rel : "");
+  return h("section", {class:"card stack-s", id:"fs"}, head(crumbs, [btn("Edit from this", {class:"btn sm", onclick:() => useFolder({id:"fs", name:parts[parts.length - 1] || r.name, where})}, "play"), again, add]),
+    subs.length ? h("div", {class:"fs-grid"}, subs.map(x => h("button", {type:"button", class:"fs-tile", "data-folder":x, onclick:() => open(FS.root, x)}, icon("folder"), h("b", {text:x.slice(pre.length)}), h("span", {text:count(r, x) + (count(r, x) === 1 ? " file" : " files")})))) : null,
+    files.length ? h("ul", {class:"fs-files"}, files.slice(0, 200).map(f => h("li", null, icon(fsIcon(f[0])), h("span", {class:"fs-n", text:f[0].slice(pre.length)}), h("span", {class:"meta", text:fsSize(f[1])}), h("span", {class:"meta", text:f[2] ? ago(new Date(f[2] * 1000).toISOString()) : ""})))) : subs.length ? null : h("p", {class:"meta", style:"margin:0", text:"Nothing in this folder yet. Drop files into it on your computer and they show up here."}),
+    files.length > 200 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 200 of " + files.length + "."}) : null);
+}
 Views.library = {
   crumb(){ const t = LIB_TABS.find(x => x[0] === S.ui.libTab); return t ? t[1] : ""; },
-  mount(root){ this.update(root); },
+  mount(root){ this.update(root); fsLoad(true); clearInterval(FS.timer); FS.timer = setInterval(() => { if (S.view === "library" && !document.hidden) fsLoad(); else if (S.view !== "library") clearInterval(FS.timer); }, 20000); },
+  unmount(){ clearInterval(FS.timer); },
   update(root){
     if (!LIB_TABS.some(t => t[0] === S.ui.libTab)) S.ui.libTab = "footage";
     const all = listCol("assets"); const tab = S.ui.libTab;
@@ -6605,12 +6705,12 @@ Views.library = {
     const head = pageHead("Assets", "Everything your content is made from: footage, photos, music, research, documents and your brand kit. Every edit, script and post starts from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
     const tabs = h("div", {class:"tabs", role:"tablist"}, LIB_TABS.map(([id, l]) => h("button", {type:"button", role:"tab", "aria-selected":String(tab === id), onclick:() => { if (S.ui.libTab !== id){ S.ui.libTab = id; LB.q = ""; LB.cat = ""; LB.status = ""; } render(); }}, l, h("span", {class:"muted", style:"margin-left:6px;font-size:12px", text:String(count(id))}))));
     if (!all.length && tab !== "brand" && tab !== "reels" && tab !== "footage"){
-      root.replaceChildren(head, tabs, emptyState("Nothing in Assets yet", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
+      root.replaceChildren(head, fsSection(), tabs, emptyState("Nothing in Assets yet", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
         [["Footage", "B-roll and raw takes, described so they are easy to find."], ["Clips", "Moments from long videos worth posting, with a status."], ["Music and docs", "Tracks you use, briefs and brand documents."]]));
       return;
     }
     const body = tab === "brand" ? libBrand() : tab === "clips" ? libClips() : tab === "music" ? libMusic() : tab === "reels" ? libReels() : tab === "docs" ? libDocs() : libFootage();
-    root.replaceChildren(head, tabs, body);
+    root.replaceChildren(head, fsSection(), tabs, body);
   }
 };
 /* Where the creator's footage lives: a Google Drive or Frame.io folder, or a folder on their computer. The editor starts from here. */
