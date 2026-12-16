@@ -1983,6 +1983,36 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ho-reset{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){.hero-row{grid-template-columns:1fr 1fr 1fr}.hero-row .hero-tile{width:auto;min-height:74px;border-bottom:1px solid var(--line)}.hero-row .hero-tile.st{max-width:none;min-width:0}.hero-row .hero-tile.st .sv{display:none}.hero-row .hero-box{grid-column:1 / -1}.hero-row .hero-tile:nth-child(4){border-right:0}}
 @media (prefers-reduced-motion:reduce){.liq span{transition:none}}
+
+/* ---- the ask: three soft tiles and a large, clear place to type ---- */
+.hero-row{grid-template-columns:108px 108px 148px minmax(0,1fr);gap:10px;border:0;border-radius:0;background:none;overflow:visible;width:min(100%,900px)}
+.hero-row:focus-within{border-color:transparent}
+.hero-row .hero-tile{border:1px dashed var(--line-2);border-radius:20px;background:var(--glass-flat);min-height:148px;width:auto;padding:16px;transition:border-color .15s,background .15s,color .15s,transform .2s cubic-bezier(.23,1,.32,1)}
+.hero-row .hero-tile:hover{transform:translateY(-2px);background:var(--glass-2);border-color:var(--ink-3)}
+.hero-row .hero-tile.on{border-style:solid}
+.hero-row .hero-tile.st{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;max-width:none;border-style:solid;border-color:var(--line-2)}
+.hero-row .hero-tile.st .sv{width:34px;height:60px}
+.hero-row .hero-tile.st .sv.wide{width:60px;height:34px}
+.hero-row .hero-tile.st.open{background:var(--glass-2);border-color:var(--ink-3)}
+.hero-row .hero-box{border:1px solid var(--line-2);border-radius:20px;min-height:148px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 50px -30px rgba(0,0,0,.9);transition:border-color .2s,box-shadow .2s}
+.hero-row .hero-box:focus-within{border-color:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 4px rgba(255,255,255,.05),0 18px 50px -30px rgba(0,0,0,.9)}
+:root:not([data-theme="dark"]) .hero-row .hero-box{background:#fff;box-shadow:0 12px 40px -24px rgba(12,16,24,.35)}
+:root:not([data-theme="dark"]) .hero-row .hero-box:focus-within{border-color:rgba(12,16,24,.45);box-shadow:0 0 0 4px rgba(12,16,24,.05),0 12px 40px -24px rgba(12,16,24,.35)}
+#composer.hero .hero-box textarea{min-height:148px;padding:20px 70px 20px 22px;font-size:18px;line-height:1.5;letter-spacing:-.01em;caret-color:var(--ink)}
+#composer.hero .hero-box textarea::placeholder{color:var(--ink-3);opacity:.75}
+.hero-go{right:14px;bottom:14px;width:44px;height:44px}
+.hero-styles,.hero-ex,.pb.hero .ec-files,.hero-opts,.hero-foot{width:min(100%,900px)}
+.hero-ex{display:grid;gap:8px;justify-items:start;animation:hoIn .2s cubic-bezier(.23,1,.32,1)}
+.hero-ex-in{display:flex;align-items:center;gap:10px;width:100%;padding:6px 6px 6px 16px;border-radius:99px;border:1px solid var(--line-2);background:var(--glass-flat);transition:border-color .15s}
+.hero-ex-in:focus-within{border-color:rgba(255,255,255,.42)}
+.hero-ex-in > svg{width:15px;height:15px;color:var(--ink-3);flex:none}
+.hero-ex-in input:not([type=file]){flex:1;min-width:0;border:0;background:none;box-shadow:none;outline:none;padding:8px 0;font-size:15px;color:var(--ink)}
+.hero-ex-in input:not([type=file]):focus{outline:none;box-shadow:none}
+.hero-ex-in .or{font-size:12.5px;color:var(--ink-3)}
+.hero-ex-file{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.hero-ex-file svg{width:14px;height:14px;color:inherit}
+.hero-ex .meta{padding-left:16px}
+@media (max-width:760px){.hero-row{grid-template-columns:1fr 1fr 1fr}.hero-row .hero-tile{min-height:84px;border-bottom:1px dashed var(--line-2)}.hero-row .hero-tile.st{border-bottom:1px solid var(--line-2)}.hero-row .hero-box{grid-column:1 / -1}.hero-ex-in{flex-wrap:wrap;border-radius:18px}}
 </style>
 </head>
 <body>
@@ -4224,18 +4254,20 @@ function composer(){
       scripts.length ? line("Script", sel) : null);
   };
   if (!EDJ.expanded){
+    const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
     const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
       h("label", {class:"hero-tile" + (d.sources.length ? " on" : ""), for:"ec-pick", id:"hero-footage", title:"Choose clips from this computer, or drop them here"}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " clip" : " clips") : "Footage"})),
       h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
       h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, stylePic(styleById(d.styleId)), h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name}))),
       h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
-    row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files); if (n){ clearErr(); edRedraw(); } });
+    row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const to = e.target.closest && e.target.closest("#hero-example") ? d.insp : d.sources; const n = addSources(to, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(to, dt.files); if (n){ clearErr(); edRedraw(); } });
     return h("div", {class:"ec pb hero", id:"composer"},
       h("div", {class:"hero-h"}, liquidTitle("What are we editing?"), h("p", {text:"Drop your footage and say what you want."})),
       row,
       EDJ.stylesOpen ? h("div", {class:"hero-styles"}, styleMenu(d.styleId, onStyle)) : null, styleNeeds(d.styleId) ? h("div", {class:"hero-styles"}, styleNeeds(d.styleId)) : null,
-      sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex"}, insp, h("span", {class:"meta", text:"A link to a video you want yours to look like."})) : null, sourceChips(d.insp),
+      sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
+        h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, sourceChips(d.insp),
       h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
       h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => go("connectors"), text:"Change"})),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
