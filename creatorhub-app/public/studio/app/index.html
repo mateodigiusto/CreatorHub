@@ -2679,7 +2679,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -2833,7 +2833,7 @@ async function skillChat(skill, vars, tools, o){
 }
 /* Ask the server: is this invite good, and has Claude Code connected? */
 let brainRun = 0, brainRetryT = 0, brainRetries = 0;
-function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.pending = r.pending === true; BRAIN.drive = r.drive === true; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
+function brainTake(r){ BRAIN.serverKey = !!r.serverKey; BRAIN.ownKey = r.ownKey ? String(r.ownKey) : ""; if (BRAIN.key && !BRAIN.ownKey) moveKeyToAccount(); BRAIN.google = r.google ? String(r.google) : ""; BRAIN.pending = r.pending === true; BRAIN.drive = r.drive === true; BRAIN.kit = r.kit === true; BRAIN.meta = r.meta && typeof r.meta === "object" ? r.meta : null; BRAIN.allowance = r.allowance || null; BRAIN.worker = r.worker && r.worker.seenAt ? {seenAt:r.worker.seenAt, active:!!r.worker.active} : null; BRAIN.queue = r.queue === true; BRAIN.instagram = r.instagram === true; BRAIN.apify = r.apify === true; BRAIN.pulls = r.pulls || null; BRAIN.cloud = r.cloud || null; brainSave(); markClaude(brainState()); }
 async function brainCheck(quiet){
   if (!BRAIN.url){ markClaude("absent"); return false; }
   if (!BRAIN.code){ markClaude("nocode"); return false; }
@@ -5904,8 +5904,7 @@ function blankDashboard(){
     h("div", {class:"blank-cta"}, h("h2", {text:"Connect your Instagram"}), h("p", {text:"Your numbers load from your own Instagram. Nothing to upload, nothing to type."}),
       h("div", {class:"toolbar", style:"justify-content:center"}, syncButton("Load my Instagram numbers", "btn primary lg", "perf-sync")),
       syncNote(),
-      BRAIN.apify ? h("p", {class:"small muted", text:SYNC_HOW_SERVER}) : claudeOK() ? h("p", {class:"small muted", text:SYNC_HOW}) : claudeGate("loading your numbers"),
-      h("div", {class:"toolbar", style:"justify-content:center"}, h("span", {class:"chip"}, icon("tiktok"), "TikTok soon"), h("span", {class:"chip"}, icon("youtube"), "YouTube soon"))));
+      BRAIN.apify ? h("p", {class:"small muted", text:SYNC_HOW_SERVER}) : claudeOK() ? h("p", {class:"small muted", text:SYNC_HOW}) : claudeGate("loading your numbers"),));
 }
 /* One way in for the creator's own numbers: the server when it can, Claude Code when it cannot. */
 function metaLinked(){ const m = BRAIN.meta; return !!(m && m.on && m.connected && !m.expired && (m.accounts || []).some(a => a.igId)); }
@@ -6430,6 +6429,21 @@ async function driveSync(link, quiet){
   } catch (e){ DRV.msg = ""; DRV.err = (e && e.message) || claudeCopy(e) || "Your folder could not be read. Try again in a minute."; }
   finally { DRV.busy = false; render(); }
 }
+/* For people who work in Claude Code itself: the whole AI Editor as one download. */
+const KIT = {busy:false, err:""};
+async function kitDownload(){
+  if (KIT.busy) return; KIT.busy = true; KIT.err = ""; render();
+  try { const r = await brainPost("editor_file", {}); const a = h("a", {href:r.url, download:r.name || "AI-Video-Editor.zip", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); toast("Download started. It is about 230 MB."); }
+  catch (e){ KIT.err = (e && e.message) || claudeCopy(e) || "The download did not start. Try again in a minute."; }
+  finally { KIT.busy = false; render(); }
+}
+function kitCard(){
+  return h("div", {class:"card stack-s", id:"cx-kit"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile"}, icon("download")),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"The AI Editor for Claude Code"}), h("div", {class:"meta", text:"Prefer to edit inside Claude Code yourself? Download the whole editor, with every style, as one folder. It runs on your own Claude plan, on your own computer."})),
+      btn(KIT.busy ? "Preparing…" : "Download", {class:"btn sm primary", id:"cx-kit-go", disabled:KIT.busy, onclick:kitDownload}, "download")),
+    KIT.err ? h("p", {class:"err", id:"cx-kit-err", style:"margin:0", text:KIT.err}) : null,
+    h("ol", {class:"prose small", style:"margin:0;padding-left:20px"}, h("li", {text:"Unzip it and put the video-editor folder in your home folder."}), h("li", {text:"Open that folder in Claude Code (the Code tab of the Claude app)."}), h("li", {text:"Say “set this up”. It installs what it needs and tells you when it is ready. START-HERE inside the folder has the rest."})));
+}
 function storageCard(){
   if (!BRAIN.drive) return null;
   const linked = footageFolders().filter(x => x.drive); const inp = h("input", {id:"cx-drive-in", class:"in", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"});
@@ -6892,7 +6906,7 @@ Views.connectors = {
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
       h("div", {class:"card-h", style:"margin-top:6px"}, h("h2", {text:"Add connectors"})), h("div", {class:"cx-grid", id:"cx-add"}, rest.map(tile)),
-      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", storageCard() || "", h("div", {id:"cx-setup"}, connectionsSection()));
+      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", storageCard() || "", h("div", {id:"cx-setup"}, connectionsSection()), S.profile && BRAIN.kit ? kitCard() : "");
   },
 };
 Views.settings = {
