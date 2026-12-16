@@ -2133,6 +2133,16 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .ap-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:end}
 .ap-grid label{display:grid;gap:6px}
 @media (max-width:640px){.ap-grid{grid-template-columns:1fr}}
+
+.ap-row{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.03)}
+.ap-row b{display:block;font-weight:600}
+.ap-row .sv{width:34px!important;height:60px!important;flex:none;border-radius:7px}
+.ap-row .sv.wide{width:60px!important;height:34px!important}
+.ap-step{display:flex;align-items:center;gap:8px;flex:none;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ap-step button{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:99px;border:1px solid var(--line-2);display:grid;place-items:center;font-size:16px}
+.ap-step button:disabled{opacity:.35;cursor:default}
+.ap-step button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ho-ap{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -4328,38 +4338,48 @@ Views.finals = {
 };
 /* Autopilot: a set number of videos every day, made from the Footage folder without anyone pressing Run.
    The setting lives on the profile; the server hands the editor the next video whenever it has nothing to do. */
-const AP = {open:false, busy:false, err:"", perDay:null, styleId:null, format:null};
-function autopilot(){ const a = S.profile && S.profile.autopilot; return a && typeof a === "object" ? a : {on:false, perDay:3, styleId:"", format:"9:16"}; }
-async function autopilotSave(on){
-  if (AP.busy) return; const cur = autopilot(); const perDay = Math.max(1, Math.min(20, Number(AP.perDay != null ? AP.perDay : cur.perDay) || 3)); const styleId = AP.styleId != null ? AP.styleId : cur.styleId; const format = AP.format || cur.format || "9:16";
-  if (on && !styleId){ AP.err = "Choose the style the videos should be made in."; render(); return; }
-  if (on && !codeSeen()){ AP.err = "Install the editor on your computer first. Autopilot runs there."; render(); return; }
-  AP.busy = true; AP.err = ""; render();
-  try {
-    const st = styleById(styleId); const d = {...newDraft(), styleId, format, brief:"", sources:[], insp:[], shots:[]};
-    setProfile({autopilot:{on:!!on, perDay, styleId, styleName:st.name, style:stylePayload(styleId), format, effort:effortId(S.profile && S.profile.effort), engine:defaultEngine(), brief:on ? buildBrief(d) : "", profile:on ? (profileBlock() + await brandFilesBlock()).slice(0, 12000) : "", since:new Date().toISOString()}});
-    AP.open = false; AP.perDay = AP.styleId = AP.format = null; toast(on ? "Autopilot is on: " + perDay + (perDay === 1 ? " video" : " videos") + " a day" : "Autopilot is off");
-  } catch (e){ AP.err = "That could not be saved. Try again."; }
+const AP = {busy:false, n:2};
+function apCfg(){ const a = S.profile && S.profile.autopilot; const r = a && Array.isArray(a.routines) ? a.routines.filter(x => x && x.styleId) : []; return {on:!!(a && a.on) && r.length > 0, routines:r}; }
+function autopilotTotal(list){ return list.reduce((n, r) => n + (Number(r.perDay) || 0), 0); }
+async function autopilotWrite(routines, on){
+  AP.busy = true; render();
+  try { setProfile({autopilot:{on:!!on && routines.length > 0, routines, profile:routines.length ? (profileBlock() + await brandFilesBlock()).slice(0, 12000) : "", since:new Date().toISOString()}}); }
   finally { AP.busy = false; render(); }
+}
+/* "Make these every day": what is set up in the editor right now (footage, example, style, prompt, options) becomes a routine. */
+async function autopilotAdd(){
+  const d = EDJ.draft; if (!d || AP.busy) return;
+  for (const [id, list] of [["ec-src", d.sources], ["ec-insp", d.insp]]){ const el = $("#" + id); if (el && el.value.trim()){ addSources(list, el.value); el.value = ""; } }
+  const cur = apCfg(); const n = Math.max(1, Math.min(20, Math.floor(Number(AP.n) || 1)));
+  const fail = m => { EDJ.need = null; EDJ.err = m; render(); };
+  if (!d.styleId) return fail("Choose a style first. Autopilot makes the videos in that style.");
+  if (!codeSeen()) return fail("Install the editor on your computer first. Autopilot runs there.");
+  if (d.sources.some(x => x.kind === "file")) return fail("Autopilot needs a folder or a link, not single files: it has to find new videos by itself every day. Use your TheCreatorHub folder or paste a link.");
+  if (autopilotTotal(cur.routines) + n > 20) return fail("Autopilot makes at most 20 videos a day in total.");
+  if (cur.routines.length >= 12) return fail("That is the most routines Autopilot can hold. Remove one first.");
+  const st = styleById(d.styleId); const lite = list => list.filter(x => x.kind === "folder" || x.kind === "link").map(x => ({kind:x.kind, value:x.value}));
+  const r = {id:uid("ap"), perDay:n, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:d.brief.trim().slice(0, 200), footage:lite(d.sources), example:lite(d.insp)};
+  EDJ.err = ""; EDJ.need = null; await autopilotWrite([...cur.routines, r], true);
+  toast(n + (n === 1 ? " video" : " videos") + " a day in " + st.name + " added to Autopilot");
+  setTimeout(() => { const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 80);
 }
 function autopilotCard(){
   if (!S.profile) return null;
-  const a = autopilot(); const perDay = AP.perDay != null ? AP.perDay : (a.perDay || 3); const styleId = AP.styleId != null ? AP.styleId : (a.styleId || ""); const format = AP.format || a.format || "9:16";
-  const today = edits().filter(p => p.auto && String(p.createdAt || "").slice(0, 10) === new Date().toISOString().slice(0, 10)); const made = today.filter(p => p.status === "done").length;
-  const head = h("div", {class:"ap-head"}, h("span", {class:"tile"}, icon("refresh")),
-    h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Autopilot"}), h("div", {class:"meta", id:"ap-state", text:a.on ? perDay + (perDay === 1 ? " video" : " videos") + " a day in " + styleById(a.styleId).name + ". Today: " + made + " of " + a.perDay + " finished." : "Have a set number of videos made every day from your Footage folder, without pressing Run."})),
-    a.on ? h("span", {class:"pill good", id:"ap-on"}, icon("check"), "On") : null,
-    btn(AP.open ? "Close" : a.on ? "Change" : "Set up", {class:"btn sm" + (a.on || AP.open ? "" : " primary"), id:"ap-open", onclick:() => { AP.open = !AP.open; AP.err = ""; render(); }}));
-  if (!AP.open) return h("section", {class:"card ap-card", id:"autopilot"}, head);
-  const sel = h("select", {id:"ap-style", class:"in", "aria-label":"Style", onchange:e => { AP.styleId = e.target.value; }}, h("option", {value:"", text:"Choose a style"}), customStyles().map(c => h("option", {value:c.id, text:styleFrom(c).name})), EDITING_STYLES.map(st => h("option", {value:st.id, text:st.name}))); sel.value = styleId;
-  const shape = h("select", {id:"ap-shape", class:"in", "aria-label":"Shape", onchange:e => { AP.format = e.target.value; }}, FORMATS.map(([v, l]) => h("option", {value:v, text:l}))); shape.value = format;
-  const num = h("input", {id:"ap-n", class:"in", type:"number", min:"1", max:"20", step:"1", value:String(perDay), "aria-label":"Videos a day", style:"width:90px", oninput:e => { AP.perDay = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1))); }});
-  return h("section", {class:"card ap-card stack-s", id:"autopilot"}, head,
-    h("div", {class:"ap-grid"}, h("label", null, h("span", {class:"meta", text:"Videos a day"}), num), h("label", null, h("span", {class:"meta", text:"Style"}), sel), h("label", null, h("span", {class:"meta", text:"Shape"}), shape)),
-    h("p", {class:"meta", style:"margin:0", text:"Each day it takes the next unedited videos from your TheCreatorHub folder (Movies, Footage), oldest first, and edits them one at a time while your computer is on. Finished videos land in Finals. It stops for the day when the folder has nothing new. Every video counts against your monthly allowance."}),
-    AP.err ? h("p", {class:"err", id:"ap-err", style:"margin:0", text:AP.err}) : null,
-    h("div", {class:"toolbar"}, btn(AP.busy ? "Saving…" : a.on ? "Save" : "Turn on Autopilot", {class:"btn primary", id:"ap-save", disabled:AP.busy, onclick:() => autopilotSave(true)}, "check"), a.on ? btn("Turn off", {class:"btn ghost", id:"ap-off", disabled:AP.busy, onclick:() => autopilotSave(false)}) : null,
-      finals().length ? btn("Finals (" + finals().length + ")", {class:"btn ghost", onclick:() => go("finals")}, "play") : null));
+  const a = apCfg(); const list = a.routines; if (!list.length) return null;
+  const day = new Date().toISOString().slice(0, 10); const today = edits().filter(p => p.auto && String(p.createdAt || "").slice(0, 10) === day); const made = today.filter(p => p.status === "done").length; const total = autopilotTotal(list);
+  const set = (id, patch) => autopilotWrite(list.map(r => r.id === id ? {...r, ...patch} : r), a.on);
+  const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your TheCreatorHub folder";
+    return h("div", {class:"ap-row", "data-routine":r.id}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
+      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:"From " + from + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
+      h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.busy || r.perDay <= 1, onclick:() => set(r.id, {perDay:r.perDay - 1})}, "−"), h("span", {text:r.perDay + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.busy || total >= 20, onclick:() => set(r.id, {perDay:r.perDay + 1})}, "+")),
+      btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + st.name + " from Autopilot", onclick:() => autopilotWrite(list.filter(x => x.id !== r.id), a.on)}, "close")); };
+  return h("section", {class:"card ap-card stack-s", id:"autopilot"},
+    h("div", {class:"ap-head"}, h("span", {class:"tile"}, icon("refresh")),
+      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Autopilot"}), h("div", {class:"meta", id:"ap-state", text:a.on ? total + (total === 1 ? " video" : " videos") + " a day. Today: " + made + " of " + total + " finished." : "Paused. Nothing is made until you turn it back on."})),
+      a.on ? h("span", {class:"pill good", id:"ap-on"}, icon("check"), "On") : null,
+      btn(a.on ? "Pause" : "Turn on", {class:"btn sm" + (a.on ? "" : " primary"), id:"ap-toggle", disabled:AP.busy, onclick:() => autopilotWrite(list, !a.on)})),
+    list.map(row),
+    h("p", {class:"meta", style:"margin:0", text:"Each day it takes the next unedited videos from each routine's footage, oldest first, and edits them one at a time while your computer is on. Finished videos land in Finals. To add another style, set it up above and choose Autopilot in Options. Every video counts against your monthly allowance."}));
 }
 function editorGate(){
   const st = S.claude.status;
@@ -4529,7 +4549,9 @@ function composer(){
       line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; d.engineFrom = ""; if (S.profile) setProfile({engine:v}); }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc + " Remembered for your next edits."})),
       line("Cutting", bs[0], h("span", {class:"ho-hint", text:(d.cut !== false ? "Silences, false starts and repeated takes come out." : "Your pacing is kept; only clear mistakes come out.") + (d.reels ? " You get several short videos back, one per strong moment." : " You get one video back.")})),
       line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : d.styleId ? "Set by " + styleById(d.styleId).name + ". Change any of them for this edit." : "The style you choose sets these."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
-      scripts.length ? line("Script", sel) : null);
+      scripts.length ? line("Script", sel) : null,
+      line("Autopilot", (() => { const n = h("input", {id:"ho-ap-n", type:"number", min:"1", max:"20", step:"1", value:String(AP.n), class:"in", "aria-label":"Videos a day", style:"width:74px", oninput:e => { AP.n = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1))); }}); return h("span", {class:"ho-ap"}, n, h("span", {class:"meta", text:"a day"}), btn(AP.busy ? "Saving…" : "Make these every day", {class:"btn sm primary", id:"ho-ap-add", disabled:AP.busy, onclick:autopilotAdd}, "refresh")); })(),
+        h("span", {class:"ho-hint", text:"Takes the footage, example, style and prompt above and makes that many new videos every day, without pressing Run. Add a second style the same way."})));
   };
   if (!EDJ.expanded){
     const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
