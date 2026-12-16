@@ -2017,6 +2017,18 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hero-ex-alt svg{width:14px;height:14px}
 .hero-row .hero-tile.open{background:var(--glass-2);border-color:var(--ink-3)}
 @media (max-width:760px){.hero-row{grid-template-columns:1fr 1fr 1fr}.hero-row .hero-tile{min-height:84px;border-bottom:1px dashed var(--line-2)}.hero-row .hero-tile.st{border-bottom:1px solid var(--line-2)}.hero-row .hero-box{grid-column:1 / -1}.hero-ex-in{flex-wrap:wrap;border-radius:18px}}
+
+.ig-av{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line-2);background:var(--glass-2)}
+.hero-row.one{grid-template-columns:minmax(0,1fr);width:min(100%,760px)}
+.sc-hero .hero-foot,.sc-hero .hero-opts,.sc-hero .sc-kinds{width:min(100%,760px)}
+.sc-kinds .seg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:none;border:0;padding:0}
+.sc-kinds .seg button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 14px;border-radius:99px;font-size:13px;color:var(--ink-2);border:1px solid var(--line-2);transition:background .15s,color .15s,border-color .15s}
+.sc-kinds .seg button:hover{color:var(--ink);border-color:var(--ink-3)}
+.sc-kinds .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sc-kinds .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sc-hero .ho-c input:not([type=checkbox]),.sc-hero .ho-c select{max-width:280px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--glass-flat);color:var(--ink);font-size:13.5px}
+.sc-hero .ho-c input:not([type=checkbox]):focus,.sc-hero .ho-c select:focus{outline:none;border-color:var(--ink-3)}
+.sc-hero .hero-eng .err:empty{display:none}
 </style>
 </head>
 <body>
@@ -4253,6 +4265,7 @@ function composer(){
     return h("div", {class:"hero-opts", id:"hero-opts"},
       line("Effort", seg("Effort", EFFORTS, effortId(d.effort), id => { d.effort = id; if (S.profile) setProfile({effort:id}); }), h("span", {class:"ho-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
+      line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; d.engineFrom = ""; if (S.profile) setProfile({engine:v}); }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc + " Remembered for your next edits."})),
       line("The cut", bs[0]),
       line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : "Set by " + styleById(d.styleId).name + ". Change any of them for this edit."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null);
@@ -4275,7 +4288,7 @@ function composer(){
       sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
         h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, sourceChips(d.insp),
       h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
-      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => go("connectors"), text:"Change"})),
+      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => { EDJ.optsOpen = true; edRedraw(); setTimeout(() => { const el = $("#hero-opts"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }, text:"Change"})),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
       EDJ.optsOpen ? heroOpts() : null);
   }
@@ -5210,15 +5223,21 @@ Views.scripts = {
       h("div", {class:"stack-s", style:"margin-top:10px"}, h("div", {class:"row2"}, fld("Word people comment to get your offer (optional)", cta, "sc-cta"), fld("Framework", fw, "sc-fw")),
         h("div", {class:"toolbar"}, h("label", {class:"check"}, h("input", {type:"checkbox", checked:f.useTop, onchange:e => { f.useTop = e.target.checked; }}), "Learn from my top posts"), h("span", {class:"grow"}), btn("Browse frameworks", {class:"btn sm ghost", onclick:openFrameworks}, "book"))));
     if (HK.more) more.open = true;
-    const form = h("div", {class:"card stack sc-form", style:"gap:12px"},
+    topic.setAttribute("aria-label", "What the video is about"); topic.placeholder = "What is the video about? One line is enough…";
+    const form = h("div", {class:"ec pb hero sc-hero", id:"sc-form"},
+      h("div", {class:"hero-h"}, liquidTitle("What are we writing?"), h("p", {text:"One line in, a full script out, written the way you talk."})),
       claudeGate("script writing"),
-      h("div", {class:"f"}, h("label", {for:"sc-topic", class:"big", text:"What is the video about?"}), topic),
-      types, more, brainStrip(),
-      h("div", {class:"toolbar"}, err, h("span", {class:"meta", text:HK.busy && !apiOK() ? "Claude Code is writing it on your computer." : "Three hooks, the beats, the call to action and the caption."}), h("span", {class:"grow"}),
-        btn("Write it myself", {class:"btn ghost", id:"sc-blank", onclick:blankScript}, "pen"), btn(HK.busy ? "Writing…" : "Write the script", {class:"btn ai", id:"sc-go", disabled:HK.busy || !claudeOK(), onclick:() => generateScript(err)}, "wand")));
+      h("div", {class:"hero-row one"}, h("div", {class:"hero-box"}, topic, h("button", {type:"button", class:"hero-go", id:"sc-go", "aria-label":HK.busy ? "Writing" : "Write the script", title:"Write the script", disabled:HK.busy || !claudeOK(), onclick:() => generateScript(err)}, HK.busy ? h("span", {class:"spin"}) : icon("arrowR")))),
+      h("div", {class:"sc-kinds"}, types),
+      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng"}, err, h("span", {text:HK.busy ? (apiOK() ? "Writing…" : "Claude Code is writing it on your computer.") : "Three hooks, the beats, the call to action and the caption."})),
+        h("span", {style:"display:inline-flex;gap:6px;align-items:center"}, h("button", {type:"button", class:"hero-more", id:"sc-blank", onclick:blankScript}, icon("pen"), h("b", {text:"Write it myself"})),
+          h("button", {type:"button", class:"hero-more", id:"sc-more", "aria-expanded":String(!!HK.more), onclick:() => { HK.more = !HK.more; render(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR")))),
+      HK.more ? h("div", {class:"hero-opts", id:"sc-opts"},
+        h("div", {class:"ho-row"}, h("span", {class:"ho-l", text:"Comment word"}), h("div", {class:"ho-c"}, cta, h("span", {class:"ho-hint", text:"The word people comment to get your offer. Leave it empty if you have none."}))),
+        h("div", {class:"ho-row"}, h("span", {class:"ho-l", text:"Framework"}), h("div", {class:"ho-c"}, fw, btn("Browse frameworks", {class:"btn sm ghost", onclick:openFrameworks}, "book"))),
+        h("div", {class:"ho-row"}, h("span", {class:"ho-l", text:"Learn from"}), h("div", {class:"ho-c"}, h("label", {class:"check"}, h("input", {type:"checkbox", checked:f.useTop, onchange:e => { f.useTop = e.target.checked; }}), "My top posts")))) : null);
     const saved = listCol("scripts").sort((x, y) => (y.updatedAt || "").localeCompare(x.updatedAt || ""));
     root.replaceChildren(
-      pageHead("Scripts", "One line in, a full script out, written the way you talk. Or write your own and keep it here."),
       form,
       thinkCard(),
       HK.result && !(HK.busy && HK.thinkAt) ? scriptCard(HK.result, true) : null,
@@ -5663,6 +5682,13 @@ Views.performance = {
 /* Numbers come from the creator's own Instagram: Claude Code opens it in their browser, where they are logged in, and reads it. */
 /* Instagram is read on the server when that is switched on; otherwise Claude Code reads it in the creator's own browser. */
 function igReady(){ return !!BRAIN.apify || claudeOK(); }
+/* The creator's Instagram picture when it has been read, else the Instagram mark. */
+function igAvatar(){
+  const p = S.profile || {}; const fallback = () => h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram"));
+  if (!p.igPic || !/^https:\/\//.test(p.igPic)) return fallback();
+  const img = h("img", {class:"ig-av", src:p.igPic, alt:"", referrerpolicy:"no-referrer", loading:"lazy", width:"52", height:"52"}); img.addEventListener("error", () => img.replaceWith(fallback()));
+  return img;
+}
 function igHandle(){ return String((S.profile && S.profile.handle) || "").trim().replace(/^@/, ""); }
 function syncPending(){ return [...QUEUE.pending.values()].find(x => x.title === TASKS.posts_sync); }
 function syncButton(label, cls, id){ return btn(PF.syncing ? "Reading your Instagram…" : label, {class:cls, id, disabled:PF.syncing || !igReady(), onclick:() => syncInstagram()}, PF.syncing ? null : "instagram"); }
@@ -5675,9 +5701,9 @@ const SYNC_HOW = "Claude Code opens Instagram in Chrome on your computer, where 
 const SYNC_HOW_SERVER = "Your public posts, their dates and their numbers are read for you. Nothing to install and nothing to keep open. It only reads; it never posts or changes anything. Your account needs to be public.";
 function connectCards(all){
   const p = S.profile || {};
-  return h("div", {class:"card pad-s connect connects", id:"perf-card", style:"display:flex;align-items:center;gap:14px;flex-wrap:wrap"}, h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram")),
+  return h("div", {class:"card pad-s connect connects", id:"perf-card", style:"display:flex;align-items:center;gap:14px;flex-wrap:wrap"}, igAvatar(),
     h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:(igHandle() ? "@" + igHandle() + " · " : "") + all.length + " post" + (all.length === 1 ? "" : "s") + (p.followers ? " · " + compact(p.followers) + " followers" : "")}),
-      h("div", {class:"meta", text:(p.igSyncedAt ? "Updated " + ago(p.igSyncedAt) + ". " : "") + "It updates by itself once a day."}), syncNote()),
+      h("div", {class:"meta", text:(p.igSyncedAt ? "Updated " + ago(p.igSyncedAt) + ". " : "") + "It updates by itself every time you open TheCreatorHub."}), syncNote()),
     syncButton("Update now", "btn sm ghost", "perf-sync"));
 }
 /* Before there are numbers: the charts are there, empty, and there is one obvious thing to do. */
@@ -5754,7 +5780,7 @@ async function syncInstagram(){
     const r = await readInstagram(igHandle());
     const list = normalizePosts(Array.isArray(r) ? r : r.posts);
     const res = savePosts(list, "Instagram");
-    if (Number(r.followers) > 0) setProfile({followers:Math.round(Number(r.followers)), igSyncedAt:new Date().toISOString()}); else setProfile({igSyncedAt:new Date().toISOString()});
+    setProfile({igSyncedAt:new Date().toISOString(), ...(Number(r.followers) > 0 ? {followers:Math.round(Number(r.followers))} : {}), ...(typeof r.pic === "string" && /^https:\/\//.test(r.pic) ? {igPic:r.pic.slice(0, 900)} : {})});
     toast(list.length ? [res.added ? res.added + " new post" + (res.added === 1 ? "" : "s") : "", res.updated ? res.updated + " updated" : ""].filter(Boolean).join(", ") + (claudeOK() && listCol("posts").some(p => !p.hookType) ? ". Press Tag hooks to sort the openings." : ".") : "No posts found in the last 90 days.");
   } catch (e){ if (!e || e.code !== "cancelled") PF.syncErr = e && e.code === "job_failed" && e.message ? e.message : claudeCopy(e); }
   finally { PF.syncing = false; render(); }
@@ -5897,7 +5923,7 @@ async function readNumbers(silent){
 /* Once a week, when switched on and Claude Code is connected, the numbers update by themselves. */
 function autoSync(){
   const p = S.profile; if (!p || p.igAuto === false || PF.syncing || !igReady() || !igHandle() || gated() || BRAIN.pending) return;
-  if (p.igSyncedAt && Date.now() - Date.parse(p.igSyncedAt) < 864e5) return;
+  if (p.igSyncedAt && Date.now() - Date.parse(p.igSyncedAt) < 6 * 3600e3) return;
   syncInstagram();
 }
 
@@ -6608,28 +6634,26 @@ Views.connectors = {
   update(root){
     const a = document.activeElement; if (a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     const p = S.profile || {}; const n = listCol("posts").length;
-    const ig = h("div", {class:"card stack-s", id:"cx-ig"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile", style:"--hue:var(--h-performance)"}, icon("instagram")),
+    const ig = h("div", {class:"card stack-s", id:"cx-ig"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, igAvatar(),
         h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Instagram" + (igHandle() ? " · @" + igHandle() : "")}),
-          h("div", {class:"meta", text:!igHandle() ? "Add your handle and your posts and numbers load by themselves." : p.igSyncedAt ? n + " post" + (n === 1 ? "" : "s") + " loaded. Updated " + ago(p.igSyncedAt) + "." : "Connected. Press Update now to load your numbers."})),
+          h("div", {class:"meta", text:!igHandle() ? "Add your handle and your posts and numbers load by themselves." : [p.followers ? compact(p.followers) + " followers" : "", n + " post" + (n === 1 ? "" : "s") + " loaded", p.igSyncedAt ? "updated " + ago(p.igSyncedAt) : ""].filter(Boolean).join(" · ") + ". It updates by itself every time you open TheCreatorHub."})),
         igHandle() ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
       syncNote(),
-      h("div", {class:"toolbar"}, syncButton(igHandle() ? "Update now" : "Connect Instagram", "btn sm primary", "cx-sync"), igHandle() ? btn("Change handle", {class:"btn sm ghost", onclick:askHandle}) : null,
-        S.profile ? h("label", {class:"check small"}, h("input", {type:"checkbox", checked:!!p.igAuto, onchange:e => setProfile({igAuto:e.target.checked})}), " Update by itself every week") : null),
-      h("p", {class:"meta", style:"margin:0", text:BRAIN.apify ? SYNC_HOW_SERVER : SYNC_HOW}));
+      h("div", {class:"toolbar"}, syncButton(igHandle() ? "Update now" : "Connect Instagram", "btn sm primary", "cx-sync"), igHandle() ? btn("Change handle", {class:"btn sm ghost", onclick:askHandle}) : null),
+      BRAIN.apify ? null : h("p", {class:"meta", style:"margin:0", text:SYNC_HOW}));
     const eng = engineId(S.profile && S.profile.engine);
     const jump = id => () => { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth", block:"center"}); };
     const list = [
       {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
       {id:"instagram", name:"Instagram", note:"Your posts, your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
-      ...[["hyperframes", "HyperFrames", "Editing with no editing app", "#111", "#fff", "HF"], ["premiere", "Premiere Pro", "Editing in your Premiere", "#00005b", "#9999ff", "Pr"], ["resolve", "DaVinci Resolve", "Editing in your Resolve", "#1b2733", "#f5a35c", "Re"], ["capcut", "CapCut", "Layers you finish in CapCut", "#fff", "#000", "Cc"]]
-        .map(([id, name, note, bg, fg, mark]) => ({id, name, note, bg, fg, mark, on:eng === id, pick:true, go:() => { if (!S.profile){ toast("Set up your workspace first."); return; } if (eng === id){ jump("cx-setup")(); return; } setProfile({engine:id}); if (EDJ.draft) EDJ.draft.engine = id; toast("New edits are made with " + name); }})),
-      {id:"higgsfield", name:"Higgsfield", note:"AI clips", bg:"#d1fe17", fg:"#000", mark:"Hf", soon:true},
+      ...[["premiere", "Premiere Pro", "Edits land in your Premiere", "#00005b", "#9999ff", "Pr"], ["resolve", "DaVinci Resolve", "Edits land in your Resolve", "#1b2733", "#f5a35c", "Re"], ["capcut", "CapCut", "Layers you finish in CapCut", "#fff", "#000", "Cc"]]
+        .map(([id, name, note, bg, fg, mark]) => ({id, name, note, bg, fg, mark, works:true, go:() => { EDJ.optsOpen = true; go("editor"); toast("Pick " + name + " under Options, on the Made with row."); }})),
       {id:"fathom", name:"Fathom", note:"Reads your sales calls", bg:"#0b0b0f", fg:"#00beff", mark:"Fa", soon:true},
       {id:"notion", name:"Notion", note:"Syncs your notes", bg:"#fff", fg:"#000", mark:"N", soon:true}];
     const tile = c => h(c.soon ? "div" : "button", Object.assign({class:"cx-tile" + (c.on ? " on" : "") + (c.soon ? " soon" : ""), "data-cx":c.id}, c.soon ? {} : {type:"button", onclick:c.go}),
       h("span", {class:"cx-ic" + (c.id === "premiere" || c.id === "higgsfield" ? " full" : ""), style:"background:" + (CX_LOGOS[c.id] || ["", c.bg])[1]}, CX_LOGOS[c.id] ? h("img", {src:CX_LOGOS[c.id][0], alt:""}) : h("b", {text:c.mark})),
       h("span", {class:"cx-tx"}, h("b", {text:c.name}), h("span", {class:"meta", text:c.note})),
-      h("span", {class:"pill" + (c.on ? " good" : ""), text:c.pick ? (c.on ? "In use" : "Use this") : c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
+      h("span", {class:"pill" + (c.on ? " good" : ""), text:c.works ? "Works with" : c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
     const on = list.filter(c => c.on), rest = list.filter(c => !c.on);
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
@@ -6824,7 +6848,7 @@ function maybeAutopilot(){
   render();
   if (signedIn()) syncStart();
   syncWatch();
-  setTimeout(autoSync, 20000); setInterval(autoSync, 10 * 60000);
+  setTimeout(autoSync, 6000); setInterval(autoSync, 10 * 60000);
 })();
 
 })();
