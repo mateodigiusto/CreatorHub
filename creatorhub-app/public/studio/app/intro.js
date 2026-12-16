@@ -11,14 +11,16 @@
   /* What is on the wall: finished work, each an 8-second silent clip with a clean first frame (media/wall).
      Seven columns, upright and wide in turn; the middle one is wide and holds the two James Staines clips either side of the name.
      To add a clip, drop NAME.mp4 and NAME.jpg in media/wall and put NAME in a column of the same shape. */
-  var COLS = [["t", ["w03", "w17", "w13"]], ["w", ["w07", "w15", "w06"]], ["t", ["w02", "w04", "w16"]], ["w", ["w19", "w08", "w22", "w14"]], ["t", ["w01", "w18", "w11"]], ["w", ["w21", "w05", "w20"]], ["t", ["w04", "w03", "w02"]]];
+  var COLS = [["w", ["w20", "w21", "w05", "w07", "w14", "w06"]], ["t", ["w03", "w17", "w13", "w16", "w18"]], ["w", ["w07", "w15", "w06", "w21", "w19", "w05"]], ["t", ["w02", "w04", "w16", "w11", "w01"]],
+    ["w", ["w15", "w19", "w08", "w22", "w14", "w06"]],
+    ["t", ["w01", "w18", "w11", "w03", "w17"]], ["w", ["w21", "w05", "w20", "w15", "w07", "w19"]], ["t", ["w04", "w03", "w02", "w13", "w16"]], ["w", ["w06", "w07", "w15", "w20", "w14", "w05"]]];
 
   var css = "" +
     "#chi{position:fixed;inset:0;z-index:99999;background:#050506;overflow:hidden;color:#fff;font-family:inherit;transition:opacity .55s ease;touch-action:none;cursor:default}" +
     "#chi.out{opacity:0;pointer-events:none}" +
     "#chi .chi-stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}" +
     "#chi .chi-col{position:absolute;left:0;top:0;transform-style:preserve-3d;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}" +
-    "#chi .chi-col.w .chi-t{width:var(--ww)}#chi .chi-t{position:relative;width:var(--w);border-radius:20px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
+    "#chi .chi-col.w .chi-t{width:var(--ww)}#chi .chi-t{position:relative;width:var(--w);border-radius:12px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
     "#chi .chi-t.w{aspect-ratio:16/9}#chi .chi-t.t{aspect-ratio:9/16}" +
     "#chi .chi-t:hover{filter:none;transform:scale(1.04);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 30px 80px rgba(0,0,0,.7)}" +
     "#chi .chi-t img,#chi .chi-t video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}" +
@@ -56,8 +58,10 @@
     if (document.getElementById("chi")) return;
     var st = el("style"); st.id = "chi-css"; st.textContent = css; document.head.appendChild(st);
     var root = el("div"); root.id = "chi"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "TheCreatorHub");
+    // A column is always taller than any screen: its clips repeat above and below, so no edge can be reached.
+    function fill(list, unit) { var out = list.slice(), a = list.length - 1, b = 0; while (out.length * unit < 7.2) { out.unshift(list[a]); out.push(list[b]); a = (a - 1 + list.length) % list.length; b = (b + 1) % list.length; } return out; }
     var stage = el("div", "chi-stage"); var cols = [], N = COLS.length, c;
-    for (c = 0; c < N; c++) { var col = el("div", "chi-col " + COLS[c][0]); COLS[c][1].forEach(function (n) { col.appendChild(tile({img:"../media/wall/" + n + ".jpg", vid:"../media/wall/" + n + ".mp4", shape:COLS[c][0]})); }); stage.appendChild(col); cols.push(col); }
+    for (c = 0; c < N; c++) { var col = el("div", "chi-col " + COLS[c][0]); fill(COLS[c][1], COLS[c][0] === "w" ? 1.012 : 1.806).forEach(function (n) { col.appendChild(tile({img:"../media/wall/" + n + ".jpg", vid:"../media/wall/" + n + ".mp4", shape:COLS[c][0]})); }); stage.appendChild(col); cols.push(col); }
     var mid = el("div", "chi-mid"); var name = el("h1", "chi-name"); name.appendChild(document.createTextNode("The")); name.appendChild(el("b", "", "Creator")); name.appendChild(document.createTextNode("Hub"));
     var go = el("button", "chi-go", "Log in"); go.type = "button"; go.id = "chi-go";
     mid.appendChild(name); mid.appendChild(go);
@@ -66,20 +70,23 @@
     root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around · rest on a tile to play it"));
     document.body.appendChild(root);
 
-    var W = 300, R = 1100, ANG = [], mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
+    var W = 300, R = 1100, TURN = 20, ANG = [], mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
     function size() {
-      var vw = innerWidth; W = Math.max(250, Math.min(560, vw * 0.36)); R = Math.max(900, vw * 1.5); var P = R * 1.75, gap = W * 0.1, mid = (N - 1) / 2, c;
+      var vw = innerWidth; W = Math.max(250, Math.min(560, vw * 0.36)); R = Math.max(900, vw * 1.5); var P = R * 1.75, gap = W * 0.028, mid = (N - 1) / 2, c;
       root.style.perspective = P.toFixed(0) + "px"; root.style.setProperty("--w", W.toFixed(0) + "px"); root.style.setProperty("--ww", (W * 1.75).toFixed(0) + "px"); root.style.setProperty("--gap", gap.toFixed(0) + "px");
       var wide = function (i) { return COLS[i][0] === "w" ? W * 1.75 : W; };
       ANG[mid] = 0;
       for (c = mid + 1; c < N; c++) ANG[c] = ANG[c - 1] + ((wide(c - 1) + wide(c)) / 2 + gap) / R * 180 / Math.PI;
       for (c = mid - 1; c >= 0; c--) ANG[c] = ANG[c + 1] - ((wide(c + 1) + wide(c)) / 2 + gap) / R * 180 / Math.PI;
       for (c = 0; c < N; c++) { cols[c].style.left = (-wide(c) / 2).toFixed(0) + "px"; cols[c].style.height = "0px"; }
+      // how far the wall may turn before its last column would leave a gap at the side of the screen
+      var edge = ANG[N - 1] + (wide(N - 1) / 2) / R * 180 / Math.PI, view = Math.atan((vw / 2) / (P * 0.62)) * 180 / Math.PI;
+      TURN = Math.max(3, Math.min(34, edge - view - 8));
       place();
     }
     function place() {
       var e = p * p * (3 - 2 * p);   // eased
-      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -14).toFixed(1) + "px) rotateX(" + (cy * 1.6).toFixed(2) + "deg) rotateY(" + (cx * 30).toFixed(2) + "deg)";
+      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -14).toFixed(1) + "px) rotateX(" + (cy * 1.6).toFixed(2) + "deg) rotateY(" + (cx * TURN).toFixed(2) + "deg)";
       for (var c = 0; c < N; c++) { var off = c - (N - 1) / 2; cols[c].style.transform = "rotateY(" + (ANG[c] * (1 + e * 0.9)).toFixed(2) + "deg) translateZ(" + (-R + (off === 0 ? e * -R : 0)).toFixed(1) + "px)"; cols[c].style.opacity = off === 0 ? String(Math.max(0, 1 - e * 2.2)) : "1"; }
       mid.style.opacity = String(Math.max(0, 1 - e * 1.8)); mid.style.transform = "scale(" + (1 + e * 0.5).toFixed(3) + ")"; veil.style.opacity = mid.style.opacity;
     }
@@ -102,9 +109,9 @@
     window.addEventListener("keydown", onKey, true); window.addEventListener("resize", size);
     if (!calm) {
       var pan = 0, ptr = 0;
-      root.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; ptr = (e.clientX / innerWidth) * 2 - 1; mx = Math.max(-1.25, Math.min(1.25, ptr + pan)); my = (e.clientY / innerHeight) * 2 - 1; kick(); });
+      root.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; ptr = (e.clientX / innerWidth) * 2 - 1; mx = Math.max(-1, Math.min(1, ptr + pan)); my = (e.clientY / innerHeight) * 2 - 1; kick(); });
       root.addEventListener("wheel", function (e) { e.preventDefault(); if (target >= 1) return;
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { pan = Math.max(-0.9, Math.min(0.9, pan + e.deltaX / 700)); mx = Math.max(-1.25, Math.min(1.25, ptr + pan)); }
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { pan = Math.max(-0.9, Math.min(0.9, pan + e.deltaX / 700)); mx = Math.max(-1, Math.min(1, ptr + pan)); }
         else { target = Math.max(0, Math.min(1, target + e.deltaY / 900)); if (target > 0.6) target = 1; }
         kick(); }, { passive: false });
       var tx0 = null, ty0 = null, t0 = 0, m0 = 0;
