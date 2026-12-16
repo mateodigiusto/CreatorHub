@@ -118,6 +118,27 @@ PLIST
 launchctl bootout "gui/$(id -u)/app.thecreatorhub.editor" >/dev/null 2>&1 || true
 launchctl bootstrap "gui/$(id -u)" "$PL"
 
+# One folder for everything, so nobody has to say where things are.
+HOMEDIR="$HOME/Movies/TheCreatorHub"
+mkdir -p "$HOMEDIR/Footage" "$HOMEDIR/B-roll" "$HOMEDIR/Photos" "$HOMEDIR/Music" "$HOMEDIR/Brand" "$HOMEDIR/Research" "$HOMEDIR/Docs" "$HOMEDIR/Finals"
+if [ ! -f "$HOMEDIR/Read me.txt" ]; then cat > "$HOMEDIR/Read me.txt" <<'TXT'
+This is your TheCreatorHub folder. The editor looks here first.
+
+Footage   the videos you want edited
+B-roll    extra clips to cut in
+Photos    photos for carousels, stories and cutaways
+Music     tracks you are allowed to use
+Brand     your logos and fonts
+Research  videos you want yours to look like
+Docs      scripts, offers, brand notes
+Finals    finished videos land here
+
+Drop files in the right folder and just say what you want in the app.
+Nothing in here is uploaded. It stays on this computer.
+TXT
+fi
+open "$HOMEDIR" >/dev/null 2>&1 || true
+say "Your TheCreatorHub folder is in Movies. Put your footage in it and the editor finds it by itself."
 say "Done. TheCreatorHub editor is running on this Mac and starts by itself when you log in."
 say "Go back to the app: Connectors turns green in a few seconds. Then start an edit there."
 say "To remove it later:  launchctl bootout gui/$(id -u)/app.thecreatorhub.editor; rm -rf ~/.creatorhub ~/Library/LaunchAgents/app.thecreatorhub.editor.plist"

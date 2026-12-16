@@ -3753,7 +3753,7 @@ function obDraw(fresh){
       h("label", {class:"ob-f"}, h("span", {text:"What the content is about"}), area("ob-niche", "niche", "Fitness coaching for busy founders")), h("label", {class:"ob-f"}, h("span", {text:"Who it is for"}), area("ob-aud", "audience", "Founders in their thirties who have no time to train")), h("label", {class:"ob-f"}, h("span", {text:"What it sells"}), area("ob-offer", "offer", "A 12-week coaching programme"))]; }
   else if (key === "app"){ q = "What do you edit in?"; sub = "The AI can build the whole video itself, or work inside the app you already use. You can change this for any edit.";
     body = [cards(ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; })]; }
-  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. Your footage never leaves it." : "One line, once. It installs a small helper that edits your videos on your own computer, so your footage is never uploaded.";
+  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub folder in Movies for your footage. Nothing is uploaded.";
     body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
       OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
     nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
@@ -6422,7 +6422,7 @@ async function driveSync(link, quiet){
         : kind === "reel" ? {pillar:x.folder || "", format:"Reference video"} : kind === "music" ? {category:x.folder || ""} : {group:x.folder || "Documents", text:"From your Drive: " + (x.link || x.name)};
       const old = have.get(x.id); if (old) upsert("assets", old.id, {url:base.url, file:base.file, thumb:base.thumb}); else { upsert("assets", uid("as"), {...base, ...more, order:0}); added++; }
     }
-    const folders = footageFolders(); const mine = folders.find(y => y.where === link);
+    const folders = footageFolders().filter(y => !y.home); const mine = folders.find(y => y.where === link);
     setProfile({footageFolders:(mine ? folders.map(y => y === mine ? {...y, syncedAt:new Date().toISOString(), drive:true} : y) : [...folders, {id:uid("ff"), name:"My Drive folder", where:link, drive:true, syncedAt:new Date().toISOString()}]).slice(0, 12)});
     const parts = [[n.footage, "clip or photo", "clips and photos"], [n.reel, "reference video", "reference videos"], [n.music, "track", "tracks"], [n.doc, "document", "documents"]].filter(p => p[0]).map(p => p[0] + " " + (p[0] === 1 ? p[1] : p[2]));
     DRV.msg = parts.length ? "Found " + parts.join(", ") + " in " + ((r.folders || 0) + 1) + " folder" + (r.folders ? "s" : "") + ". " + (added ? added + " new in your Library." : "Your Library was already up to date.") + (r.more ? " The folder is very large, so only the first 600 files were read." : "") : "The folder was read, but there were no videos, photos, audio or documents in it.";
@@ -6443,7 +6443,9 @@ function storageCard(){
     DRV.msg ? h("p", {class:"meta", id:"cx-drive-msg", style:"margin:0", text:DRV.msg}) : null, DRV.err ? h("p", {class:"err", id:"cx-drive-err", style:"margin:0", text:DRV.err}) : null,
     h("p", {class:"meta", style:"margin:0", text:"The folder must be shared with “Anyone with the link”. Only names, sizes and links are read; no file is copied. Frame.io is not connected yet."}));
 }
-function footageFolders(){ const l = S.profile && S.profile.footageFolders; return Array.isArray(l) ? l.filter(x => x && x.where) : []; }
+/* The folder the installer makes on the creator's computer. It is listed first, once the editor on that computer has connected. */
+const HOME_FOLDER = {id:"home", name:"TheCreatorHub folder", where:"~/Movies/TheCreatorHub/Footage", home:true};
+function footageFolders(){ const l = S.profile && S.profile.footageFolders; const mine = Array.isArray(l) ? l.filter(x => x && x.where) : []; return codeSeen() && !mine.some(x => x.where === HOME_FOLDER.where) ? [HOME_FOLDER, ...mine] : mine; }
 function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
 function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); EDJ.optsOpen = true; addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
 function folderForm(){
@@ -6452,15 +6454,15 @@ function folderForm(){
     actions:[err, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Add folder", {class:"btn primary", onclick:() => {
       const where = w.value.trim(); if (!where){ err.textContent = "Paste the folder link or path."; return; }
       if (!S.profile){ err.textContent = "Set up your workspace first."; return; }
-      setProfile({footageFolders:[...footageFolders(), {id:uid("ff"), name:(n.value.trim() || folderKind(where)).slice(0, 60), where:where.slice(0, 500)}].slice(0, 12)}); closeLayer(); toast("Folder added"); }})]});
+      setProfile({footageFolders:[...footageFolders().filter(y => !y.home), {id:uid("ff"), name:(n.value.trim() || folderKind(where)).slice(0, 60), where:where.slice(0, 500)}].slice(0, 12)}); closeLayer(); toast("Folder added"); }})]});
 }
 function foldersCard(){
   const l = footageFolders();
   return h("div", {class:"card stack-s", id:"lb-folders"}, h("div", {class:"card-h"}, h("h3", {text:"Your footage folders"}), h("span", {class:"grow"}), btn("Add a folder", {class:"btn sm", id:"ff-add", onclick:folderForm}, "plus")),
-    l.length ? h("div", {class:"ff-list"}, l.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:folderKind(x.where) + " · " + x.where})),
+    l.length ? h("div", {class:"ff-list"}, l.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:x.home ? "On your computer, in Movies. It has a place for footage, B-roll, photos, music, brand files, research, docs and finals." : folderKind(x.where) + " · " + x.where})),
         /^https?:\/\//.test(x.where) ? h("a", {class:"btn sm ghost", href:x.where, target:"_blank", rel:"noopener noreferrer", text:"Open ↗"}) : null,
         btn("Edit from this", {class:"btn sm primary", onclick:() => useFolder(x)}, "play"),
-        btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + x.name, onclick:() => setProfile({footageFolders:footageFolders().filter(y => y.id !== x.id)})}, "close"))))
+        x.home ? null : btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + x.name, onclick:() => setProfile({footageFolders:footageFolders().filter(y => y.id !== x.id && !y.home)})}, "close"))))
       : h("p", {class:"meta", style:"margin:0", text:"Add the Google Drive or Frame.io folder your footage is in, or a folder on your computer. Edits then start from it with one press."}));
 }
 function libFootage(){
