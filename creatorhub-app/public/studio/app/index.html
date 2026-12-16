@@ -2272,14 +2272,22 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .psrc-way:focus-visible,.psrc-way:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .psrc-way[disabled],.psrc-way.disabled{opacity:.55;pointer-events:none}
 .psrc-way span{font-size:12.5px;color:var(--ink-3)}
-.pm-hero{margin:0 auto}
-.pm-hero .hero-row{grid-template-columns:108px 148px minmax(0,1fr)}
-.pm-hero .hero-box textarea{min-height:148px;padding:20px 70px 20px 22px;font-size:18px;line-height:1.5;letter-spacing:-.01em}
-.pm-hero .hero-ex{justify-items:stretch}
-@media (max-width:640px){.pm-hero .hero-row{grid-template-columns:1fr 1fr}.pm-hero .hero-box{grid-column:1 / -1}}
+
 .pm-open{display:grid;gap:12px;width:min(100%,760px)}
 .pm-hero .pw-styles{width:100%}
 @media (max-width:560px){.psrc-ways{grid-template-columns:1fr}}
+
+.pw-more{width:100%;max-width:760px}
+.pw-more .psrc{margin-top:10px}
+.pw-inspo-box{display:grid;place-content:center;justify-items:center;gap:8px;width:100%;aspect-ratio:4/5;border-radius:14px;border:1px dashed var(--line-2);color:var(--ink-2);font-size:13.5px}
+.pw-styles.tall .pw-inspo-box{aspect-ratio:9/16}
+.pw-inspo-box .i{width:22px;height:22px}
+.pi-shots{display:flex;gap:10px;flex-wrap:wrap}
+.pi-shot{position:relative;width:88px;height:110px;border-radius:12px;overflow:hidden;border:1px solid var(--line-2)}
+.pi-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pi-shot button{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:15px}
+.pi-add{cursor:pointer;width:88px;height:110px;border-radius:12px;border:1px dashed var(--line-2);display:grid;place-content:center;justify-items:center;gap:6px;font-size:12px;color:var(--ink-2);text-align:center}
+.pi-add:focus-within,.pi-shot button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -5649,12 +5657,12 @@ function psWizard(format){
     body = [h("h2", {text:lib.length ? "Which photos?" : "Start with your photos"}), h("p", {class:"meta", text:lib.length ? "Tap the ones to use. Or pick none and the best ones are chosen for you." : "Your " + name + " is built from your own photos. Add a few to begin."}),
       h("div", {class:"ph-grid pw-grid"}, h("label", {class:"ph-card pw-add" + (PH.busy ? " busy" : "")}, icon(PH.busy ? "clock" : "plus"), h("span", {text:PH.busy ? "Adding " + Math.min(PH.done + 1, PH.total) + " of " + PH.total + "…" : "Add photos"}), pick),
         lib.map(p => { const k = PW.picked.indexOf(p.id); return h("button", {type:"button", class:"ph-card" + (k >= 0 ? " on" : ""), "aria-pressed":String(k >= 0), onclick:() => toggle(p.id)}, h("img", {src:p.thumb, alt:(p.analysis && p.analysis.caption) || p.name || "Photo", loading:"lazy"}), k >= 0 ? h("span", {class:"pw-n", text:String(k + 1)}) : null); })),
-      PH.msg ? h("p", {class:"err", text:PH.msg}) : null];
+      h("details", {class:"more pw-more", open:lib.length ? null : true}, h("summary", {text:"Other ways to add photos"}), photoSources())];
     next = btn(PW.picked.length ? "Next: " + PW.picked.length + " chosen" : "Choose for me", {class:"btn primary lg", disabled:!lib.length || PH.busy, onclick:() => { PW.step = 1; render(); }}, "arrowR");
   } else if (step === 1){
     const sampleId = PW.picked[0] || (lib[0] && lib[0].id) || "";
-    body = [h("h2", {text:"Pick a style"}), h("p", {class:"meta", text:"This is how every frame looks. You can change it later, or make your own."}),
-      h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, psStyles().map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
+    body = [h("h2", {text:"Pick a style"}), h("p", {class:"meta", text:"This is how every frame looks. Use one of yours, share an inspo to make a new one, or start from a ready-made look."}),
+      h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, h("button", {type:"button", class:"pw-style pw-inspo", id:"pw-inspo", onclick:() => psInspo(format)}, h("span", {class:"pw-inspo-box"}, icon("wand"), h("span", {text:"Share an inspo"})), h("b", {text:"Make my own"})), psStyles().map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
         psCanvas({format, style:st, look:st.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:sampleId}, {head:"", body:""}]}, 0), h("b", {text:st.name}))))];
     next = btn("Next", {class:"btn primary lg", onclick:() => { PW.step = 2; render(); }}, "arrowR");
   } else {
@@ -5722,30 +5730,30 @@ function photoSources(){
     PSRC.msg ? h("p", {class:"meta", id:"psrc-msg", "aria-live":"polite", style:"margin:0", text:PSRC.msg}) : null, PSRC.err ? h("p", {class:"err", id:"psrc-err", style:"margin:0", text:PSRC.err}) : null, PH.msg ? h("p", {class:"err", style:"margin:0", text:PH.msg}) : null,
     h("p", {class:"meta", style:"margin:0", text:"You add a photo once. It is kept in your Photo library and reused for every carousel and story" + (BRAIN.drive ? "." : ". Adding from a Google Drive link is not switched on yet.")}));
 }
-/* ---- Carousel maker and Story sequencing, opened in the middle of the page like the Auto Editor ---- */
-const PMH = {open:"", idea:{}, look:{}, count:{}};
-function pmHero(format){
-  const one = format === "story" ? "story sequence" : "carousel"; const n = listCol("photos").length;
-  const look = PMH.look[format] || (psStyles().some(s => s.id === PS.form.look) ? PS.form.look : ""); const count = PMH.count[format] || (format === "story" ? 5 : 6);
-  const ta = bindText(h("textarea", {id:"pm-idea", rows:"2", placeholder:"What is it about? “3 mistakes that keep your reels under 1,000 views”", "aria-label":"What the " + one + " is about"}), v => { PMH.idea[format] = v; }, 0); ta.value = PMH.idea[format] || "";
-  const run = () => { if (PS.busy) return; PS.err = "";
-    if (!listCol("photos").length){ PMH.open = "photos"; PS.err = "Add at least one photo first. Your " + one + " is built from your own photos."; render(); return; }
-    if (!look){ PMH.open = "style"; PS.err = "Choose a style first."; render(); return; }
-    Object.assign(PW, {on:false, step:2, picked:[], look, count, idea:PMH.idea[format] || "", format}); psCreate(format); };
-  ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); run(); } });
-  const waited = PS.busy ? Math.round((Date.now() - PS.at) / 1000) : 0; const st = look ? psStyleById(look) : null;
-  return h("div", {class:"ec pb hero sc-hero pm-hero", id:"pm-hero"},
-    h("div", {class:"hero-h"}, h("h1", {text:"What are we making?"}), h("p", {text:"Add your photos, choose a style, and say what it is about."})),
-    h("div", {class:"hero-row"},
-      h("button", {type:"button", class:"hero-tile" + (n ? " on" : "") + (PMH.open === "photos" ? " open" : ""), id:"pm-photos", "aria-expanded":String(PMH.open === "photos"), onclick:() => { PMH.open = PMH.open === "photos" ? "" : "photos"; render(); }}, icon(n ? "check" : "plus"), h("span", {text:n ? n + (n === 1 ? " photo" : " photos") : "Photos"})),
-      h("button", {type:"button", class:"hero-tile" + (st ? " on" : "") + (PMH.open === "style" ? " open" : ""), id:"pm-style", "aria-expanded":String(PMH.open === "style"), onclick:() => { PMH.open = PMH.open === "style" ? "" : "style"; render(); }}, icon(st ? "check" : "plus"), st ? h("span", null, h("small", {text:"Style"}), h("b", {text:st.name})) : h("span", {text:"Style"})),
-      h("div", {class:"hero-box"}, ta, h("button", {type:"button", class:"hero-go", id:"pm-go", "aria-label":PS.busy ? "Creating" : "Create", title:"Create", disabled:PS.busy, onclick:run}, PS.busy ? h("span", {class:"spin"}) : icon("arrowR")))),
-    PMH.open === "photos" ? h("div", {class:"hero-ex pm-open"}, photoSources(), n ? h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:n + " in your Photo library. The best ones for the topic are chosen for you."}), btn("Open Photo library", {class:"btn sm ghost", onclick:() => go("photos")}, "image")) : null) : null,
-    PMH.open === "style" ? h("div", {class:"hero-ex pm-open"}, h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, psStyles().map(s2 => h("button", {type:"button", class:"pw-style" + (look === s2.id ? " on" : ""), "aria-pressed":String(look === s2.id), onclick:() => { PMH.look[format] = s2.id; PMH.open = ""; if (PS.err === "Choose a style first.") PS.err = ""; render(); }},
-      psCanvas({format, style:s2, look:s2.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:(photoList()[0] || {}).id || ""}, {head:"", body:""}]}, 0), h("b", {text:s2.name}))))) : null,
-    PS.err ? h("p", {class:"err", id:"pm-err", "aria-live":"polite", style:"text-align:center;margin:0", text:PS.err}) : PS.busy ? h("p", {class:"meta", "aria-live":"polite", style:"text-align:center;margin:0", text:(PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "")}) : null,
-    h("div", {class:"hero-foot"}, h("span", {class:"hero-eng"}, h("span", {class:"meta", text:"Frames"}), h("span", {class:"ap-step"}, h("button", {type:"button", "aria-label":"One fewer", disabled:count <= 2 || PS.busy, onclick:() => { PMH.count[format] = count - 1; render(); }}, "−"), h("span", {id:"pm-n", text:String(count)}), h("button", {type:"button", "aria-label":"One more", disabled:count >= 10 || PS.busy, onclick:() => { PMH.count[format] = count + 1; render(); }}, "+"))),
-      h("button", {type:"button", class:"hero-more", onclick:() => pwStart(format)}, "Pick the photos myself", icon("chevR"))));
+/* ---- A style from an inspo: screenshots of a carousel they like, and a few words if they want. The AI sets the style up; it is saved as theirs. ---- */
+function psInspo(format){
+  const st8 = {files:[], busy:false, msg:"", words:""};
+  const body = h("div", {class:"stack-s"});
+  const draw = () => {
+    const pick = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"pi-pick", onchange:e => { for (const f of [...e.target.files]) if (st8.files.length < 4) st8.files.push(f); e.target.value = ""; st8.msg = ""; draw(); }});
+    const ta = h("textarea", {id:"pi-words", rows:"3", placeholder:"Optional. “Cream background, black serif headlines, one word in gold, photo in a rounded frame.”"}); ta.value = st8.words; ta.addEventListener("input", () => { st8.words = ta.value; });
+    body.replaceChildren(
+      h("p", {class:"meta", style:"margin:0", text:"Add up to four screenshots of a carousel or story you like the look of. The colours, the type and how the photo is used become your own style. Logos and exact layouts are never copied."}),
+      h("div", {class:"pi-shots"}, st8.files.map((f, i) => { const u = URL.createObjectURL(f); return h("div", {class:"pi-shot"}, h("img", {src:u, alt:"Screenshot " + (i + 1), onload:() => URL.revokeObjectURL(u)}), h("button", {type:"button", "aria-label":"Remove screenshot " + (i + 1), onclick:() => { st8.files.splice(i, 1); draw(); }}, "×")); }),
+        st8.files.length < 4 ? h("label", {class:"pi-add"}, icon("plus"), h("span", {text:st8.files.length ? "Add another" : "Add screenshots"}), pick) : null),
+      h("div", {class:"f"}, h("label", {for:"pi-words", text:"Anything to say about it?"}), ta),
+      st8.msg ? h("p", {class:"err", "aria-live":"polite", style:"margin:0", text:st8.msg}) : null,
+      h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn ghost", disabled:st8.busy, onclick:() => closeLayer()}), btn(st8.busy ? "Making your style…" : "Make my style", {class:"btn primary", id:"pi-go", disabled:st8.busy, onclick:go2}, "wand")));
+  };
+  const go2 = async () => {
+    if (!st8.files.length && !st8.words.trim()){ st8.msg = "Add a screenshot, or describe the look."; draw(); return; }
+    if (!claudeOK()){ st8.msg = "The AI is off. Turn it on in Connectors to make a style from an inspo."; draw(); return; }
+    st8.busy = true; st8.msg = ""; draw();
+    try { const base = psStyleById(PW.look || "ink"); const r = await skillJSON("style_from_text", {description:st8.words.trim(), base:JSON.stringify(psStyleClean(base))}, {images:st8.files, small:true});
+      const id = uid("pst"); const made = psStyleClean({...r, id, name:(r && r.name ? String(r.name).slice(0, 40) : "My style")}, base); upsert("poststyles", id, made); PW.look = id; PS.form.look = id; closeLayer(); toast("“" + made.name + "” is your style now"); render(); }
+    catch (e){ st8.msg = claudeCopy(e) || "The style could not be made. Try again."; st8.busy = false; draw(); }
+  };
+  draw(); openModal({title:"A style from an inspo", body});
 }
 function psView(format){ return {
   mount(root){ psFonts().then(() => { if (S.view === PS_VIEW[format]) scheduleRender(); }); this.update(root); },
@@ -5759,10 +5767,9 @@ function psView(format){ return {
     const label = VIEW_META[PS_VIEW[format]].label; const one = format === "story" ? "story sequence" : "carousel";
     if (PW.on){ root.replaceChildren(pageHead("New " + one, ""), psWizard(format)); if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000); return; }
     const decks = psDecks().filter(d => (d.format || "carousel") === format);
-    const grid = h("div", {class:"ps-grid"},
+    const grid = h("div", {class:"ps-grid"}, h("button", {type:"button", class:"ps-deck ps-new", id:"ps-new", onclick:() => pwStart(format)}, h("span", {class:"ps-newbox" + (format === "story" ? " tall" : "")}, icon("plus")), h("b", {text:"New " + one}), h("span", {class:"meta", text:"Photos, style, done"})),
       decks.map(d => h("button", {type:"button", class:"ps-deck", onclick:() => { PS.open = d.id; PS.cur = 0; render(); }}, psCanvas(d, 0), h("b", {text:d.title || "Untitled"}), h("span", {class:"meta", text:d.slides.length + " frames · " + psStyleOf(d).name}))));
-    root.replaceChildren(pmHero(format), decks.length ? h("div", {class:"card-h", style:"margin-top:18px"}, h("h2", {text:"Your " + (format === "story" ? "story sequences" : "carousels")}), h("span", {class:"muted small", text:String(decks.length)})) : null, decks.length ? grid : null);
-    if (PS.busy) setTimeout(() => { if (PS.busy && S.view === PS_VIEW[format]) scheduleRender(); }, 1000);
+    root.replaceChildren(pageHead(label, (format === "story" ? "Story frames" : "Carousels") + " made from your own photos."), grid);
   },
 }; }
 Views.carousels = psView("carousel"); Views.stories = psView("story");
