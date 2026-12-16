@@ -1955,6 +1955,34 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ho-pick[aria-expanded="true"] svg{transform:rotate(90deg)}
 @media (max-width:640px){.ho-row{grid-template-columns:1fr;gap:6px}.ho-l{padding-top:0}}
 @media (prefers-reduced-motion:reduce){.hero-opts{animation:none}}
+
+/* ---- one bar for the whole ask ---- */
+.liq{cursor:default}
+.liq span{display:inline-block;transition:transform .6s cubic-bezier(.2,1.5,.3,1);will-change:transform}
+.hero-row{grid-template-columns:auto auto auto minmax(0,1fr);gap:0;border:1px solid var(--line-2);border-radius:22px;background:var(--glass-2);overflow:hidden;width:min(100%,860px)}
+.hero-row:focus-within{border-color:var(--ink-3)}
+.hero-row .hero-tile{border:0;border-right:1px solid var(--line);border-radius:0;background:none;min-height:128px;width:104px;padding:14px}
+.hero-row .hero-tile:hover{transform:none;background:var(--hover)}
+.hero-row .hero-tile.on{color:var(--ink)}
+.hero-row .hero-tile.st{width:auto;min-width:132px;max-width:190px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.hero-row .hero-tile.st .sv{width:38px;height:68px;flex:none}
+.hero-row .hero-tile.st .sv.wide{width:68px;height:38px}
+.hero-row .hero-tile.st > span:last-child{display:grid;gap:3px;min-width:0}
+.hero-row .hero-tile.st small{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.hero-row .hero-tile.st b{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.25}
+.hero-row .hero-tile.st.open{background:var(--hover)}
+.hero-row .hero-box{border:0;border-radius:0;background:none;min-height:128px}
+.hero-styles,.hero-ex,.pb.hero .ec-files,.hero-opts{width:min(100%,860px)}
+.hero-styles .sm{max-width:none}
+.hero-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:min(100%,860px);margin-top:2px}
+.hero-eng{font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:8px;padding-left:6px}
+.hero-eng button{all:unset;cursor:pointer;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.hero-eng button:hover{color:var(--ink)}
+.hero-eng button:focus-visible,.ho-reset:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero-more{margin-top:0}
+.ho-reset{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){.hero-row{grid-template-columns:1fr 1fr 1fr}.hero-row .hero-tile{width:auto;min-height:74px;border-bottom:1px solid var(--line)}.hero-row .hero-tile.st{max-width:none;min-width:0}.hero-row .hero-tile.st .sv{display:none}.hero-row .hero-box{grid-column:1 / -1}.hero-row .hero-tile:nth-child(4){border-right:0}}
+@media (prefers-reduced-motion:reduce){.liq span{transition:none}}
 </style>
 </head>
 <body>
@@ -4100,6 +4128,22 @@ function micButton(onText){
 const PB_CHIPS = [["cut", "Cut the pauses"], ["captions", "Add captions"], ["reels", "Make reels"], ["graphics", "Motion graphics"]];
 const PB_MORE = [["bigwords", "Big words"], ["zooms", "Smooth zooms"], ["blur", "Blur transitions"], ["sfx", "Sound effects"], ["music", "Music"], ["grade", "Colour grade"]];
 document.addEventListener("click", e => { const p = document.getElementById("ec-plus"); if (p && p.open && !p.contains(e.target)) p.open = false; });
+/* A title whose letters lean away from the pointer and settle back, like something floating. Still for anyone who asked for less motion. */
+function liquidTitle(text){
+  const el = h("h1", {class:"liq", "aria-label":text}); [...text].forEach(ch => el.append(h("span", {"aria-hidden":"true", text:ch === " " ? "\u00a0" : ch})));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(hover: hover)").matches) return el;
+  const spans = [...el.children]; let raf = 0, mx = -9999, my = -9999, boxes = null;
+  const measure = () => { boxes = spans.map(sp => { const r = sp.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); };
+  const tick = () => { raf = 0; if (!boxes) measure(); spans.forEach((sp, i) => { const dx = boxes[i][0] - mx, dy = boxes[i][1] - my, dist = Math.hypot(dx, dy) || 1, e = Math.pow(Math.max(0, 1 - dist / 150), 2);
+    sp.style.transform = e > 0.003 ? "translate(" + (dx / dist * e * 12).toFixed(2) + "px," + (dy / dist * e * 16).toFixed(2) + "px) scale(" + (1 + e * 0.14).toFixed(3) + "," + (1 - e * 0.1).toFixed(3) + ") skewX(" + (dx / dist * e * -9).toFixed(2) + "deg)" : ""; }); };
+  el.addEventListener("pointerenter", () => { spans.forEach(sp => { sp.style.transform = ""; }); boxes = null; });
+  el.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(tick); });
+  el.addEventListener("pointerleave", () => { mx = my = -9999; spans.forEach(sp => { sp.style.transform = ""; }); });
+  return el;
+}
+/* The editing app is set once (Connectors). Naming one in the prompt switches this edit to it. */
+function engineFromText(t){ t = String(t || "").toLowerCase(); return /\bpremiere\b/.test(t) ? "premiere" : /\bda ?vinci\b|\bresolve\b/.test(t) ? "resolve" : /\bcap ?cut\b/.test(t) ? "capcut" : /\bhyper ?frames\b/.test(t) ? "hyperframes" : ""; }
+function engineNote(d){ return "Made with " + engineName(d.engine) + (d.engineFrom === "prompt" ? ", because you named it" : ""); }
 function composer(){
   const d = EDJ.draft; const scripts = listCol("scripts").sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 30);
   const step = (title, hint, ...kids) => h("section", {class:"ec-step"}, h("div", {class:"ec-h"}, h("h3", {text:title}), hint ? h("span", {class:"meta", text:hint}) : null), ...kids);
@@ -4113,7 +4157,7 @@ function composer(){
       h("label", {for:"ec-pick", id:"ec-plus-clips", onclick:shut}, icon("upload"), h("span", null, "Choose clips", h("small", {text:"From this computer"}))),
       h("button", {type:"button", id:"ec-plus-link", onclick:() => { shut(); EDJ.linkOpen = true; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon("link"), h("span", null, "Paste a link", h("small", {text:"Google Drive, Dropbox, YouTube"})))));
   const src = sourceInput("ec-src", d.sources, "Paste a link: Google Drive, Dropbox, YouTube", () => { clearErr(); EDJ.linkOpen = false; });
-  const brief = bindText(h("textarea", {id:"ec-brief", rows:"2", "aria-label":"What you want done with your video", placeholder:"Say what you want done with your video…"}), v => { d.brief = v; clearErr(); refreshBrief(); }, 0); brief.value = d.brief;
+  const brief = bindText(h("textarea", {id:"ec-brief", rows:"2", "aria-label":"What you want done with your video", placeholder:"Say what you want done with your video…"}), v => { d.brief = v; clearErr(); const e = engineFromText(v); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; const n = $("#hero-eng-t"); if (n) n.textContent = engineNote(d); } refreshBrief(); }, 0); brief.value = d.brief;
   brief.addEventListener("paste", e => { const t = ((e.clipboardData || window.clipboardData).getData("text") || "").trim(); if (!t || !t.split(/\s+/).every(x => /^https?:\/\/\S+$/i.test(x))) return; e.preventDefault(); if (addSources(d.sources, t.split(/\s+/).join("\n"))){ clearErr(); edRedraw(); } });
   const mic = micButton(t => { d.brief = t; const ta = $("#ec-brief"); if (ta) ta.value = t; clearErr(); refreshBrief(); });
   // the style: a dropdown of the creator's own styles and the built-in ones
@@ -4173,28 +4217,28 @@ function composer(){
     const seg = (name, list, cur, pick) => h("div", {class:"ho-seg", role:"group", "aria-label":name}, list.map(([id, l, tip]) => h("button", {type:"button", "aria-pressed":String(cur === id), title:tip || l, onclick:() => { pick(id); edRedraw(); }}, l)));
     const bs = briefStep(d);
     return h("div", {class:"hero-opts", id:"hero-opts"},
-      line("Style", h("button", {type:"button", class:"ho-pick", id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, h("b", {text:styleById(d.styleId).name}), icon("chevR"))),
-      EDJ.stylesOpen ? h("div", {class:"ho-wide"}, styleMenu(d.styleId, onStyle)) : null, styleNeeds(d.styleId) ? h("div", {class:"ho-wide"}, styleNeeds(d.styleId)) : null,
       line("Effort", seg("Effort", EFFORTS, effortId(d.effort), id => { d.effort = id; if (S.profile) setProfile({effort:id}); }), h("span", {class:"ho-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
-      line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc})),
       line("The cut", bs[0]),
-      line("Add", bs[1]),
+      line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : "Set by " + styleById(d.styleId).name + ". Change any of them for this edit."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null);
   };
   if (!EDJ.expanded){
     const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
       h("label", {class:"hero-tile" + (d.sources.length ? " on" : ""), for:"ec-pick", id:"hero-footage", title:"Choose clips from this computer, or drop them here"}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " clip" : " clips") : "Footage"})),
       h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
+      h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; edRedraw(); }}, stylePic(styleById(d.styleId)), h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name}))),
       h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
     row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const n = addSources(d.sources, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(d.sources, dt.files); if (n){ clearErr(); edRedraw(); } });
     return h("div", {class:"ec pb hero", id:"composer"},
-      h("div", {class:"hero-h"}, h("span", {class:"hero-eye", text:"AI Editor"}), h("h1", {text:"What are we editing?"}), h("p", {text:"Drop your footage and say what you want."})),
+      h("div", {class:"hero-h"}, liquidTitle("What are we editing?"), h("p", {text:"Drop your footage and say what you want."})),
       row,
+      EDJ.stylesOpen ? h("div", {class:"hero-styles"}, styleMenu(d.styleId, onStyle)) : null, styleNeeds(d.styleId) ? h("div", {class:"hero-styles"}, styleNeeds(d.styleId)) : null,
       sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex"}, insp, h("span", {class:"meta", text:"A link to a video you want yours to look like."})) : null, sourceChips(d.insp),
       h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
-      h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR")),
+      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => go("connectors"), text:"Change"})),
+        h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
       EDJ.optsOpen ? heroOpts() : null);
   }
   return h("div", {class:"card ec pb", id:"composer"},
@@ -4213,7 +4257,7 @@ function editTitle(d){
 }
 function stylePayload(styleId){ const st = styleById(styleId); return st.custom ? {custom:true, name:st.name, description:st.description, refs:st.refs, base:st.base} : null; }
 async function runEdit(){
-  const d = EDJ.draft; if (EDJ.sending) return;
+  const d = EDJ.draft; if (EDJ.sending) return; { const e = engineFromText(d.brief); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; } }
   if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} }
   for (const [id, list] of [["ec-src", d.sources], ["ec-insp", d.insp]]){ const el = $("#" + id); if (el && el.value.trim()){ addSources(list, el.value); el.value = ""; } }
   if (!d.brief.trim() && !d.sources.length){ EDJ.err = "Say where your footage is, or what you want, first."; render(); return; }
