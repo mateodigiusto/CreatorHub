@@ -2143,6 +2143,31 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .ap-step button:disabled{opacity:.35;cursor:default}
 .ap-step button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ho-ap{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.edit-done{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:22px;align-items:start}
+.edit-done.wide{grid-template-columns:minmax(0,1fr)}
+.edit-stage{display:grid;gap:10px;min-width:0}
+.edit-v{position:relative;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:#000;display:grid;place-items:center}
+.edit-v.wide{aspect-ratio:16/9}
+.edit-v video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.edit-side{display:grid;gap:14px;min-width:0;align-content:start}
+.edit-chat{display:grid;gap:8px}
+.edit-chat textarea{width:100%;min-height:96px;box-sizing:border-box;background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:14px;color:var(--ink);padding:12px 14px;font:inherit;font-size:14.5px;resize:vertical}
+.edit-chat textarea:focus{outline:none;border-color:var(--ink-3)}
+.edit-chat textarea::placeholder{color:var(--ink-3)}
+.mt{display:flex;align-items:center;gap:10px}
+.mt-bar{position:relative;flex:1;height:22px;border-radius:8px;background:var(--line-2);cursor:pointer;overflow:visible}
+.mt-bar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mt-head{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;border-radius:2px;pointer-events:none;left:0}
+.mt-pin{all:unset;box-sizing:border-box;position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#FF9F0A;border:2px solid var(--panel,#111);cursor:pointer}
+.mt-pin.done{background:#30D158}
+.mt-pin:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mt-clock{flex:none;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.rv-x{all:unset;cursor:pointer;margin-left:auto;padding:0 6px;color:var(--ink-3);font-size:16px;line-height:1}
+.rv-x:hover{color:var(--ink)}
+.linkish{all:unset;cursor:pointer;font-size:13px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.linkish:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.edit-done{grid-template-columns:1fr}.edit-v{max-width:320px;margin:0 auto;width:100%}}
 </style>
 </head>
 <body>
@@ -4695,12 +4720,24 @@ function finalPlayer(p){
   return v || (c.err ? h("p", {class:"meta", style:"color:#fff;padding:12px", text:"This video could not be loaded. Refresh to try again."}) : h("span", {class:"spin"}));
 }
 /* A finished video is approved, or sent back with what should change. The verdict is kept with the edit. */
-function verdictBar(p){
+/* A small timeline under the video: where it is now, and a pin for every comment. Click anywhere to jump there. */
+function miniTimeline(p, notes, seek){
+  const head = h("i", {class:"mt-head"}); const bar = h("div", {class:"mt-bar", role:"slider", tabindex:"0", "aria-label":"Timeline of " + (p.name || "the video"), "aria-valuemin":"0", "aria-valuenow":"0"}, head); const clock = h("span", {class:"mt-clock", text:"0:00"});
+  const dur = () => { const v = EDJ.finEls.get(p.jobId); return v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0; };
+  const pins = () => { bar.querySelectorAll(".mt-pin").forEach(x => x.remove()); const d = dur(); if (!d) return; for (const n of notes){ const b = h("button", {type:"button", class:"mt-pin" + (n.done ? " done" : ""), title:rvClock(n.t) + "  " + n.text, "aria-label":"Comment at " + rvClock(n.t), onclick:e => { e.stopPropagation(); seek(n.t); }}); b.style.left = Math.min(100, n.t / d * 100) + "%"; bar.append(b); } };
+  const tick = () => { const v = EDJ.finEls.get(p.jobId), d = dur(); if (!v || !d) return; head.style.left = Math.min(100, v.currentTime / d * 100) + "%"; clock.textContent = rvClock(v.currentTime) + " / " + rvClock(d); bar.setAttribute("aria-valuenow", String(Math.round(v.currentTime))); bar.setAttribute("aria-valuemax", String(Math.round(d))); };
+  const hook = () => { const v = EDJ.finEls.get(p.jobId); if (!v){ setTimeout(hook, 600); return; } v.ontimeupdate = tick; v.onloadedmetadata = () => { pins(); tick(); }; pins(); tick(); };
+  bar.addEventListener("click", e => { const d = dur(); if (!d) return; const r = bar.getBoundingClientRect(); seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d); });
+  bar.addEventListener("keydown", e => { const v = EDJ.finEls.get(p.jobId); if (!v) return; if (e.key === "ArrowRight"){ e.preventDefault(); v.currentTime += 1; } if (e.key === "ArrowLeft"){ e.preventDefault(); v.currentTime -= 1; } });
+  hook();
+  return h("div", {class:"mt"}, bar, clock);
+}
+function verdictBar(p, onAsk){
   const v = p.verdict || "";
   const set = x => { upsert("projects", p.id, {verdict:v === x ? "" : x, verdictAt:new Date().toISOString()}); toast(v === x ? "Cleared" : x === "approved" ? "Approved" : "Marked for changes"); };
   return h("div", {class:"verdict", "data-verdict":v || "none"},
     h("button", {type:"button", class:"vd ok", "aria-pressed":String(v === "approved"), onclick:() => set("approved")}, icon("check"), v === "approved" ? "Approved" : "Approve"),
-    h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"));
+    h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); if (onAsk) onAsk(); else rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"));
 }
 function finalsSection(){
   const list = finals(); if (!list.length) return null; list.forEach(finalUrl);
@@ -4787,11 +4824,30 @@ function editCard(p){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
     const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
     const did = h("details", {class:"more", ontoggle:e => { if (e.target.open && !EDJ.acts[p.jobId]) actPull(p.jobId); (EDJ.actOpen = EDJ.actOpen || {})[p.id] = e.target.open; }, open:EDJ.actOpen && EDJ.actOpen[p.id] ? true : null}, h("summary", {text:"What it did"}), actPanel(p, false) || h("p", {class:"meta", text:"No step-by-step record for this edit."}));
-    body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
-      p.cloudPath ? (EDJ.play && EDJ.play.id === p.id ? h("video", {class:"edit-video", src:EDJ.play.url, controls:true, playsinline:true, preload:"metadata"}) : null) : null,
-      p.cloudPath ? h("div", {class:"toolbar"}, btn("Watch it", {class:"btn primary", onclick:() => openFile(false)}, "play"), btn("Download", {class:"btn", onclick:() => openFile(true)}, "download")) : (p.output ? pathBox(p.engine === "premiere" || p.engine === "resolve" ? "Your project" : p.engine === "capcut" ? "Your layers" : "Your video", p.output) : null),
-      verdictBar(p), rvCard(p),
-      h("div", {class:"ec-change"}, ta, btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send"))];
+    const down = p.cloudPath ? btn("Download", {class:"btn sm", onclick:() => openFile(true)}, "download") : null;
+    const send = btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send");
+    if (p.cloudPath){
+      // The finished video sits in the card, big, with a small timeline under it; the chat and the verdict are beside it.
+      finalUrl(p); const wide = p.format === "16:9" || p.format === "4:3";
+      const vid = () => EDJ.finEls.get(p.jobId); const now = () => { const v = vid(); return v ? v.currentTime || 0 : 0; };
+      const seek = t => { const v = vid(); if (v){ v.currentTime = Math.max(0, t); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+      const pin = btn("Pin to this moment", {class:"btn", title:"Saves it as a comment at the frame the video is on", onclick:() => { const t = (EDJ.change[p.id] || "").trim(); if (!t){ toast("Write the comment first."); ta.focus(); return; } rvAdd(p, now(), 30, t); EDJ.change[p.id] = ""; toast("Comment pinned at " + rvClock(now())); }}, "pen");
+      const notes = rvNotes(p.id); const open = notes.filter(n => !n.done).length;
+      body = [h("div", {class:"edit-done" + (wide ? " wide" : "")},
+        h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p)), miniTimeline(p, notes, seek)),
+        h("div", {class:"edit-side"},
+          h("p", {class:"prose", style:"margin:0", text:p.summary || "Done."}),
+          verdictBar(p, () => ta.focus()),
+          h("div", {class:"edit-chat"}, ta, h("div", {class:"toolbar"}, send, pin, h("span", {class:"grow"}), down)),
+          notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 8).map(n => h("li", {class:n.done ? "done" : ""}, h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this comment", onclick:() => remove("notes", n.id)}, "×")))) : null,
+          h("div", {class:"toolbar"}, open ? btn("Apply " + open + (open === 1 ? " comment" : " comments"), {class:"btn sm ai", onclick:() => rvSend(p)}, "send") : null, h("button", {type:"button", class:"linkish", onclick:() => rvOpen(p), text:"Every layer it placed"})),
+          did))];
+    } else {
+      body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
+        p.output ? pathBox(p.engine === "premiere" || p.engine === "resolve" ? "Your project" : p.engine === "capcut" ? "Your layers" : "Your video", p.output) : null,
+        verdictBar(p, () => ta.focus()), rvCard(p),
+        h("div", {class:"ec-change"}, ta, send)];
+    }
   } else if (p.status === "failed"){
     body = [h("p", {class:"prose", text:p.reason || "The AI couldn’t finish this one."}), h("div", {class:"toolbar"}, btn("Run it again", {class:"btn primary", onclick:again}, "refresh"))];
   } else body = [h("div", {class:"toolbar"}, btn("Run it again", {class:"btn", onclick:again}, "refresh"))];
