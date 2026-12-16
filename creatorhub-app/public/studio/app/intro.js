@@ -35,7 +35,7 @@
     "#chi .chi-cap small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}" +
     "#chi .chi-veil{position:absolute;inset:0;background:radial-gradient(46vmin 30vmin at 50% 50%,rgba(5,5,6,.9),rgba(5,5,6,.6) 55%,rgba(5,5,6,0) 100%);pointer-events:none;transition:opacity .3s}" +
     "#chi .chi-mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;will-change:transform,opacity;pointer-events:none}" +
-    "#chi .chi-name{margin:0;font-size:clamp(44px,8vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:400;color:rgba(255,255,255,.72);text-shadow:0 4px 40px rgba(0,0,0,.8)}" +
+    "#chi .chi-name{margin:0;font-size:clamp(44px,8vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:500;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.8)}" +
     "#chi .chi-name b{font-weight:700;color:#fff}" +
     "#chi .chi-sub{margin:0;font-size:clamp(14px,1.5vw,17px);color:rgba(255,255,255,.7);text-shadow:0 2px 20px rgba(0,0,0,.9)}" +
     "#chi .chi-go{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;margin-top:8px;padding:14px 30px;border-radius:999px;background:#fff;color:#09090a;font-size:15.5px;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 40px rgba(255,255,255,.14);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}" +
@@ -70,12 +70,13 @@
     // deal the tiles out so every column ends up about as tall as the others
     var tall = []; for (c = 0; c < N; c++) tall.push(0);
     ITEMS.forEach(function (it) { var k = 0; for (var j = 1; j < N; j++) if (tall[j] < tall[k]) k = j; tall[k] += it.shape === "t" ? 16 / 9 : 9 / 16; cols[k].appendChild(tile(it)); });
+    for (c = 0; c < N; c++) { var n = 0; while (tall[c] < 4.6 && n < 8) { var more = ITEMS[(c * 5 + n * 3 + 2) % ITEMS.length]; tall[c] += more.shape === "t" ? 16 / 9 : 9 / 16; if (n % 2) cols[c].appendChild(tile(more)); else cols[c].insertBefore(tile(more), cols[c].firstChild); n++; } }
     var mid = el("div", "chi-mid"); var name = el("h1", "chi-name"); name.appendChild(document.createTextNode("The")); name.appendChild(el("b", "", "Creator")); name.appendChild(document.createTextNode("Hub"));
-    var go = el("button", "chi-go", "Enter"); go.type = "button"; go.id = "chi-go";
-    mid.appendChild(name); mid.appendChild(el("p", "chi-sub", "Every style, one place. Plan it, script it, and let it edit.")); mid.appendChild(go);
+    var go = el("button", "chi-go", "Log in"); go.type = "button"; go.id = "chi-go";
+    mid.appendChild(name); mid.appendChild(go);
     var veil = el("div", "chi-veil");
     root.appendChild(stage); root.appendChild(veil); root.appendChild(mid);
-    root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around · rest on a tile to play it · scroll to go in"));
+    root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around · rest on a tile to play it"));
     document.body.appendChild(root);
 
     var W = 300, R = 1100, STEP = 20, mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
@@ -88,7 +89,7 @@
     }
     function place() {
       var e = p * p * (3 - 2 * p);   // eased
-      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -innerHeight * 0.42).toFixed(1) + "px) rotateX(" + (cy * 3).toFixed(2) + "deg) rotateY(" + (cx * -24).toFixed(2) + "deg)";
+      stage.style.transform = "translateZ(" + (e * R * 1.7).toFixed(1) + "px) translateY(" + (cy * -14).toFixed(1) + "px) rotateX(" + (cy * 1.6).toFixed(2) + "deg) rotateY(" + (cx * 26).toFixed(2) + "deg)";
       for (var c = 0; c < N; c++) { var off = c - (N - 1) / 2; cols[c].style.transform = "rotateY(" + (off * STEP * (1 + e * 0.9)).toFixed(2) + "deg) translateZ(" + (-R + (off === 0 ? e * -R : 0)).toFixed(1) + "px)"; cols[c].style.opacity = off === 0 ? String(Math.max(0, 1 - e * 2.2)) : "1"; }
       mid.style.opacity = String(Math.max(0, 1 - e * 1.8)); mid.style.transform = "scale(" + (1 + e * 0.5).toFixed(3) + ")"; veil.style.opacity = mid.style.opacity;
     }
@@ -110,8 +111,12 @@
     go.addEventListener("click", enter);
     window.addEventListener("keydown", onKey, true); window.addEventListener("resize", size);
     if (!calm) {
-      root.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; kick(); });
-      root.addEventListener("wheel", function (e) { e.preventDefault(); if (target >= 1) return; target = Math.max(0, Math.min(1, target + e.deltaY / 900)); if (target > 0.6) target = 1; kick(); }, { passive: false });
+      var pan = 0, ptr = 0;
+      root.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; ptr = (e.clientX / innerWidth) * 2 - 1; mx = Math.max(-1.25, Math.min(1.25, ptr + pan)); my = (e.clientY / innerHeight) * 2 - 1; kick(); });
+      root.addEventListener("wheel", function (e) { e.preventDefault(); if (target >= 1) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { pan = Math.max(-0.9, Math.min(0.9, pan + e.deltaX / 700)); mx = Math.max(-1.25, Math.min(1.25, ptr + pan)); }
+        else { target = Math.max(0, Math.min(1, target + e.deltaY / 900)); if (target > 0.6) target = 1; }
+        kick(); }, { passive: false });
       var tx0 = null, ty0 = null, t0 = 0, m0 = 0;
       root.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; t0 = target; m0 = mx; }, { passive: true });
       root.addEventListener("touchmove", function (e) { if (ty0 === null || target >= 1) return; var dx = e.touches[0].clientX - tx0, dy = ty0 - e.touches[0].clientY;
