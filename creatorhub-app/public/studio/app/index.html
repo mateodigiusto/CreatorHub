@@ -2215,7 +2215,7 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fd-pages{transition:transform .35s cubic-bezier(.23,1,.32,1)}
 .fdt:hover .fd{transform:translateY(-3px)}
 .fdt:hover .fd-pages{transform:translateY(-5px)}
-.fd-badge{position:absolute;right:13%;bottom:15%;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);pointer-events:none}
+.fd-badge{position:absolute;right:14%;bottom:17%;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);pointer-events:none}
 .fs-th{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;gap:12px;padding:8px 4px;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
 .fs-th span:first-child{grid-column:2}
 .hm-folders{display:grid;gap:10px}
@@ -2256,10 +2256,14 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fs-m-n{all:unset;cursor:text;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .fs-m-n:hover{text-decoration:underline;text-underline-offset:3px}
 .fs-m-n:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.hm-os{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hm-os b{display:block;font-weight:600;font-size:15.5px}
+.hm-os-art{width:64px;flex:none}
 </style>
 </head>
 <body>
-<script src="intro.js?v=11"></script>
+<script src="intro.js?v=12"></script>
 <div class="app">
   <aside class="rail" id="rail" aria-label="Modules"></aside>
   <div style="min-width:0;display:flex;flex-direction:column">
@@ -2825,7 +2829,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
    Claude Code, on their own Claude plan. The page puts work in a queue on TheCreatorHub server, Claude Code takes it
    from there with its instructions, and the result comes back here. */
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
-const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
+const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, pack_link:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
 const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
@@ -3703,7 +3707,7 @@ function renderCrumbs(){
   const c = $("#crumbs"); const m = VIEW_META[S.view];
   const V = Views[S.view]; const sub = (V && V.crumb && V.crumb()) || (m.subs && m.tabKey ? ((m.subs.find(s => s[0] === S.ui[m.tabKey]) || [])[1] || "") : "");
   const q = h("input", {class:"ctl search", type:"search", placeholder:"Search or ask the assistant…", "aria-label":"Search or ask", onkeydown:e => { if (e.key === "Enter" && e.target.value.trim()){ openAssistant(e.target.value.trim()); e.target.value = ""; } }});
-  c.replaceChildren(h("div", {class:"path"}, h("a", {class:"home", href:"../index.html", title:"Go to TheCreatorHub website", text:"TheCreatorHub"}), icon("chevR"), sub ? h("button", {type:"button", class:"up", title:"Back to " + m.label, onclick:() => go(S.view, viewSub(S.view))}, m.label) : h("b", {text:m.label}), sub ? icon("chevR") : null, sub ? h("b", {text:sub}) : null),
+  c.replaceChildren(h("div", {class:"path"}, h("button", {type:"button", class:"home up", title:"Home", onclick:() => go("home"), text:"TheCreatorHub"}), icon("chevR"), sub ? h("button", {type:"button", class:"up", title:"Back to " + m.label, onclick:() => { if (S.view === "library"){ FS.root = -1; FS.rel = ""; } go(S.view, viewSub(S.view)); }}, m.label) : h("b", {text:m.label}), sub ? icon("chevR") : null, sub ? h("b", {text:sub}) : null),
     h("span", {class:"grow"}), apiOK() ? btn("Assistant", {class:"btn sm", onclick:() => openAssistant()}, "message") : null, accountButton());
 }
 function renderBanners(){
@@ -3912,7 +3916,7 @@ function obDraw(fresh){
       h("label", {class:"ob-f"}, h("span", {text:"What the content is about"}), area("ob-niche", "niche", "Fitness coaching for busy founders")), h("label", {class:"ob-f"}, h("span", {text:"Who it is for"}), area("ob-aud", "audience", "Founders in their thirties who have no time to train")), h("label", {class:"ob-f"}, h("span", {text:"What it sells"}), area("ob-offer", "offer", "A 12-week coaching programme"))]; }
   else if (key === "app"){ q = "What do you edit in?"; sub = "The AI can build the whole video itself, or work inside the app you already use. You can change this for any edit.";
     body = [cards(ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; })]; }
-  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub folder in Movies for your footage. Nothing is uploaded.";
+  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub OS folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub OS folder in Movies for your footage. Nothing is uploaded.";
     body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
       OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
     nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
@@ -4174,7 +4178,7 @@ Views.home = {
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
       S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% from every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
-      homeFolders(), homeFinals(),
+      homeOS(), homeFolders(), homeFinals(),
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -4468,7 +4472,7 @@ async function autopilotAdd(){
   const fail = m => { EDJ.need = null; EDJ.err = m; render(); };
   if (!d.styleId) return fail("Choose a style first. Autopilot makes the videos in that style.");
   if (!codeSeen()) return fail("Install the editor on your computer first. Autopilot runs there.");
-  if (d.sources.some(x => x.kind === "file")) return fail("Autopilot needs a folder or a link, not single files: it has to find new videos by itself every day. Use your TheCreatorHub folder or paste a link.");
+  if (d.sources.some(x => x.kind === "file")) return fail("Autopilot needs a folder or a link, not single files: it has to find new videos by itself every day. Use your TheCreatorHub OS folder or paste a link.");
   if (autopilotTotal(cur.routines) + n > 20) return fail("Autopilot makes at most 20 videos a day in total.");
   if (cur.routines.length >= 12) return fail("That is the most routines Autopilot can hold. Remove one first.");
   const st = styleById(d.styleId); const lite = list => list.filter(x => x.kind === "folder" || x.kind === "link").map(x => ({kind:x.kind, value:x.value}));
@@ -4482,7 +4486,7 @@ function autopilotCard(){
   const a = apCfg(); const list = a.routines; if (!list.length) return null;
   const day = new Date().toISOString().slice(0, 10); const today = edits().filter(p => p.auto && String(p.createdAt || "").slice(0, 10) === day); const made = today.filter(p => p.status === "done").length; const total = autopilotTotal(list);
   const set = (id, patch) => autopilotWrite(list.map(r => r.id === id ? {...r, ...patch} : r), a.on);
-  const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your TheCreatorHub folder";
+  const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your TheCreatorHub OS folder";
     return h("div", {class:"ap-row", "data-routine":r.id}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
       h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:"From " + from + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
       h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.busy || r.perDay <= 1, onclick:() => set(r.id, {perDay:r.perDay - 1})}, "−"), h("span", {text:r.perDay + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.busy || total >= 20, onclick:() => set(r.id, {perDay:r.perDay + 1})}, "+")),
@@ -4780,7 +4784,7 @@ async function syncEdits(){
     const jobs = (await brainPost("job_list")).jobs || []; EDJ.loadedAt = Date.now();
     for (const j of jobs){
       if (j.kind !== "edit") continue; let p = getDoc("projects", j.id);
-      if (!p && j.payload && j.payload.auto === true){ const pl = j.payload; upsert("projects", j.id, {jobId:j.id, auto:true, where:"", name:j.title || "Autopilot", brief:"", styleId:pl.styleId || "", styleName:pl.styleName || "", engine:pl.engine || "", effort:pl.effort || "", format:pl.format || "9:16", folder:"~/Movies/TheCreatorHub/Footage", sources:[], status:j.status, progress:j.progress || "", summary:"", output:"", workFolder:"", createdAt:j.createdAt || new Date().toISOString()}); p = getDoc("projects", j.id); }
+      if (!p && j.payload && j.payload.auto === true){ const pl = j.payload; upsert("projects", j.id, {jobId:j.id, auto:true, where:"", name:j.title || "Autopilot", brief:"", styleId:pl.styleId || "", styleName:pl.styleName || "", engine:pl.engine || "", effort:pl.effort || "", format:pl.format || "9:16", folder:"~/Movies/TheCreatorHub OS/Footage", sources:[], status:j.status, progress:j.progress || "", summary:"", output:"", workFolder:"", createdAt:j.createdAt || new Date().toISOString()}); p = getDoc("projects", j.id); }
       if (!p) continue;
       const r = j.result || {}; const next = {status:j.status, progress:j.progress || "", summary:r.summary || "", output:r.output || "", workFolder:r.workFolder || "", reason:r.reason || "", cloudPath:r.cloudPath || ""};
       if (r.timeline && r.timeline.tracks && !p.timeline) next.timeline = r.timeline;
@@ -6717,7 +6721,7 @@ async function fsThumbs(keys){
   catch (e){ need.forEach(k => FST.asked.delete(k)); } finally { FST.busy = false; }
 }
 function fsRename(rel, isHome){
-  if (!isHome){ toast("Renaming works inside your TheCreatorHub folder."); return; }
+  if (!isHome){ toast("Renaming works inside your TheCreatorHub OS folder."); return; }
   const cur = rel.split("/").pop(); const stem = cur.replace(/\.[A-Za-z0-9]{2,5}$/, ""); const inp = h("input", {class:"in", id:"fs-rn", value:stem, maxlength:"100", autocomplete:"off"}); const msg = h("p", {class:"meta", "aria-live":"polite", style:"margin:0"});
   const go2 = async () => { const n = inp.value.trim(); if (!n || n === stem){ closeLayer(); return; } msg.className = "meta"; msg.textContent = "Renaming it on your computer…";
     try { const g = await fsCmd("rename", rel + "\t" + n); if (!g.good){ msg.className = "err"; msg.textContent = g.result || "That could not be renamed."; return; } await fsLoad(true); closeLayer(); toast("Renamed to “" + g.result + "”"); render(); } catch (e){ msg.className = "err"; msg.textContent = (e && e.message) || "That could not be renamed."; } };
@@ -6740,34 +6744,34 @@ function folderKindOf(name){
   return "video";
 }
 function folderArt(kind){
-  // A real folder: a back with its tab, pages standing in it, and a front panel with the raised lip. Colour says what it holds.
-  const C = {video:["glass", "#8E86B8", "#3A3550"], final:["glass", "#8E86B8", "#3A3550"], research:["glass", "#7F8CB0", "#333A50"], brand:["solid", "#8DBBFF", "#4E8BF5"], doc:["solid", "#FFD769", "#F2B93B"], music:["solid", "#7FE0A8", "#34B36F"], sfx:["solid", "#7FE0A8", "#34B36F"], photo:["solid", "#FFB3A1", "#F0785E"]}[kind] || ["glass", "#8E86B8", "#3A3550"];
-  const glass = C[0] === "glass"; const id = "fd" + kind; const back = glass ? "#2B2A33" : C[2];
-  const page = (x, y, rot, inner) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'p)" stroke="rgba(0,0,0,.06)"/>' + inner + '</g>';
-  const lines = '<rect x="-19" y="-22" width="28" height="5" rx="2.5" fill="#C9CAD6"/><rect x="-19" y="-11" width="38" height="4" rx="2" fill="#DCDDE6"/><rect x="-19" y="-2" width="30" height="4" rx="2" fill="#DCDDE6"/>';
-  const bars = n => { let o = ""; for (let i = 0; i < n; i++){ const hh = 8 + ((i * 37 + 11) % 22); o += '<rect x="' + (-20 + i * 6) + '" y="' + (-14 - hh / 2) + '" width="3.4" height="' + hh + '" rx="1.7" fill="#3E4756"/>'; } return o; };
-  const play = '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'v)"/><path d="M-6 -24 L10 -14 L-6 -4 Z" fill="#fff" opacity=".92"/>';
-  const pic = '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="url(#' + id + 'k)"/><circle cx="12" cy="-20" r="6" fill="#fff" opacity=".9"/><path d="M-30 6 L-10 -12 L6 2 L16 -6 L30 8 L30 30 Q30 38 22 38 L-22 38 Q-30 38 -30 30 Z" fill="#5E7F6B" opacity=".85"/>';
-  const pages = kind === "brand" ? page(70, 52, -10, '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="#5B6BF0"/>') + page(104, 44, 0, '<text x="0" y="-8" text-anchor="middle" font-size="26" font-weight="600" fill="#1E3A6E" font-family="inherit">Aa</text>') + page(136, 56, 10, '<rect x="-30" y="-36" width="60" height="74" rx="8" fill="#FFC94A"/>')
-    : kind === "doc" ? page(78, 50, -8, lines) + page(124, 54, 7, lines)
-    : kind === "music" || kind === "sfx" ? page(78, 50, -8, bars(7)) + page(124, 54, 7, bars(7))
-    : kind === "photo" ? page(78, 50, -8, pic) + page(124, 54, 7, pic)
-    : page(78, 50, -8, play) + page(124, 54, 7, play);
-  const emblem = kind === "brand" ? '<text x="100" y="128" text-anchor="middle" font-size="46" font-weight="600" fill="#fff" opacity=".45" font-family="inherit">a</text>'
-    : kind === "music" || kind === "sfx" ? '<g opacity=".4" fill="#fff"><rect x="78" y="108" width="5" height="18" rx="2.5"/><rect x="88" y="100" width="5" height="34" rx="2.5"/><rect x="98" y="106" width="5" height="22" rx="2.5"/><rect x="108" y="96" width="5" height="42" rx="2.5"/><rect x="118" y="110" width="5" height="14" rx="2.5"/></g>'
-    : kind === "final" ? '<path d="M86 116 l10 10 l20 -22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>'
-    : glass && kind !== "research" ? '<path d="M92 102 L116 117 L92 132 Z" fill="#fff" opacity=".32"/>' : "";
-  const svg = '<svg viewBox="0 0 200 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
-    + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity="' + (glass ? ".62" : "1") + '"/><stop offset="1" stop-color="' + C[2] + '" stop-opacity="' + (glass ? ".96" : "1") + '"/></linearGradient>'
-    + '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ECECF2"/></linearGradient>'
-    + '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4D5C"/><stop offset="1" stop-color="#1C1D24"/></linearGradient>'
+  // A frosted-glass folder: a dark back, white pages standing in it, and a glass front with the pages showing through, blurred.
+  // Only Brand is a coloured folder; everything else is the same glass, told apart by what is on its pages.
+  const blue = false; const id = "fd" + kind;
+  // the same glass for every folder, with a slightly different tint so they are not all one colour
+  const T = {video:["#B9B1D6", "#6E6885"], research:["#B9B1D6", "#6E6885"], final:["#A9CDB9", "#587A6A"], doc:["#D9CCA8", "#85785A"], music:["#A6D2C6", "#557D74"], sfx:["#9FC9D6", "#52788A"], photo:["#E2B6AF", "#8A5F5B"], brand:["#A9C2F2", "#566F9E"]}[kind] || ["#B9B1D6", "#6E6885"];
+  const top = T[0], mid = T[1], bot = "#24222C", back = "#3A3840";
+  const page = (x, y, rot, w, hgt, inner) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><rect x="' + (-w / 2) + '" y="' + (-hgt / 2) + '" width="' + w + '" height="' + hgt + '" rx="9" fill="url(#' + id + 'p)" stroke="rgba(0,0,0,.05)"/>' + inner + '</g>';
+  const lines = (w) => { const x = -w / 2 + 9, L = w - 18; return '<rect x="' + x + '" y="-34" width="' + L + '" height="6" rx="3" fill="#C4C5D6"/><rect x="' + x + '" y="-21" width="' + (L * 0.45) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + (x + L * 0.5) + '" y="-21" width="' + (L * 0.5) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + x + '" y="-11" width="' + (L * 0.8) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + x + '" y="-1" width="' + (L * 0.6) + '" height="4.5" rx="2.2" fill="#D4D5E2"/>'; };
+  const bars = (w) => { let o = ""; const n = Math.floor((w - 16) / 6); for (let i = 0; i < n; i++){ const hh = 8 + ((i * 37 + 11) % 24); o += '<rect x="' + (-w / 2 + 9 + i * 6) + '" y="' + (-24 - hh / 2) + '" width="3.4" height="' + hh + '" rx="1.7" fill="#B9BACD"/>'; } return o; };
+  const play = (w, hh) => '<rect x="' + (-w / 2 + 4) + '" y="' + (-hh / 2 + 4) + '" width="' + (w - 8) + '" height="' + (hh - 8) + '" rx="6" fill="url(#' + id + 'v)"/><path d="M-6 ' + (-hh / 2 + 16) + ' L9 ' + (-hh / 2 + 25) + ' L-6 ' + (-hh / 2 + 34) + ' Z" fill="#fff" opacity=".95"/>';
+  const pic = (w, hh) => '<rect x="' + (-w / 2 + 4) + '" y="' + (-hh / 2 + 4) + '" width="' + (w - 8) + '" height="' + (hh - 8) + '" rx="6" fill="url(#' + id + 'k)"/><circle cx="' + (w / 2 - 15) + '" cy="' + (-hh / 2 + 17) + '" r="5" fill="#fff" opacity=".95"/><path d="M' + (-w / 2 + 4) + ' ' + (-hh / 2 + 44) + ' L' + (-w / 6) + ' ' + (-hh / 2 + 26) + ' L' + (w / 8) + ' ' + (-hh / 2 + 38) + ' L' + (w / 2 - 4) + ' ' + (-hh / 2 + 28) + ' L' + (w / 2 - 4) + ' ' + (hh / 2 - 4) + ' L' + (-w / 2 + 4) + ' ' + (hh / 2 - 4) + ' Z" fill="#6F907A"/>';
+  const what = kind === "music" || kind === "sfx" ? bars : kind === "photo" ? pic : kind === "video" || kind === "final" ? play : lines;   // writing only on document folders
+  const pages = kind === "brand" ? page(150, 72, 8, 52, 80, '<rect x="-22" y="-36" width="44" height="72" rx="6" fill="#F2C14E"/>') + page(124, 64, 2, 54, 90, '<rect x="-23" y="-41" width="46" height="82" rx="6" fill="#5B6BF0"/>') + page(84, 64, -12, 84, 104, '<text x="0" y="-18" text-anchor="middle" font-size="34" font-weight="600" fill="#22232B" font-family="inherit">Aa</text>')
+    : page(150, 74, 4, 50, 84, what(50, 84)) + page(126, 66, 2, 54, 92, what(54, 92)) + page(84, 64, -12, 84, 104, what(84, 104));
+  const front = "M14 78 Q14 62 30 62 L96 62 Q104 62 109 68 L116 78 Q120 84 128 84 L172 84 Q188 84 186 100 L182 140 Q180 154 166 154 L34 154 Q20 154 18 140 Z";
+  const svg = '<svg viewBox="0 0 200 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
+    + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + top + '" stop-opacity="' + (blue ? "1" : ".78") + '"/><stop offset=".55" stop-color="' + mid + '" stop-opacity="' + (blue ? "1" : ".86") + '"/><stop offset="1" stop-color="' + bot + '" stop-opacity="' + (blue ? "1" : ".97") + '"/></linearGradient>'
+    + '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEEEF5"/></linearGradient>'
     + '<linearGradient id="' + id + 'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD8F2"/><stop offset="1" stop-color="#F4DCC2"/></linearGradient>'
-    + '<filter id="' + id + 's" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
-    + '<ellipse cx="100" cy="150" rx="74" ry="9" fill="' + C[2] + '" opacity=".45" filter="url(#' + id + 's)"/>'
-    + '<path d="M24 40 Q24 26 38 26 L84 26 Q92 26 96 32 L100 38 L162 38 Q176 38 176 52 L176 132 Q176 146 162 146 L38 146 Q24 146 24 132 Z" fill="' + back + '"/>'
+    + '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4D5C"/><stop offset="1" stop-color="#1C1D24"/></linearGradient><clipPath id="' + id + 'c"><path d="' + front + '"/></clipPath>'
+    + '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter>'
+    + '<filter id="' + id + 's" x="-20%" y="-40%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+    + '<ellipse cx="100" cy="156" rx="76" ry="8" fill="#000" opacity=".4" filter="url(#' + id + 's)"/>'
+    + '<rect x="22" y="30" width="156" height="120" rx="16" fill="' + back + '"/>'
     + '<g class="fd-pages">' + pages + '</g>'
-    + '<path d="M16 86 Q16 72 30 72 L88 72 Q96 72 101 66 L104 62 Q108 58 116 58 L170 58 Q184 58 184 72 L184 136 Q184 150 170 150 L30 150 Q16 150 16 136 Z" fill="url(#' + id + 'f)" stroke="rgba(255,255,255,' + (glass ? ".28" : ".5") + ')" stroke-width="1.2"/>'
-    + '<path d="M40 138 L160 138" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" stroke-linecap="round"/>' + emblem + '</svg>';
+    + (blue ? "" : '<g clip-path="url(#' + id + 'c)"><g filter="url(#' + id + 'b)" opacity=".7" transform="translate(0 30)">' + pages + '</g></g>')
+    + '<path d="' + front + '" fill="url(#' + id + 'f)" stroke="rgba(255,255,255,' + (blue ? ".5" : ".3") + ')" stroke-width="1.2"/>'
+    + (blue ? '<text x="100" y="132" text-anchor="middle" font-size="46" font-weight="600" fill="#fff" opacity=".45" font-family="inherit">a</text>' : "") + '</svg>';
   const wrap = h("span", {class:"fd fd-" + kind, "aria-hidden":"true"}); wrap.innerHTML = svg; return wrap;
 }
 function folderTile(o){
@@ -6787,6 +6791,24 @@ function homeFolders(){
   if (!roots.some(r => r.home && r.dirs.includes("Finals"))) tiles.push(folderTile({name:"Finals", kind:"final", meta:fn + (fn === 1 ? " video" : " videos"), onclick:() => go("finals")}));
   return h("section", {class:"hm-folders", id:"hm-folders"}, h("div", {class:"card-h"}, h("h2", {text:"Your folders"}), h("span", {class:"grow"}), btn("All assets", {class:"btn sm ghost", onclick:() => { FS.root = -1; FS.rel = ""; go("library"); }}, "folder")), h("div", {class:"fd-grid"}, tiles));
 }
+/* Home: TheCreatorHub OS, the one folder on the creator's computer that holds their editor and every asset. Get it, or see that it is there. */
+const OSD = {busy:false};
+async function osZip(){
+  if (OSD.busy) return; OSD.busy = true; render();
+  try { const r = await brainPost("pack_link", {}); const a = h("a", {href:r.url, download:r.name || "assets.zip", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); toast("Download started."); }
+  catch (e){ toast((e && e.message) || "The download did not start. Try again in a minute."); }
+  finally { OSD.busy = false; render(); }
+}
+function homeOS(){
+  if (!S.profile) return null;
+  const d = FS.data; const home = d && (d.roots || []).find(r => r.home); const seen = codeSeen();
+  if (home){ const n = home.files.length;
+    return h("section", {class:"card hm-os on", id:"hm-os"}, h("span", {class:"hm-os-art"}, folderArt("video")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"TheCreatorHub OS is on your computer"}), h("div", {class:"meta", text:"In Movies. " + n + (n === 1 ? " file" : " files") + ", checked " + ago(d.at) + ". Anything you drop into it shows up here by itself."})),
+      btn("Open assets", {class:"btn sm", onclick:() => { FS.root = -1; FS.rel = ""; go("library"); }}, "folder")); }
+  return h("section", {class:"card hm-os", id:"hm-os"}, h("span", {class:"hm-os-art"}, folderArt("video")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:seen ? "Update TheCreatorHub OS on your computer" : "Get TheCreatorHub OS on your computer"}),
+      h("div", {class:"meta", text:seen ? "Paste your install line once more. Your folder is then shown here, with the sound effects and the rest of the assets inside it." : "One folder in Movies with your editor and every asset in it: sound effects, graphics, a place for your footage, music and brand files. Your videos are edited there and never uploaded."})),
+    btn(seen ? "Update it" : "Get it", {class:"btn primary", id:"hm-os-get", onclick:() => connectModal()}, "download"), btn(OSD.busy ? "Preparing…" : "Only the assets (zip)", {class:"btn sm ghost", id:"hm-os-zip", disabled:OSD.busy, onclick:osZip}));
+}
 /* Home: the newest finished videos, playing in place. The rest are on the Finals page. */
 function homeFinals(){
   const list = finals().slice(0, 4); if (!list.length) return null; list.forEach(finalUrl);
@@ -6799,7 +6821,7 @@ function fsNewFolder(){
   const msg = h("p", {class:"meta", id:"fs-msg", "aria-live":"polite", style:"margin:0"}); const say = (t, bad) => { msg.textContent = t; msg.className = bad ? "err" : "meta"; };
   const ready = !!FS.data; const need = () => { say("This needs the editor on your computer. Paste the install line once more (Connectors) to update it.", true); };
   const make = async () => { const n = name.value.trim(); if (!n){ say("Give the folder a name first.", true); name.focus(); return; } if (!ready) return need(); say("Making the folder on your computer…");
-    try { const g = await fsCmd("mkdir", (here ? here + "/" : "") + n); if (!g.good){ say(g.result || "The folder could not be made.", true); return; } await fsLoad(true); closeLayer(); toast("“" + n + "” is in your TheCreatorHub folder"); render(); } catch (e){ say((e && e.message) || "The folder could not be made.", true); } };
+    try { const g = await fsCmd("mkdir", (here ? here + "/" : "") + n); if (!g.good){ say(g.result || "The folder could not be made.", true); return; } await fsLoad(true); closeLayer(); toast("“" + n + "” is in your TheCreatorHub OS folder"); render(); } catch (e){ say((e && e.message) || "The folder could not be made.", true); } };
   const pick = async () => { if (!ready) return need(); say("Look at your computer: a window has opened to choose the folder.");
     try { const g = await fsCmd("pick", "", 180000); if (!g.good){ say(g.result || "No folder was chosen.", true); return; } const where = g.result; const n = name.value.trim() || where.split("/").filter(Boolean).pop() || "Folder";
       setProfile({footageFolders:[...footageFolders().filter(y => !y.home && y.where !== where), {id:uid("ff"), name:n.slice(0, 60), where}].slice(0, 12)}); await fsLoad(true); closeLayer(); toast("“" + n + "” added"); render(); } catch (e){ say((e && e.message) || "The folder could not be chosen.", true); } };
@@ -6808,7 +6830,7 @@ function fsNewFolder(){
   openModal({title:"New folder", body:h("div", {class:"stack-s"},
       h("label", {class:"stack-s", style:"gap:6px"}, h("span", {class:"meta", text:"Name"}), name),
       h("div", {class:"fs-ways"},
-        h("button", {type:"button", class:"fs-way", id:"fs-make", onclick:make}, icon("plus"), h("b", {text:"Create it"}), h("span", {text:"A new, empty folder inside " + (here ? "“" + here + "”" : "your TheCreatorHub folder") + "."})),
+        h("button", {type:"button", class:"fs-way", id:"fs-make", onclick:make}, icon("plus"), h("b", {text:"Create it"}), h("span", {text:"A new, empty folder inside " + (here ? "“" + here + "”" : "your TheCreatorHub OS folder") + "."})),
         h("button", {type:"button", class:"fs-way", id:"fs-pick", onclick:pick}, icon("folder"), h("b", {text:"Choose on this computer"}), h("span", {text:"Opens the folder window on your Mac. Pick a folder you already have."}))),
       h("div", {class:"fs-link"}, h("span", {class:"meta", text:"Or a folder that lives online"}), h("div", {class:"toolbar"}, h("div", {class:"grow"}, link), btn("Add link", {class:"btn sm", id:"fs-link-go", onclick:byLink}, "link"))),
       msg, h("p", {class:"meta", style:"margin:0", text:"Nothing is uploaded. The folder stays where it is; TheCreatorHub only remembers where to look."})),
@@ -6823,7 +6845,7 @@ function fsSection(){
   if (!d){
     const links = footageFolders().filter(x => !x.home);
     return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [add]),
-      h("p", {class:"meta", style:"margin:0", text:!FS.loaded ? "Looking for your folders…" : codeSeen() ? "To see your folders here, update the editor once: paste your install line again (Connectors, Set up). It takes a minute." : "Install the editor on your computer and your TheCreatorHub folder shows up here, with a place for footage, B-roll, music and sound effects."}),
+      h("p", {class:"meta", style:"margin:0", text:!FS.loaded ? "Looking for your folders…" : codeSeen() ? "To see your folders here, update the editor once: paste your install line again (Connectors, Set up). It takes a minute." : "Install the editor on your computer and your TheCreatorHub OS folder shows up here, with a place for footage, B-roll, music and sound effects."}),
       FS.loaded && !codeSeen() ? h("div", {class:"toolbar"}, btn("Install the editor", {class:"btn sm", onclick:() => go("connectors")}, "download")) : null,
       links.length ? h("div", {class:"fs-grid"}, links.map(x => h("button", {type:"button", class:"fs-tile", onclick:() => useFolder(x)}, icon(/^https?:/.test(x.where) ? "link" : "folder"), h("b", {text:x.name}), h("span", {text:x.where})))) : null);
   }
@@ -6831,13 +6853,13 @@ function fsSection(){
   const open = (ri, rel) => { FS.root = ri; FS.rel = rel; render(); };
   const count = (root, rel) => root.files.filter(f => rel === "" || f[0].startsWith(rel + "/")).length;
   if (!r){
-    // the top: every folder inside the TheCreatorHub folder, then the other folders they added
+    // the top: every folder inside the TheCreatorHub OS folder, then the other folders they added
     const tiles = []; roots.forEach((root, ri) => { if (root.home) root.dirs.filter(x => !x.includes("/")).forEach(x => { const subs = root.dirs.filter(dd => dd.startsWith(x + "/")).length; const last = root.files.filter(f => f[0].startsWith(x + "/")).reduce((m, f) => Math.max(m, f[2]), 0); tiles.push(folderTile({name:x, meta:count(root, x) + (count(root, x) === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), badge:last && Date.now() / 1000 - last < 7 * 86400 ? "Updated " + ago(new Date(last * 1000).toISOString()).replace(" ago", "") : "", onclick:() => open(ri, x)})); });
       else tiles.push(folderTile({name:root.name, meta:count(root, "") + " files · " + root.root, onclick:() => open(ri, "")})); });
     footageFolders().filter(x => !x.home && /^https?:/.test(x.where)).forEach(x => tiles.push(h("a", {class:"fs-tile", href:x.where, target:"_blank", rel:"noopener noreferrer"}, icon("link"), h("b", {text:x.name}), h("span", {text:folderKind(x.where) + " · opens in a new tab"}))));
     return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [again, add]),
-      tiles.length ? h("div", {class:"fd-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub folder is empty. Make a folder to start."}),
-      h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
+      tiles.length ? h("div", {class:"fd-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub OS folder is empty. Make a folder to start."}),
+      h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub OS folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
   }
   const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
   const subs = r.dirs.filter(x => x.startsWith(pre) && x !== rel && !x.slice(pre.length).includes("/"));
@@ -6857,7 +6879,7 @@ function fsSection(){
     files.length > 200 ? h("p", {class:"meta", style:"margin:0", text:"Showing the newest 200 of " + files.length + "."}) : null);
 }
 Views.library = {
-  crumb(){ const t = LIB_TABS.find(x => x[0] === S.ui.libTab); return t ? t[1] : ""; },
+  crumb(){ const r = FS.root >= 0 && FS.data && FS.data.roots ? FS.data.roots[FS.root] : null; return r ? (FS.rel ? FS.rel.split("/").join(" / ") : r.name) : ""; },
   mount(root){ this.update(root); fsLoad(true); clearInterval(FS.timer); FS.timer = setInterval(() => { if (S.view === "library" && !document.hidden) fsLoad(); else if (S.view !== "library") clearInterval(FS.timer); }, 20000); },
   unmount(){ clearInterval(FS.timer); },
   update(root){
@@ -6938,7 +6960,7 @@ function storageCard(){
     h("p", {class:"meta", style:"margin:0", text:"The folder must be shared with “Anyone with the link”. Only names, sizes and links are read; no file is copied. Frame.io is not connected yet."}));
 }
 /* The folder the installer makes on the creator's computer. It is listed first, once the editor on that computer has connected. */
-const HOME_FOLDER = {id:"home", name:"TheCreatorHub folder", where:"~/Movies/TheCreatorHub/Footage", home:true};
+const HOME_FOLDER = {id:"home", name:"TheCreatorHub OS folder", where:"~/Movies/TheCreatorHub OS/Footage", home:true};
 function footageFolders(){ const l = S.profile && S.profile.footageFolders; const mine = Array.isArray(l) ? l.filter(x => x && x.where) : []; return codeSeen() && !mine.some(x => x.where === HOME_FOLDER.where) ? [HOME_FOLDER, ...mine] : mine; }
 function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
 function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); EDJ.optsOpen = true; addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }

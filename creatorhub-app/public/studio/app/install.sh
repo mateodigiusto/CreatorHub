@@ -69,7 +69,7 @@ cat > "$DIR/files.pl" <<'FILESPL'
 # Tells TheCreatorHub what is in your TheCreatorHub folder (names, sizes and dates only: no file ever leaves this Mac),
 # and does the small things the app asks for: open the "choose a folder" window, make a folder, look again.
 use strict; use warnings; use JSON::PP; use File::Find; use Digest::MD5 qw(md5_hex); use Encode qw(decode);
-my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $home = "$ENV{HOME}/Movies/TheCreatorHub";
+my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $home = "$ENV{HOME}/Movies/TheCreatorHub OS";
 my $tmp = "$ENV{HOME}/.creatorhub/files-body.json"; my ($sent, $sentAt, $scanAt) = ("", 0, 0);
 # Small stills of clips and photos, so a folder can be looked at in the app. Each is made once (Quick Look, then shrunk) and remembered.
 my (%have, %want); my $doneFile = "$ENV{HOME}/.creatorhub/thumbs.done"; if (open(my $d, "<", $doneFile)) { while (<$d>) { chomp; $have{$_} = 1 if /^[a-f0-9]{32}$/; } close $d; }
@@ -105,7 +105,7 @@ sub scan { my ($root, $name, $isHome) = @_; my $base = full($root); return undef
       push @files, [@row];
     } }, $base);
   return { root => $root, name => $name, home => ($isHome ? JSON::PP::true : JSON::PP::false), dirs => \@dirs, files => \@files }; }
-sub report { my ($force, @extra) = @_; my @roots; my $h = scan("~/Movies/TheCreatorHub", "TheCreatorHub folder", 1); push @roots, $h if $h;
+sub report { my ($force, @extra) = @_; my @roots; my $h = scan("~/Movies/TheCreatorHub OS", "TheCreatorHub OS folder", 1); push @roots, $h if $h;
   for my $r (@extra) { my $f = full($r); next if index($f, $home) == 0; my $nm = $f; $nm =~ s{.*/}{}; my $x = scan($r, $nm, 0); push @roots, $x if $x; last if @roots >= 9; }
   my $sig = md5_hex($json->encode(\@roots)); return if !$force && $sig eq $sent && time - $sentAt < 1800;
   my $out = post("helper_files", { roots => \@roots }); if ($out =~ /"ok"\s*:\s*true/) { $sent = $sig; $sentAt = time; } }
@@ -162,7 +162,7 @@ while true; do
       case "$effort" in "EFFORT low"|"EFFORT medium"|"EFFORT high"|"EFFORT xhigh"|"EFFORT max") effort="${effort#EFFORT }" ;; *) effort="" ;; esac
       skip=3; [ -n "$model" ] && skip=5; [ -n "$model" ] || model="claude-sonnet-5-5"
       eff=""; [ -n "$effort" ] && claude --help 2>/dev/null | grep -q -- "--effort" && eff="--effort $effort"
-      work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub"; mkdir -p "$work"
+      work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub OS"; mkdir -p "$work"
       echo "$(date '+%F %T') start $id in $work with $model $effort" >> "$DIR/editor.log"
       ( cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
@@ -196,10 +196,12 @@ launchctl bootout "gui/$(id -u)/app.thecreatorhub.editor" >/dev/null 2>&1 || tru
 launchctl bootstrap "gui/$(id -u)" "$PL"
 
 # One folder for everything, so nobody has to say where things are.
-HOMEDIR="$HOME/Movies/TheCreatorHub"
+HOMEDIR="$HOME/Movies/TheCreatorHub OS"
+# An older install called it "TheCreatorHub": it is moved, with everything in it, so nothing is lost and nothing is double.
+if [ -d "$HOME/Movies/TheCreatorHub" ] && [ ! -e "$HOMEDIR" ]; then mv "$HOME/Movies/TheCreatorHub" "$HOMEDIR"; fi
 mkdir -p "$HOMEDIR/Footage" "$HOMEDIR/B-roll" "$HOMEDIR/Photos" "$HOMEDIR/Music" "$HOMEDIR/Sound effects" "$HOMEDIR/Brand" "$HOMEDIR/Research" "$HOMEDIR/Docs" "$HOMEDIR/Finals"
 if [ ! -f "$HOMEDIR/Read me.txt" ]; then cat > "$HOMEDIR/Read me.txt" <<'TXT'
-This is your TheCreatorHub folder. The editor looks here first.
+This is your TheCreatorHub OS folder. The editor looks here first.
 
 Footage   the videos you want edited
 B-roll    extra clips to cut in
@@ -225,7 +227,7 @@ if [ ! -f "$HOMEDIR/Sound effects/.pack" ]; then
   esac
 fi
 open "$HOMEDIR" >/dev/null 2>&1 || true
-say "Your TheCreatorHub folder is in Movies. Put your footage in it and the editor finds it by itself."
+say "Your TheCreatorHub OS folder is in Movies. Put your footage in it and the editor finds it by itself."
 say "Done. TheCreatorHub editor is running on this Mac and starts by itself when you log in."
 say "Go back to the app: Connectors turns green in a few seconds. Then start an edit there."
 say "To remove it later:  launchctl bootout gui/$(id -u)/app.thecreatorhub.editor; rm -rf ~/.creatorhub ~/Library/LaunchAgents/app.thecreatorhub.editor.plist"

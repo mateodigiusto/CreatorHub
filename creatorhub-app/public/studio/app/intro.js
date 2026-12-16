@@ -21,7 +21,7 @@
     "#chi.out{opacity:0;pointer-events:none}" +
     "#chi .chi-stage{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}" +
     "#chi .chi-col{position:absolute;left:0;top:0;transform-style:preserve-3d;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}" +
-    "#chi .chi-col.w .chi-t{width:var(--ww)}#chi .chi-t{position:relative;width:var(--w);border-radius:12px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.72);flex:none}" +
+    "#chi .chi-col.w .chi-t{width:var(--ww)}#chi .chi-t{position:relative;width:var(--w);border-radius:12px;overflow:hidden;background:#111113;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 60px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.23,1,.32,1),box-shadow .3s,filter .3s;filter:brightness(.78);flex:none}" +
     "#chi .chi-t.w{aspect-ratio:16/9}#chi .chi-t.t{aspect-ratio:9/16}" +
     "#chi .chi-t:hover{filter:none;transform:scale(1.04);box-shadow:0 0 0 1px rgba(255,255,255,.3),0 30px 80px rgba(0,0,0,.7)}" +
     "#chi .chi-t img,#chi .chi-t video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}" +
@@ -41,16 +41,17 @@
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
+  var WATCH = [];
   function tile(it) {
     var t = el("div", "chi-t " + it.shape), vid = null;
     var im = el("img"); im.src = it.img; im.alt = ""; im.decoding = "async"; im.draggable = false; t.appendChild(im);
     var src = it.vid;
     if (src && !calm) {
-      t.addEventListener("pointerenter", function () {
-        if (!vid) { vid = el("video"); vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto"; vid.src = src; vid.addEventListener("playing", function () { t.classList.add("playing"); }); t.appendChild(vid); }
-        var p = vid.play(); if (p && p.catch) p.catch(function () {});
-      });
-      t.addEventListener("pointerleave", function () { if (vid) { vid.pause(); t.classList.remove("playing"); } });
+      // Every clip plays by itself, silently, while it is on screen, and rests when it is turned out of view.
+      const start = function () { if (!vid) { vid = el("video"); vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.playsInline = true; vid.setAttribute("playsinline", ""); vid.setAttribute("muted", ""); vid.preload = "auto"; vid.src = src; vid.addEventListener("playing", function () { t.classList.add("playing"); }); t.appendChild(vid); }
+        var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
+      const stop = function () { if (vid) vid.pause(); };
+      if ("IntersectionObserver" in window) { WATCH.push([t, start, stop]); } else { t.addEventListener("pointerenter", start); t.addEventListener("pointerleave", stop); }
     }
     return t;
   }
@@ -68,8 +69,9 @@
     mid.appendChild(name); mid.appendChild(go);
     var veil = el("div", "chi-veil");
     root.appendChild(stage); root.appendChild(veil); root.appendChild(mid);
-    root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around · rest on a tile to play it"));
+    root.appendChild(el("div", "chi-hint", calm ? "Press Enter to go in" : "Move to look around"));
     document.body.appendChild(root);
+    if (WATCH.length) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var w = WATCH.filter(function (x) { return x[0] === e.target; })[0]; if (!w) return; if (e.isIntersecting) w[1](); else w[2](); }); }, { root: null, rootMargin: "60px" }); WATCH.forEach(function (w) { io.observe(w[0]); }); }
 
     var W = 300, R = 1100, TURN = 20, ANG = [], mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
     function size() {
