@@ -4175,15 +4175,15 @@ Views.home = {
     const make = (label, text, ic, fn) => h("button", {type:"button", class:"hm-make", onclick:fn}, h("span", {class:"tile"}, icon(ic)), h("span", null, h("b", {text:label}), h("span", {class:"meta", text:text})), icon("chevR"));
     root.replaceChildren(
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
+      h("div", {class:"row4 hm-stats"},
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("target"), "Average views per post"), h("span", {class:"v", text:n30 ? compact(cur / n30) : "—"}), h("span", {class:"d", text:n30 ? n30 + " posts in 30 days" : "connect Instagram to see it"})),
+        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("bolt"), "Engagement rate"), h("span", {class:"v", text:cur ? eng.toFixed(1) + "%" : "—"}), h("span", {class:"d", text:"likes, comments, saves and shares"}))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
       S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% from every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       homeOS(), homeFolders(), homeFinals(),
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
-      h("div", {class:"row4 hm-stats"},
-        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
-        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("target"), "Average views per post"), h("span", {class:"v", text:n30 ? compact(cur / n30) : "—"}), h("span", {class:"d", text:n30 ? n30 + " posts in 30 days" : "connect Instagram to see it"})),
-        h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("bolt"), "Engagement rate"), h("span", {class:"v", text:cur ? eng.toFixed(1) + "%" : "—"}), h("span", {class:"d", text:"likes, comments, saves and shares"}))),
     );
   }
 };
@@ -6734,9 +6734,11 @@ function fsIcon(name){ return /\.(mp4|mov|m4v|mkv|avi|webm|mxf)$/i.test(name) ? 
 /* A folder, drawn: a dark glass folder with what is inside peeking out of it. What peeks out depends on what the folder holds. */
 function folderKindOf(name){
   const n = String(name || "").toLowerCase();
+  if (/b-?roll|cutaway/.test(n)) return "broll";
   if (/music|song|track|audio/.test(n)) return "music";
   if (/sound|sfx|effect/.test(n)) return "sfx";
   if (/brand|logo|font/.test(n)) return "brand";
+  if (/graphic|arrow|colou?r|look|lut|overlay|template/.test(n)) return "gfx";
   if (/doc|script|brief|note|offer/.test(n)) return "doc";
   if (/photo|image|picture|still/.test(n)) return "photo";
   if (/final|export|done/.test(n)) return "final";
@@ -6744,38 +6746,58 @@ function folderKindOf(name){
   return "video";
 }
 function folderArt(kind){
-  // A frosted-glass folder: a dark back, white pages standing in it, and a glass front with the pages showing through, blurred.
-  // Only Brand is a coloured folder; everything else is the same glass, told apart by what is on its pages.
-  const blue = false; const id = "fd" + kind;
-  // the same glass for every folder, with a slightly different tint so they are not all one colour
-  const T = {video:["#B9B1D6", "#6E6885"], research:["#B9B1D6", "#6E6885"], final:["#A9CDB9", "#587A6A"], doc:["#D9CCA8", "#85785A"], music:["#A6D2C6", "#557D74"], sfx:["#9FC9D6", "#52788A"], photo:["#E2B6AF", "#8A5F5B"], brand:["#A9C2F2", "#566F9E"]}[kind] || ["#B9B1D6", "#6E6885"];
-  const top = T[0], mid = T[1], bot = "#24222C", back = "#3A3840";
-  const page = (x, y, rot, w, hgt, inner) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><rect x="' + (-w / 2) + '" y="' + (-hgt / 2) + '" width="' + w + '" height="' + hgt + '" rx="9" fill="url(#' + id + 'p)" stroke="rgba(0,0,0,.05)"/>' + inner + '</g>';
-  const lines = (w) => { const x = -w / 2 + 9, L = w - 18; return '<rect x="' + x + '" y="-34" width="' + L + '" height="6" rx="3" fill="#C4C5D6"/><rect x="' + x + '" y="-21" width="' + (L * 0.45) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + (x + L * 0.5) + '" y="-21" width="' + (L * 0.5) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + x + '" y="-11" width="' + (L * 0.8) + '" height="4.5" rx="2.2" fill="#D4D5E2"/><rect x="' + x + '" y="-1" width="' + (L * 0.6) + '" height="4.5" rx="2.2" fill="#D4D5E2"/>'; };
-  const bars = (w) => { let o = ""; const n = Math.floor((w - 16) / 6); for (let i = 0; i < n; i++){ const hh = 8 + ((i * 37 + 11) % 24); o += '<rect x="' + (-w / 2 + 9 + i * 6) + '" y="' + (-24 - hh / 2) + '" width="3.4" height="' + hh + '" rx="1.7" fill="#B9BACD"/>'; } return o; };
-  const play = (w, hh) => '<rect x="' + (-w / 2 + 4) + '" y="' + (-hh / 2 + 4) + '" width="' + (w - 8) + '" height="' + (hh - 8) + '" rx="6" fill="url(#' + id + 'v)"/><path d="M-6 ' + (-hh / 2 + 16) + ' L9 ' + (-hh / 2 + 25) + ' L-6 ' + (-hh / 2 + 34) + ' Z" fill="#fff" opacity=".95"/>';
-  const pic = (w, hh) => '<rect x="' + (-w / 2 + 4) + '" y="' + (-hh / 2 + 4) + '" width="' + (w - 8) + '" height="' + (hh - 8) + '" rx="6" fill="url(#' + id + 'k)"/><circle cx="' + (w / 2 - 15) + '" cy="' + (-hh / 2 + 17) + '" r="5" fill="#fff" opacity=".95"/><path d="M' + (-w / 2 + 4) + ' ' + (-hh / 2 + 44) + ' L' + (-w / 6) + ' ' + (-hh / 2 + 26) + ' L' + (w / 8) + ' ' + (-hh / 2 + 38) + ' L' + (w / 2 - 4) + ' ' + (-hh / 2 + 28) + ' L' + (w / 2 - 4) + ' ' + (hh / 2 - 4) + ' L' + (-w / 2 + 4) + ' ' + (hh / 2 - 4) + ' Z" fill="#6F907A"/>';
-  const what = kind === "music" || kind === "sfx" ? bars : kind === "photo" ? pic : kind === "video" || kind === "final" ? play : lines;   // writing only on document folders
-  const pages = kind === "brand" ? page(150, 72, 8, 52, 80, '<rect x="-22" y="-36" width="44" height="72" rx="6" fill="#F2C14E"/>') + page(124, 64, 2, 54, 90, '<rect x="-23" y="-41" width="46" height="82" rx="6" fill="#5B6BF0"/>') + page(84, 64, -12, 84, 104, '<text x="0" y="-18" text-anchor="middle" font-size="34" font-weight="600" fill="#22232B" font-family="inherit">Aa</text>')
-    : page(150, 74, 4, 50, 84, what(50, 84)) + page(126, 66, 2, 54, 92, what(54, 92)) + page(84, 64, -12, 84, 104, what(84, 104));
-  const front = "M14 78 Q14 62 30 62 L96 62 Q104 62 109 68 L116 78 Q120 84 128 84 L172 84 Q188 84 186 100 L182 140 Q180 154 166 154 L34 154 Q20 154 18 140 Z";
-  const svg = '<svg viewBox="0 0 200 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
-    + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + top + '" stop-opacity="' + (blue ? "1" : ".78") + '"/><stop offset=".55" stop-color="' + mid + '" stop-opacity="' + (blue ? "1" : ".86") + '"/><stop offset="1" stop-color="' + bot + '" stop-opacity="' + (blue ? "1" : ".97") + '"/></linearGradient>'
-    + '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EEEEF5"/></linearGradient>'
-    + '<linearGradient id="' + id + 'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD8F2"/><stop offset="1" stop-color="#F4DCC2"/></linearGradient>'
-    + '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4D5C"/><stop offset="1" stop-color="#1C1D24"/></linearGradient><clipPath id="' + id + 'c"><path d="' + front + '"/></clipPath>'
-    + '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.5"/></filter>'
-    + '<filter id="' + id + 's" x="-20%" y="-40%" width="140%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
-    + '<ellipse cx="100" cy="156" rx="76" ry="8" fill="#000" opacity=".4" filter="url(#' + id + 's)"/>'
-    + '<rect x="22" y="30" width="156" height="120" rx="16" fill="' + back + '"/>'
+  // Some folders are solid and bright, some are frosted glass you can see the contents through. Each kind has its own.
+  const K = {video:{glass:1, top:"#C9BEF0", mid:"#7C6FA8", bot:"#2A2540", back:"#2E2B38", glow:"#7C6FD6", in:"play"},
+    final:{glass:1, top:"#B4F0CF", mid:"#4E9C78", bot:"#1E3A30", back:"#26332E", glow:"#34D399", in:"play"},
+    research:{glass:1, top:"#BBD3F7", mid:"#5D7FB5", bot:"#1F2D48", back:"#28303F", glow:"#60A5FA", in:"lines"},
+    sfx:{glass:1, top:"#A9ECF2", mid:"#3F99A8", bot:"#17343B", back:"#243236", glow:"#22D3EE", in:"bars"},
+    broll:{top:"#FFB487", bot:"#F2652E", back:"#D9541F", glow:"#F97316", in:"play", mark:"play"},
+    brand:{top:"#8FC0FF", bot:"#4A86F7", back:"#3B74E3", glow:"#3B82F6", in:"brand", mark:"a"},
+    doc:{top:"#FFE07A", bot:"#F5B82E", back:"#E0A41C", glow:"#F5B82E", in:"lines"},
+    music:{top:"#86EFAC", bot:"#22B565", back:"#1A9A54", glow:"#22C55E", in:"bars", mark:"bars"},
+    photo:{top:"#FF9FC6", bot:"#EC4F8D", back:"#D43C7A", glow:"#EC4899", in:"pic"},
+    gfx:{top:"#C4A8FF", bot:"#8452F0", back:"#6E3FDC", glow:"#8B5CF6", in:"gfx", mark:"spark"}}[kind] || null;
+  const k = K || {glass:1, top:"#C9BEF0", mid:"#7C6FA8", bot:"#2A2540", back:"#2E2B38", glow:"#7C6FD6", in:"lines"}; const id = "fd" + kind;
+  // a sheet of paper with a folded corner
+  const sheet = (w, hh, inner) => { const x = -w / 2, y = -hh / 2, f = 13; return '<path d="M' + (x + 8) + ' ' + y + ' L' + (x + w - f) + ' ' + y + ' L' + (x + w) + ' ' + (y + f) + ' L' + (x + w) + ' ' + (y + hh - 8) + ' Q' + (x + w) + ' ' + (y + hh) + ' ' + (x + w - 8) + ' ' + (y + hh) + ' L' + (x + 8) + ' ' + (y + hh) + ' Q' + x + ' ' + (y + hh) + ' ' + x + ' ' + (y + hh - 8) + ' L' + x + ' ' + (y + 8) + ' Q' + x + ' ' + y + ' ' + (x + 8) + ' ' + y + ' Z" fill="url(#' + id + 'p)"/><path d="M' + (x + w - f) + ' ' + y + ' L' + (x + w - f) + ' ' + (y + f - 4) + ' Q' + (x + w - f) + ' ' + (y + f) + ' ' + (x + w - f + 4) + ' ' + (y + f) + ' L' + (x + w) + ' ' + (y + f) + ' Z" fill="#D5D6E4"/>' + inner; };
+  const card = (w, hh, fill, inner) => '<rect x="' + (-w / 2) + '" y="' + (-hh / 2) + '" width="' + w + '" height="' + hh + '" rx="9" fill="' + fill + '" stroke="#fff" stroke-width="2.5"/>' + (inner || "");
+  const at = (x, y, rot, body) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' + body + '</g>';
+  const lines = (w, hh) => { const x = -w / 2 + 9, L = w - 30, y = -hh / 2 + 14; return '<rect x="' + x + '" y="' + y + '" width="' + (L * 0.7) + '" height="5" rx="2.5" fill="#BFC0D2"/><rect x="' + x + '" y="' + (y + 11) + '" width="' + (L + 8) + '" height="4" rx="2" fill="#D9DAE6"/><rect x="' + x + '" y="' + (y + 20) + '" width="' + L + '" height="4" rx="2" fill="#D9DAE6"/>'; };
+  const bars = (w, hh) => { let o = ""; const n = Math.floor((w - 22) / 6), y = -hh / 2 + 24; for (let i = 0; i < n; i++){ const b = 6 + ((i * 37 + 11) % 20); o += '<rect x="' + (-w / 2 + 9 + i * 6) + '" y="' + (y - b / 2) + '" width="3.4" height="' + b + '" rx="1.7" fill="#A9ABC2"/>'; } return o; };
+  const playM = (hh) => '<circle cx="0" cy="' + (-hh / 2 + 24) + '" r="11" fill="#fff" opacity=".92"/><path d="M-3.5 ' + (-hh / 2 + 18) + ' L6 ' + (-hh / 2 + 24) + ' L-3.5 ' + (-hh / 2 + 30) + ' Z" fill="#23242C"/>';
+  const scene = (w, hh) => '<circle cx="' + (w / 2 - 15) + '" cy="' + (-hh / 2 + 16) + '" r="5" fill="#fff" opacity=".95"/><path d="M' + (-w / 2 + 2) + ' ' + (-hh / 2 + 44) + ' L' + (-w / 6) + ' ' + (-hh / 2 + 24) + ' L' + (w / 8) + ' ' + (-hh / 2 + 36) + ' L' + (w / 2 - 2) + ' ' + (-hh / 2 + 26) + ' L' + (w / 2 - 2) + ' ' + (hh / 2 - 6) + ' L' + (-w / 2 + 2) + ' ' + (hh / 2 - 6) + ' Z" fill="#fff" opacity=".35"/>';
+  const pages = k.in === "brand" ? at(66, 62, -12, card(52, 62, "#5B6BF0")) + at(138, 64, 12, card(52, 62, "#FFC94A")) + at(102, 50, 0, card(58, 68, "#E8F0FF", '<text x="0" y="-6" text-anchor="middle" font-size="28" font-weight="600" fill="#1E3A6E" font-family="inherit">Aa</text>'))
+    : k.in === "gfx" ? at(66, 62, -12, card(52, 62, "#FF7AB6")) + at(138, 64, 12, card(52, 62, "#FFD24A")) + at(102, 50, 0, card(58, 68, "#fff", '<path d="M-16 -4 Q0 -30 16 -12" fill="none" stroke="#23242C" stroke-width="4" stroke-linecap="round"/><path d="M8 -20 L17 -11 L5 -8" fill="none" stroke="#23242C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'))
+    : k.in === "play" ? at(132, 60, 9, card(64, 76, "url(#" + id + "v)", playM(76))) + at(78, 56, -8, card(70, 82, "url(#" + id + "v)", playM(82)))
+    : k.in === "pic" ? at(132, 60, 9, card(64, 76, "url(#" + id + "k)", scene(64, 76))) + at(78, 56, -8, card(70, 82, "url(#" + id + "k2)", scene(70, 82)))
+    : at(132, 58, 8, sheet(64, 84, (k.in === "bars" ? bars : lines)(64, 84))) + at(78, 54, -9, sheet(70, 90, (k.in === "bars" ? bars : lines)(70, 90)));
+  const front = "M16 92 Q16 78 30 78 L88 78 Q96 78 101 72 L105 67 Q109 62 118 62 L170 62 Q184 62 184 76 L184 140 Q184 154 170 154 L30 154 Q16 154 16 140 Z";
+  const mark = k.mark === "a" ? '<text x="100" y="134" text-anchor="middle" font-size="48" font-weight="600" fill="#fff" opacity=".5" font-family="inherit">a</text>'
+    : k.mark === "play" ? '<path d="M90 104 L116 119 L90 134 Z" fill="#fff" opacity=".5"/>'
+    : k.mark === "bars" ? '<g fill="#fff" opacity=".5"><rect x="76" y="110" width="6" height="18" rx="3"/><rect x="87" y="100" width="6" height="38" rx="3"/><rect x="98" y="107" width="6" height="24" rx="3"/><rect x="109" y="96" width="6" height="46" rx="3"/><rect x="120" y="112" width="6" height="14" rx="3"/></g>'
+    : k.mark === "spark" ? '<path d="M100 98 L105 114 L121 119 L105 124 L100 140 L95 124 L79 119 L95 114 Z" fill="#fff" opacity=".5"/>' : "";
+  const svg = '<svg viewBox="0 0 200 176" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
+    + '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1">' + (k.glass ? '<stop offset="0" stop-color="' + k.top + '" stop-opacity=".72"/><stop offset=".5" stop-color="' + k.mid + '" stop-opacity=".82"/><stop offset="1" stop-color="' + k.bot + '" stop-opacity=".97"/>' : '<stop offset="0" stop-color="' + k.top + '"/><stop offset="1" stop-color="' + k.bot + '"/>') + '</linearGradient>'
+    + '<linearGradient id="' + id + 'p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EDEEF5"/></linearGradient>'
+    + '<linearGradient id="' + id + 'v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565A6E"/><stop offset="1" stop-color="#1D1E26"/></linearGradient>'
+    + '<linearGradient id="' + id + 'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CC4FF"/><stop offset="1" stop-color="#FFD9A8"/></linearGradient>'
+    + '<linearGradient id="' + id + 'k2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB37C"/><stop offset="1" stop-color="#FF7AA8"/></linearGradient>'
+    + '<linearGradient id="' + id + 'h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    + '<clipPath id="' + id + 'c"><path d="' + front + '"/></clipPath>'
+    + '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>'
+    + '<filter id="' + id + 's" x="-30%" y="-60%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"/></filter></defs>'
+    + '<ellipse cx="100" cy="156" rx="70" ry="11" fill="' + k.glow + '" opacity=".55" filter="url(#' + id + 's)"/>'
+    + '<path d="M24 48 Q24 34 38 34 L80 34 Q88 34 92 40 L96 46 L162 46 Q176 46 176 60 L176 138 Q176 152 162 152 L38 152 Q24 152 24 138 Z" fill="' + k.back + '"/>'
     + '<g class="fd-pages">' + pages + '</g>'
-    + (blue ? "" : '<g clip-path="url(#' + id + 'c)"><g filter="url(#' + id + 'b)" opacity=".7" transform="translate(0 30)">' + pages + '</g></g>')
-    + '<path d="' + front + '" fill="url(#' + id + 'f)" stroke="rgba(255,255,255,' + (blue ? ".5" : ".3") + ')" stroke-width="1.2"/>'
-    + (blue ? '<text x="100" y="132" text-anchor="middle" font-size="46" font-weight="600" fill="#fff" opacity=".45" font-family="inherit">a</text>' : "") + '</svg>';
+    + (k.glass ? '<g clip-path="url(#' + id + 'c)"><g filter="url(#' + id + 'b)" opacity=".75" transform="translate(0 32)">' + pages + '</g></g>' : "")
+    + '<path d="' + front + '" fill="url(#' + id + 'f)"/>'
+    + '<path d="' + front + '" fill="url(#' + id + 'h)" opacity="' + (k.glass ? ".5" : ".8") + '"/>'
+    + '<path d="' + front + '" fill="none" stroke="#fff" stroke-opacity="' + (k.glass ? ".34" : ".55") + '" stroke-width="1.3"/>'
+    + '<path d="M40 140 L160 140 M40 146 L160 146" stroke="#fff" stroke-opacity=".16" stroke-width="1.2" stroke-linecap="round"/>' + mark + '</svg>';
   const wrap = h("span", {class:"fd fd-" + kind, "aria-hidden":"true"}); wrap.innerHTML = svg; return wrap;
 }
 function folderTile(o){
-  const b = h("button", {type:"button", class:"fdt", "data-folder":o.name, onclick:o.onclick}, h("span", {class:"fdt-art"}, folderArt(o.kind || folderKindOf(o.name)), o.badge ? h("span", {class:"fd-badge", text:o.badge}) : null), h("b", {text:o.name}), h("span", {class:"fdt-m", text:o.meta || ""}));
+  const b = h("button", {type:"button", class:"fdt", "data-folder":o.name, onclick:o.onclick}, h("span", {class:"fdt-art"}, folderArt(o.kind || folderKindOf(o.name))), h("b", {text:o.name}), h("span", {class:"fdt-m", text:o.meta || ""}));
   return b;
 }
 /* Home: the creator's folders, and the things made in the app that behave like folders (scripts, photos, finished videos). */
