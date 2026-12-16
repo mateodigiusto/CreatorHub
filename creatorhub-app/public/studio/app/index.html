@@ -2126,6 +2126,13 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .cc-tag{flex:none;font-size:12px;padding:4px 10px;border-radius:99px;color:#F0A58C;border:1px solid rgba(217,119,87,.45)}
 .cc-card details summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
 .cc-card details[open] summary{margin-bottom:8px}
+
+.ap-card{max-width:880px;margin:18px auto 0;width:100%}
+.ap-head{display:flex;gap:14px;align-items:center}
+.ap-head b{display:block;font-weight:600}
+.ap-grid{display:grid;grid-template-columns:auto 1fr 1fr;gap:12px;align-items:end}
+.ap-grid label{display:grid;gap:6px}
+@media (max-width:640px){.ap-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2146,7 +2153,7 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 /* ---- 00-core.js ---- */
 /* ===================== Core: vocabulary, state, helpers ===================== */
 const FEATURES = {posts:false};
-const VIEWS = ["connectors","home","brain","performance","editor","tracker","library","scripts","photos","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
+const VIEWS = ["connectors","home","brain","performance","editor","finals","tracker","library","scripts","photos","stories","carousels","competitors","reports","academy","help","settings"]; /* Posts (carousels and story sequences) is its own screen now; the older autopilot hooks stay behind FEATURES.posts. */
 const VIEW_META = {
   connectors:{label:"Connectors", icon:"plug", hint:"Instagram, the AI and Claude Code"},
   home:{label:"Home", icon:"home", hint:"Today at a glance"},
@@ -2156,6 +2163,7 @@ const VIEW_META = {
   stories:{label:"Story sequencing", icon:"phone", hint:"Story frames, written and designed"},
   carousels:{label:"Carousel maker", icon:"layers", hint:"Carousels, written and designed"},
   editor:{label:"Auto Editor", icon:"film", hint:"Auto-edit your videos"},
+  finals:{label:"Finals", icon:"play", hint:"Your finished videos"},
   scripts:{label:"Scriptwriter", icon:"pen", hint:"Scripts with hook options"},
   tracker:{label:"Planner", icon:"columns", hint:"What to make and when"},
   library:{label:"Library", icon:"folder", hint:"Footage, clips, music and docs"},
@@ -2165,7 +2173,7 @@ const VIEW_META = {
   help:{label:"Ask AI", icon:"message", hint:"Questions about your footage, your edits or the app"},
   settings:{label:"Settings", icon:"settings", hint:"Profile, style, connections"},
 };
-const NAV_GROUPS = [["", ["home","connectors","editor"]], ["Make", ["scripts","carousels","stories"]], ["Plan", ["tracker","library"]], ["Grow", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
+const NAV_GROUPS = [["", ["home","connectors","editor","finals"]], ["Make", ["scripts","carousels","stories"]], ["Plan", ["tracker","library"]], ["Grow", ["performance","competitors","reports"]], ["You", ["brain","academy","help"]]];
 const STAGES = [
   {id:"idea", label:"Idea", v:"--s-idea"},
   {id:"script", label:"Scripting", v:"--s-script"},
@@ -3515,7 +3523,7 @@ function navCounts(){
   const items = listCol("items"); const open = items.filter(i => i.stage !== "posted").length; const late = items.filter(isOverdue).length;
   const tasks = listCol("tasks").filter(t => !t.done && t.due && t.due <= todayStr()).length;
   const ready = listCol("queue").filter(q => q.status === "ready" && q.date && q.date >= todayStr()).length;
-  return {tracker:{n:open, hot:late > 0}, editor:{n:S.col.projects.size}, scripts:{n:S.col.scripts.size}, posts:{n:ready}, competitors:{n:S.col.competitors.size}, performance:{n:S.col.posts.size}, academy:{n:S.shared.academy.size}, home:{n:tasks, badge:tasks > 0}};
+  return {tracker:{n:open, hot:late > 0}, editor:{n:S.col.projects.size}, finals:{n:finals().length}, scripts:{n:S.col.scripts.size}, posts:{n:ready}, competitors:{n:S.col.competitors.size}, performance:{n:S.col.posts.size}, academy:{n:S.shared.academy.size}, home:{n:tasks, badge:tasks > 0}};
 }
 function viewSub(v){ return v === "editor" ? {project:null} : v === "posts" ? {post:null} : v === "competitors" ? {competitor:null} : v === "academy" ? {course:null, lesson:null} : {}; }
 function renderRail(){
@@ -3788,7 +3796,7 @@ function obDraw(fresh){
   else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in the Library.";
     body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")];
     next = () => { const u = String(d.docLink || "").trim(); if (u && !/^https?:\/\//.test(u)){ OB.err = "Links start with https://. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
-  else if (key === "refer"){ q = "Refer a friend, save 20% every month"; sub = "Each creator who joins through your link takes 20% off your own monthly payment. It is counted for you: two friends is 40%, five and your plan is free.";
+  else if (key === "refer"){ q = refEarn() ? "Refer a creator, earn 20%" : "Refer a friend, save 20% every month"; sub = refEarn() ? "Share your link. For every creator who joins through it, you are paid 20% of what they pay, every month they stay." : "Each creator who joins through your link takes 20% off your own monthly payment. It is counted for you: two friends is 40%, five and your plan is free.";
     body = [referMeter(REF.data), REF.data ? copyBox("ob-ref", "Your link", REF.data.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Making your link…"})];
     if (!REF.data && !REF.busy && !REF.err) refLoad().then(() => obDraw(true));
     nextLabel = "Start editing"; }
@@ -4042,7 +4050,7 @@ Views.home = {
       h("div", {class:"head"}, h("div", null, h("h1", {text:greeting() + (firstName() ? ", " + firstName() : "")}), h("div", {class:"sub"}, h("span", {text:fmtD(t, {weekday:"long", day:"numeric", month:"long"})}), late.length ? h("span", {class:"late"}, h("b", {text:String(late.length)}), " overdue") : null))),
       next ? h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Next step"}), h("h2", {text:next.title}), h("p", {class:"meta", style:"margin:0", text:next.text})), btn("Do it", {class:"btn primary lg", onclick:next.go}, "arrowR"))
         : h("div", {class:"card hm-next", id:"hm-next"}, h("div", {style:"flex:1;min-width:0"}, h("span", {class:"eyebrow", text:"Today"}), h("h2", {text:todays.length ? todays.length + " thing" + (todays.length === 1 ? "" : "s") + " to do today" : "You are set up. Make something."}), h("p", {class:"meta", style:"margin:0", text:latestProject ? "Last edit: " + (latestProject.name || "Untitled") + "." : "Start with an edit, a script or a carousel."})), btn(todays.length ? "Open the planner" : "New edit", {class:"btn primary lg", onclick:() => todays.length ? go("tracker") : go("editor", {project:null})}, "arrowR")),
-      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:"\u221220%"}), h("span", {class:"grow"}, h("b", {text:"for every creator you bring"}), h("span", {class:"meta", text:"Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
+      S.profile ? h("button", {type:"button", class:"card hm-refer", id:"hm-refer", onclick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, h("span", {class:"hm-refer-n", text:refEarn() ? "20%" : "\u221220%"}), h("span", {class:"grow"}, h("b", {text:refEarn() ? "Earn 20% of every creator you bring" : "for every creator you bring"}), h("span", {class:"meta", text:refEarn() ? "Share your link. They book a call, and you are paid 20% of what each one pays, every month they stay." : "Each person who joins through your link takes 20% off your own plan, every month. Five people and it is free."})), h("span", {class:"btn sm", text:"Get my link"})) : null,
       h("div", {class:"hm-makes"}, make("Edit a video", "Add clips, say what you want, run it.", "film", () => go("editor", {project:null})), make("Write a script", "Three hooks, the beats, the caption.", "pen", () => go("scripts")), make("Make a carousel", "Written and designed, ready to post.", "layers", () => go("carousels"))),
       h("div", {class:"row4 hm-stats"},
         h("button", {type:"button", class:"stat", onclick:() => go("performance")}, h("span", {class:"l"}, icon("eye"), "Views, last 30 days"), h("span", {class:"v", text:n30 ? compact(cur) : "—"}), deltaPill(cur, prev, " vs previous 30")),
@@ -4303,10 +4311,56 @@ Views.editor = {
       BRAIN.pending ? h("div", {class:"banner", id:"ed-pending"}, icon("clock"), h("span", {class:"grow", text:"Your account is waiting for approval. You can look around and set things up; editing starts as soon as it is approved."})) : null,
       EDJ.expanded ? pageHead("Auto Editor", "") : null,
       EDJ.expanded ? null : composer(), EDJ.expanded ? null : editorGate(),
-      finalsSection(), EDJ.expanded ? editorGate() : null, h("div", {id:"ed-list", class:"stack"}, ...editsList()), EDJ.expanded ? composer() : null);
+      EDJ.expanded ? null : autopilotCard(), EDJ.expanded ? editorGate() : null, h("div", {id:"ed-list", class:"stack"}, ...editsList()), EDJ.expanded ? composer() : null);
     if (S.ui.project){ const el = root.querySelector('[data-edit="' + S.ui.project + '"]'); S.ui.project = null; if (el) setTimeout(() => el.scrollIntoView({block:"center"}), 60); }
   }
 };
+/* Finals have their own page: every finished video, playing in place, with approve and ask-for-changes. */
+Views.finals = {
+  crumb(){ return ""; },
+  mount(root){ this.update(root); syncEdits(); },
+  update(root){
+    const sec = finalsSection(); const busy = edits().filter(editOpen).length;
+    root.replaceChildren(pageHead("Finals", "Every finished video lands here. Watch it, approve it, or ask for changes.", [btn("New edit", {class:"btn primary", onclick:() => go("editor")}, "plus")]),
+      busy ? h("div", {class:"banner", id:"fin-busy"}, h("span", {class:"spin"}), h("span", {class:"grow", text:busy === 1 ? "One video is being edited now." : busy + " videos are being edited now."}), btn("See it", {class:"btn sm", onclick:() => go("editor")})) : null,
+      sec || h("div", {class:"blank-cta", id:"fin-none"}, h("h2", {text:"Nothing finished yet"}), h("p", {text:"Start an edit in the Auto Editor, or turn on Autopilot and let it make them for you."}), h("div", {class:"toolbar", style:"justify-content:center"}, btn("Open the Auto Editor", {class:"btn primary", onclick:() => go("editor")}, "film"))));
+  }
+};
+/* Autopilot: a set number of videos every day, made from the Footage folder without anyone pressing Run.
+   The setting lives on the profile; the server hands the editor the next video whenever it has nothing to do. */
+const AP = {open:false, busy:false, err:"", perDay:null, styleId:null, format:null};
+function autopilot(){ const a = S.profile && S.profile.autopilot; return a && typeof a === "object" ? a : {on:false, perDay:3, styleId:"", format:"9:16"}; }
+async function autopilotSave(on){
+  if (AP.busy) return; const cur = autopilot(); const perDay = Math.max(1, Math.min(20, Number(AP.perDay != null ? AP.perDay : cur.perDay) || 3)); const styleId = AP.styleId != null ? AP.styleId : cur.styleId; const format = AP.format || cur.format || "9:16";
+  if (on && !styleId){ AP.err = "Choose the style the videos should be made in."; render(); return; }
+  if (on && !codeSeen()){ AP.err = "Install the editor on your computer first. Autopilot runs there."; render(); return; }
+  AP.busy = true; AP.err = ""; render();
+  try {
+    const st = styleById(styleId); const d = {...newDraft(), styleId, format, brief:"", sources:[], insp:[], shots:[]};
+    setProfile({autopilot:{on:!!on, perDay, styleId, styleName:st.name, style:stylePayload(styleId), format, effort:effortId(S.profile && S.profile.effort), engine:defaultEngine(), brief:on ? buildBrief(d) : "", profile:on ? (profileBlock() + await brandFilesBlock()).slice(0, 12000) : "", since:new Date().toISOString()}});
+    AP.open = false; AP.perDay = AP.styleId = AP.format = null; toast(on ? "Autopilot is on: " + perDay + (perDay === 1 ? " video" : " videos") + " a day" : "Autopilot is off");
+  } catch (e){ AP.err = "That could not be saved. Try again."; }
+  finally { AP.busy = false; render(); }
+}
+function autopilotCard(){
+  if (!S.profile) return null;
+  const a = autopilot(); const perDay = AP.perDay != null ? AP.perDay : (a.perDay || 3); const styleId = AP.styleId != null ? AP.styleId : (a.styleId || ""); const format = AP.format || a.format || "9:16";
+  const today = edits().filter(p => p.auto && String(p.createdAt || "").slice(0, 10) === new Date().toISOString().slice(0, 10)); const made = today.filter(p => p.status === "done").length;
+  const head = h("div", {class:"ap-head"}, h("span", {class:"tile"}, icon("refresh")),
+    h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Autopilot"}), h("div", {class:"meta", id:"ap-state", text:a.on ? perDay + (perDay === 1 ? " video" : " videos") + " a day in " + styleById(a.styleId).name + ". Today: " + made + " of " + a.perDay + " finished." : "Have a set number of videos made every day from your Footage folder, without pressing Run."})),
+    a.on ? h("span", {class:"pill good", id:"ap-on"}, icon("check"), "On") : null,
+    btn(AP.open ? "Close" : a.on ? "Change" : "Set up", {class:"btn sm" + (a.on || AP.open ? "" : " primary"), id:"ap-open", onclick:() => { AP.open = !AP.open; AP.err = ""; render(); }}));
+  if (!AP.open) return h("section", {class:"card ap-card", id:"autopilot"}, head);
+  const sel = h("select", {id:"ap-style", class:"in", "aria-label":"Style", onchange:e => { AP.styleId = e.target.value; }}, h("option", {value:"", text:"Choose a style"}), customStyles().map(c => h("option", {value:c.id, text:styleFrom(c).name})), EDITING_STYLES.map(st => h("option", {value:st.id, text:st.name}))); sel.value = styleId;
+  const shape = h("select", {id:"ap-shape", class:"in", "aria-label":"Shape", onchange:e => { AP.format = e.target.value; }}, FORMATS.map(([v, l]) => h("option", {value:v, text:l}))); shape.value = format;
+  const num = h("input", {id:"ap-n", class:"in", type:"number", min:"1", max:"20", step:"1", value:String(perDay), "aria-label":"Videos a day", style:"width:90px", oninput:e => { AP.perDay = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1))); }});
+  return h("section", {class:"card ap-card stack-s", id:"autopilot"}, head,
+    h("div", {class:"ap-grid"}, h("label", null, h("span", {class:"meta", text:"Videos a day"}), num), h("label", null, h("span", {class:"meta", text:"Style"}), sel), h("label", null, h("span", {class:"meta", text:"Shape"}), shape)),
+    h("p", {class:"meta", style:"margin:0", text:"Each day it takes the next unedited videos from your TheCreatorHub folder (Movies, Footage), oldest first, and edits them one at a time while your computer is on. Finished videos land in Finals. It stops for the day when the folder has nothing new. Every video counts against your monthly allowance."}),
+    AP.err ? h("p", {class:"err", id:"ap-err", style:"margin:0", text:AP.err}) : null,
+    h("div", {class:"toolbar"}, btn(AP.busy ? "Saving…" : a.on ? "Save" : "Turn on Autopilot", {class:"btn primary", id:"ap-save", disabled:AP.busy, onclick:() => autopilotSave(true)}, "check"), a.on ? btn("Turn off", {class:"btn ghost", id:"ap-off", disabled:AP.busy, onclick:() => autopilotSave(false)}) : null,
+      finals().length ? btn("Finals (" + finals().length + ")", {class:"btn ghost", onclick:() => go("finals")}, "play") : null));
+}
 function editorGate(){
   const st = S.claude.status;
   if (st === "soon") return h("div", {class:"banner", id:"ed-soon"}, icon("info"), h("span", {class:"grow", text:"The AI editor is being switched on. Set up your edit now; the Run button turns on by itself."}));
@@ -4589,7 +4643,9 @@ async function syncEdits(){
   try {
     const jobs = (await brainPost("job_list")).jobs || []; EDJ.loadedAt = Date.now();
     for (const j of jobs){
-      if (j.kind !== "edit") continue; const p = getDoc("projects", j.id); if (!p) continue;
+      if (j.kind !== "edit") continue; let p = getDoc("projects", j.id);
+      if (!p && j.payload && j.payload.auto === true){ const pl = j.payload; upsert("projects", j.id, {jobId:j.id, auto:true, where:"", name:j.title || "Autopilot", brief:"", styleId:pl.styleId || "", styleName:pl.styleName || "", engine:pl.engine || "", effort:pl.effort || "", format:pl.format || "9:16", folder:"~/Movies/TheCreatorHub/Footage", sources:[], status:j.status, progress:j.progress || "", summary:"", output:"", workFolder:"", createdAt:j.createdAt || new Date().toISOString()}); p = getDoc("projects", j.id); }
+      if (!p) continue;
       const r = j.result || {}; const next = {status:j.status, progress:j.progress || "", summary:r.summary || "", output:r.output || "", workFolder:r.workFolder || "", reason:r.reason || "", cloudPath:r.cloudPath || ""};
       if (r.timeline && r.timeline.tracks && !p.timeline) next.timeline = r.timeline;
       if (Object.keys(next).some(k => (p[k] || "") !== next[k])){ upsert("projects", j.id, next); if (j.status === "done" && p.status !== "done") toast("“" + (p.name || "Your edit") + "” is ready"); }
@@ -7052,11 +7108,18 @@ const REF = {data:null, busy:false, err:""};
 async function refLoad(){ return refLoad1(); }
 async function refLoad1(){
   if (REF.busy || !signedIn()) return; REF.busy = true; REF.err = "";
-  try { REF.data = await brainPost("ref_info", {}); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
+  try { REF.data = await brainPost("ref_info", {}); setPref("refEarn", REF.data.mode === "earn"); } catch (e){ REF.err = claudeCopy(e) || "Your link could not be loaded. Try again."; }
   finally { REF.busy = false; scheduleRender(); }
 }
 /* Steps from full price to free, filled as people join. */
+function refEarn(){ if (!REF.data && !REF.busy && !REF.err && signedIn()) refLoad(); return REF.data ? REF.data.mode === "earn" : pref("refEarn", false) === true; }
 function referMeter(r){
+  if (r && r.mode === "earn") return h("div", {class:"rf-meter", role:"img", "aria-label":"You earn " + (r.percent || 20) + " percent"},
+    h("div", {class:"rf-big"}, h("b", {text:(r.percent || 20) + "%"}), h("span", {text:"of what every creator you bring pays, paid to you"})),
+    h("div", {class:"rf-ends"}, h("span", {text:r.joined === 1 ? "1 creator joined through your link" : (r.joined || 0) + " creators joined through your link"}), h("span", {text:"Every month they stay"})));
+  return referMeterSave(r);
+}
+function referMeterSave(r){
   const pct = (r && r.percent) || 20, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, steps = Math.max(1, Math.round(max / pct)), on = Math.min(steps, Math.round(off / pct));
   return h("div", {class:"rf-meter", role:"img", "aria-label":off + " percent off so far"},
     h("div", {class:"rf-big"}, h("b", {text:"\u2212" + (off || pct) + "%"}), h("span", {text:off ? "off your plan right now" : "off your plan for every creator you bring"})),
@@ -7068,7 +7131,7 @@ function referSection(){
   const pct = (r && r.percent) || 20, max = (r && r.max) || 100, off = r ? Number(r.off) || 0 : 0, left = r ? Math.max(0, Math.ceil((max - off) / pct)) : 0;
   return h("div", {class:"card stack", style:"gap:16px", id:"refer-card"},
     referMeter(r),
-    h("p", {class:"prose", style:"margin:0", text:"Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
+    h("p", {class:"prose", style:"margin:0", text:r && r.mode === "earn" ? "Share your link. It opens TheCreatorHub, where they can look around and book a call. For every creator who joins through it, you are paid " + pct + "% of what they pay, for as long as they stay. It is counted for you." : "Share your link. Every creator who joins through it takes " + pct + "% off your own monthly payment, counted for you" + (max >= 100 ? ", until your plan is free." : ", up to " + max + "%.") + (r && left && off ? " " + left + " more to go." : "")}),
     r ? copyBox("ref", "Your link", r.link) : h("p", {class:"meta", style:"margin:0", text:REF.err || "Loading your link…"}),
     r ? h("div", {class:"toolbar"}, h("span", {class:"meta grow", id:"refer-n", text:r.joined === 1 ? "1 creator has joined through your link." : r.joined + " creators have joined through your link."}),
       navigator.share ? btn("Share", {class:"btn sm primary", onclick:() => { navigator.share({title:"TheCreatorHub", text:"The app I use to plan, script and edit my content:", url:r.link}).catch(() => {}); }}, "send") : null,
