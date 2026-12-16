@@ -120,7 +120,7 @@ launchctl bootstrap "gui/$(id -u)" "$PL"
 
 # One folder for everything, so nobody has to say where things are.
 HOMEDIR="$HOME/Movies/TheCreatorHub"
-mkdir -p "$HOMEDIR/Footage" "$HOMEDIR/B-roll" "$HOMEDIR/Photos" "$HOMEDIR/Music" "$HOMEDIR/Brand" "$HOMEDIR/Research" "$HOMEDIR/Docs" "$HOMEDIR/Finals"
+mkdir -p "$HOMEDIR/Footage" "$HOMEDIR/B-roll" "$HOMEDIR/Photos" "$HOMEDIR/Music" "$HOMEDIR/Sound effects" "$HOMEDIR/Brand" "$HOMEDIR/Research" "$HOMEDIR/Docs" "$HOMEDIR/Finals"
 if [ ! -f "$HOMEDIR/Read me.txt" ]; then cat > "$HOMEDIR/Read me.txt" <<'TXT'
 This is your TheCreatorHub folder. The editor looks here first.
 
@@ -128,6 +128,7 @@ Footage   the videos you want edited
 B-roll    extra clips to cut in
 Photos    photos for carousels, stories and cutaways
 Music     tracks you are allowed to use
+Sound effects  whooshes, pops, hits: anything the edit may use
 Brand     your logos and fonts
 Research  videos you want yours to look like
 Docs      scripts, offers, brand notes

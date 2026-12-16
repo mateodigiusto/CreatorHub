@@ -2212,7 +2212,7 @@ const VIEW_META = {
   finals:{label:"Finals", icon:"play", hint:"Your finished videos"},
   scripts:{label:"Scriptwriter", icon:"pen", hint:"Scripts with hook options"},
   tracker:{label:"Planner", icon:"columns", hint:"What to make and when"},
-  library:{label:"Library", icon:"folder", hint:"Footage, clips, music and docs"},
+  library:{label:"Assets", icon:"folder", hint:"Footage, clips, music and docs"},
   competitors:{label:"Competitors", icon:"users", hint:"What works for others"},
   reports:{label:"Reports", icon:"file", hint:"Your numbers and competitors, to save or send"},
   academy:{label:"Academy", icon:"book", hint:"Courses on using all of this"},
@@ -3839,7 +3839,7 @@ function obDraw(fresh){
     body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
       OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
     nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
-  else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in the Library.";
+  else if (key === "docs"){ q = "Do you have a brand or sales document?"; sub = "An offer page, a sales script, a brand guide. Paste its link and the AI reads from it. If you have none, skip this and add one later in Assets.";
     body = [input("ob-doc", "docLink", "https://… a Google Doc, Notion page or website")];
     next = () => { const u = String(d.docLink || "").trim(); if (u && !/^https?:\/\//.test(u)){ OB.err = "Links start with https://. Fix it or leave it empty."; obDraw(true); return; } obGo(1); }; }
   else if (key === "refer"){ q = refEarn() ? "Refer a creator, earn 20%" : "Refer a friend, save 20% every month"; sub = refEarn() ? "Share your link. For every creator who joins through it, you are paid 20% of what they pay, every month they stay." : "Each creator who joins through your link takes 20% off your own monthly payment. It is counted for you: two friends is 40%, five and your plan is free.";
@@ -6587,7 +6587,7 @@ function libLink(url, label){ url = String(url || ""); return /^https?:\/\//.tes
 function libRow(label, value){ value = value == null ? "" : String(value).trim(); return value && value !== "—" ? h("div", {class:"lb-kv"}, h("span", {class:"k", text:label}), h("span", {class:"v", text:value})) : null; }
 function libFilters(list, field, label){
   const vals = [...new Set(list.map(a => String(a[field] || "")).filter(Boolean))].sort();
-  const q = h("input", {class:"ctl search", type:"search", placeholder:"Search", "aria-label":"Search the library", value:LB.q, oninput:e => { LB.q = e.target.value; render(); const el = $("#lb-q"); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, id:"lb-q"});
+  const q = h("input", {class:"ctl search", type:"search", placeholder:"Search", "aria-label":"Search Assets", value:LB.q, oninput:e => { LB.q = e.target.value; render(); const el = $("#lb-q"); if (el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, id:"lb-q"});
   const sel = vals.length > 1 ? h("select", {class:"ctl", "aria-label":label, onchange:e => { LB.cat = e.target.value; render(); }}, opt("", "All " + label.toLowerCase()), vals.map(v => opt(v, v))) : null;
   if (sel) sel.value = vals.includes(LB.cat) ? LB.cat : "";
   return h("div", {class:"toolbar lb-filters"}, q, sel);
@@ -6602,10 +6602,10 @@ Views.library = {
     const all = listCol("assets"); const tab = S.ui.libTab;
     if (S.ui.libTab === "photos"){ S.ui.libTab = "footage"; go("photos"); return; }
     const kit = brandKit(); const count = k => k === "photos" ? listCol("photos").length : k === "brand" ? kit.colors.length + kit.fonts.length + kit.logos.length : k === "reels" ? all.filter(a => a.kind === "reel").length + researchReels().length : all.filter(a => a.kind === LIB_KIND[k]).length;
-    const head = pageHead("Library", "Everything your content is made from: footage, photos, music, research, documents and your brand kit. Every edit, script and post starts from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
+    const head = pageHead("Assets", "Everything your content is made from: footage, photos, music, research, documents and your brand kit. Every edit, script and post starts from here.", tab === "brand" ? null : [btn("Add", {class:"btn", onclick:() => libEdit(null, LIB_KIND[tab] || "footage")}, "plus")]);
     const tabs = h("div", {class:"tabs", role:"tablist"}, LIB_TABS.map(([id, l]) => h("button", {type:"button", role:"tab", "aria-selected":String(tab === id), onclick:() => { if (S.ui.libTab !== id){ S.ui.libTab = id; LB.q = ""; LB.cat = ""; LB.status = ""; } render(); }}, l, h("span", {class:"muted", style:"margin-left:6px;font-size:12px", text:String(count(id))}))));
     if (!all.length && tab !== "brand" && tab !== "reels" && tab !== "footage"){
-      root.replaceChildren(head, tabs, emptyState("Your library is empty", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
+      root.replaceChildren(head, tabs, emptyState("Nothing in Assets yet", "Footage, clip ideas from long videos, music and the documents behind your brand all go here, so you and your team work from one list.", [btn("Add the first item", {class:"btn primary", onclick:() => libEdit(null, "footage")}, "plus")],
         [["Footage", "B-roll and raw takes, described so they are easy to find."], ["Clips", "Moments from long videos worth posting, with a status."], ["Music and docs", "Tracks you use, briefs and brand documents."]]));
       return;
     }
@@ -6641,8 +6641,8 @@ async function driveSync(link, quiet){
     const folders = footageFolders().filter(y => !y.home); const mine = folders.find(y => y.where === link);
     setProfile({footageFolders:(mine ? folders.map(y => y === mine ? {...y, syncedAt:new Date().toISOString(), drive:true} : y) : [...folders, {id:uid("ff"), name:"My Drive folder", where:link, drive:true, syncedAt:new Date().toISOString()}]).slice(0, 12)});
     const parts = [[n.footage, "clip or photo", "clips and photos"], [n.reel, "reference video", "reference videos"], [n.music, "track", "tracks"], [n.doc, "document", "documents"]].filter(p => p[0]).map(p => p[0] + " " + (p[0] === 1 ? p[1] : p[2]));
-    DRV.msg = parts.length ? "Found " + parts.join(", ") + " in " + ((r.folders || 0) + 1) + " folder" + (r.folders ? "s" : "") + ". " + (added ? added + " new in your Library." : "Your Library was already up to date.") + (r.more ? " The folder is very large, so only the first 600 files were read." : "") : "The folder was read, but there were no videos, photos, audio or documents in it.";
-    if (!quiet) toast(added ? added + " added to your Library" : "Library is up to date");
+    DRV.msg = parts.length ? "Found " + parts.join(", ") + " in " + ((r.folders || 0) + 1) + " folder" + (r.folders ? "s" : "") + ". " + (added ? added + " new in your Assets." : "Your Assets were already up to date.") + (r.more ? " The folder is very large, so only the first 600 files were read." : "") : "The folder was read, but there were no videos, photos, audio or documents in it.";
+    if (!quiet) toast(added ? added + " added to Assets" : "Assets are up to date");
   } catch (e){ DRV.msg = ""; DRV.err = (e && e.message) || claudeCopy(e) || "Your folder could not be read. Try again in a minute."; }
   finally { DRV.busy = false; render(); }
 }
@@ -6666,10 +6666,10 @@ function storageCard(){
   const linked = footageFolders().filter(x => x.drive); const inp = h("input", {id:"cx-drive-in", class:"in", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"});
   inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); driveSync(inp.value); } });
   return h("div", {class:"card stack-s", id:"cx-drive"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile"}, icon("folder")),
-      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Your storage"}), h("div", {class:"meta", text:linked.length ? "Your Drive folder is laid out in the Library: footage, photos, research, music and documents, each in its place." : "Paste the link to the Google Drive folder your content lives in. It reads the folder and every subfolder, and lays it all out in your Library."})),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Your storage"}), h("div", {class:"meta", text:linked.length ? "Your Drive folder is laid out in Assets: footage, photos, research, music and documents, each in its place." : "Paste the link to the Google Drive folder your content lives in. It reads the folder and every subfolder, and lays it all out in Assets."})),
       linked.length ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
     linked.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:(x.syncedAt ? "Read " + ago(x.syncedAt) + " · " : "") + x.where})),
-      btn(DRV.busy ? "Reading…" : "Read again", {class:"btn sm", disabled:DRV.busy, onclick:() => driveSync(x.where)}, "refresh"), btn("Open the Library", {class:"btn sm ghost", onclick:() => { S.ui.libTab = "footage"; go("library"); }}))),
+      btn(DRV.busy ? "Reading…" : "Read again", {class:"btn sm", disabled:DRV.busy, onclick:() => driveSync(x.where)}, "refresh"), btn("Open Assets", {class:"btn sm ghost", onclick:() => { S.ui.libTab = "footage"; go("library"); }}))),
     linked.length ? null : h("div", {class:"toolbar"}, h("div", {class:"grow"}, inp), btn(DRV.busy ? "Reading…" : "Read my folder", {class:"btn sm primary", id:"cx-drive-go", disabled:DRV.busy, onclick:() => driveSync(inp.value)}, "folder")),
     DRV.msg ? h("p", {class:"meta", id:"cx-drive-msg", style:"margin:0", text:DRV.msg}) : null, DRV.err ? h("p", {class:"err", id:"cx-drive-err", style:"margin:0", text:DRV.err}) : null,
     h("p", {class:"meta", style:"margin:0", text:"The folder must be shared with “Anyone with the link”. Only names, sizes and links are read; no file is copied. Frame.io is not connected yet."}));
@@ -6859,8 +6859,8 @@ function libEdit(id, kind){
   const u = h("input", {id:"lb-url", class:"in", value:a.url || "", placeholder:"https://…"});
   const tx = h("textarea", {id:"lb-text", class:"in", rows:"8", placeholder:"Notes, a description, or the whole document"}); tx.value = a.kind === "doc" ? a.text || "" : a.description || "";
   const err = h("span", {class:"err grow"});
-  openModal({title:id ? "Edit" : "Add to the library", body:h("div", {class:"modal-b stack-s"}, h("div", {class:"row2"}, fld("Kind", k, "lb-kind"), fld("Title", t, "lb-title")), fld("Link (optional)", u, "lb-url"), fld(a.kind === "doc" ? "Text" : "Description", tx, "lb-text")),
-    actions:[err, id ? btn("Delete", {class:"btn ghost danger", onclick:() => confirmModal("Delete this?", "“" + (a.title || "This item") + "” is removed from the library for everyone on this account.", "Delete", () => { remove("assets", id); closeAllLayers(); toast("Deleted"); })}, "trash") : null,
+  openModal({title:id ? "Edit" : "Add to Assets", body:h("div", {class:"modal-b stack-s"}, h("div", {class:"row2"}, fld("Kind", k, "lb-kind"), fld("Title", t, "lb-title")), fld("Link (optional)", u, "lb-url"), fld(a.kind === "doc" ? "Text" : "Description", tx, "lb-text")),
+    actions:[err, id ? btn("Delete", {class:"btn ghost danger", onclick:() => confirmModal("Delete this?", "“" + (a.title || "This item") + "” is removed from Assets for everyone on this account.", "Delete", () => { remove("assets", id); closeAllLayers(); toast("Deleted"); })}, "trash") : null,
       btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Save", {class:"btn primary", onclick:() => {
         const title = t.value.trim(); if (!title){ err.textContent = "Give it a title."; return; }
         const url = u.value.trim(); if (url && !/^https?:\/\//.test(url)){ err.textContent = "Links start with https://"; return; }
