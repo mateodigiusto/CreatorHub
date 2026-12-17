@@ -25,6 +25,16 @@ fi
 # An editing engine that is already here is brought up to date: the newest models need a recent one.
 if command -v claude >/dev/null 2>&1; then say "Checking the editing engine is up to date..."; claude update >/dev/null 2>&1 || true; fi
 if ! command -v claude >/dev/null 2>&1; then say "The editing engine did not install. Send this window's text to the TheCreatorHub team."; exit 1; fi
+# Edits run on your own Claude subscription when this Mac is signed in to Claude. Signing in happens in your browser, on Claude's own page.
+signed() { env -u ANTHROPIC_BASE_URL -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_API_KEY claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; }
+if signed; then say "This Mac is signed in to Claude: your edits run on your Claude subscription."
+elif [ -r /dev/tty ]; then
+  say "Do you have a Claude subscription (Pro or Max)? Then your edits can run on it."
+  printf 'Press Enter to sign in to Claude in your browser, or type s and Enter to skip: '
+  ans=""; read -r ans < /dev/tty || ans="s"
+  if [ "$ans" != "s" ] && [ "$ans" != "S" ]; then claude auth login --claudeai < /dev/tty || true; fi
+  if signed; then say "Signed in. Your edits run on your Claude subscription."; else say "Not signed in to Claude. Edits use the allowance on your TheCreatorHub key. To switch later, run:  claude auth login"; fi
+fi
 
 cat > "$DIR/mcp.json" <<JSON
 {"mcpServers":{"creatorhub":{"type":"http","url":"$URL/mcp","headers":{"Authorization":"Bearer $KEY"}}}}
@@ -146,9 +156,11 @@ cat > "$DIR/editor.sh" <<'SH'
 DIR="$HOME/.creatorhub"; KEY="$(cat "$DIR/key")"
 URL="https://knlkkdabdhficbzxtffb.supabase.co/functions/v1/studio"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-# The AI is reached through TheCreatorHub, on TheCreatorHub's account. No Claude login or API key is needed here.
-export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1
-unset ANTHROPIC_API_KEY
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1
+unset ANTHROPIC_API_KEY ANTHROPIC_BASE_URL ANTHROPIC_AUTH_TOKEN
+# Whose Claude an edit runs on. Signed in to Claude on this Mac (claude auth login): your own subscription, and nothing is charged
+# to TheCreatorHub. Not signed in: the AI is reached through TheCreatorHub, on the allowance of your key.
+signed() { claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; }
 # Beside the editor, a small watcher tells the app what is in your TheCreatorHub folder and opens the folder window when you ask for it there.
 if [ -f "$DIR/files.pl" ]; then perl "$DIR/files.pl" "$URL" "$KEY" >> "$DIR/files.log" 2>&1 & FILES_PID=$!; trap 'kill $FILES_PID 2>/dev/null' EXIT; fi
 ask() { curl -sS -m 40 -X POST "$URL/" -H 'content-type: application/json' -H "x-studio-code: $KEY" -d "$1"; }
@@ -164,8 +176,10 @@ while true; do
       skip=3; [ -n "$model" ] && skip=5; [ -n "$model" ] || model="claude-sonnet-5-5"
       eff=""; [ -n "$effort" ] && claude --help 2>/dev/null | grep -q -- "--effort" && eff="--effort $effort"
       work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub OS"; mkdir -p "$work"
-      echo "$(date '+%F %T') start $id in $work with $model $effort" >> "$DIR/editor.log"
-      ( cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
+      if signed; then own=1; note="Editing on your Claude subscription"; else own=0; note="Editing on your TheCreatorHub allowance"; fi
+      echo "$(date '+%F %T') start $id in $work with $model $effort own=$own" >> "$DIR/editor.log"
+      ask "{\"skill\":\"helper_log\",\"vars\":{\"id\":\"$id\",\"events\":[{\"k\":\"stage\",\"t\":\"$note\",\"at\":$(date +%s)}]}}" >/dev/null 2>&1
+      ( [ "$own" = 1 ] || export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY"; cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
