@@ -2288,6 +2288,27 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .pi-shot button{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;font-size:15px}
 .pi-add{cursor:pointer;width:88px;height:110px;border-radius:12px;border:1px dashed var(--line-2);display:grid;place-content:center;justify-items:center;gap:6px;font-size:12px;color:var(--ink-2);text-align:center}
 .pi-add:focus-within,.pi-shot button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.pw-ex{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
+.pw-styles.tall .pw-ex{aspect-ratio:9/16}
+
+.pw-stages{display:grid;gap:16px;justify-items:start;width:100%;max-width:520px;margin:10px auto}
+.pw-stages ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:100%}
+.pw-stages li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:var(--ink-3)}
+.pw-stages li.done{color:var(--ink-2)}.pw-stages li.now{color:var(--ink);font-weight:600}
+.pw-stages li i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line-2);flex:none}
+.pw-stages li .i{width:16px;height:16px;color:#30D158;flex:none}
+.pe-scroll{display:grid;gap:22px;justify-items:center;padding:6px 0 30px}
+.pe-frame{position:relative;width:min(100%,470px)}
+.pe-scroll.tall .pe-frame{width:min(100%,360px)}
+.pe-frame canvas{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8);cursor:pointer;touch-action:none;outline:2px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.pe-frame.on canvas{outline-color:var(--ink)}
+.pe-num{position:absolute;left:-34px;top:6px;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.pe-hint{display:block;margin-top:8px;text-align:center;font-size:12.5px;color:var(--ink-3)}
+.pe-addf{all:unset;box-sizing:border-box;cursor:pointer;width:min(100%,470px);padding:18px;border-radius:12px;border:1px dashed var(--line-2);display:flex;gap:8px;align-items:center;justify-content:center;color:var(--ink-2);font-size:14px}
+.pe-addf:hover{border-color:var(--ink-3)}.pe-addf:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pe-side{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+@media (max-width:900px){.pe-side{position:static;max-height:none}.pe-num{left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;border-radius:99px}}
 </style>
 </head>
 <body>
@@ -5401,7 +5422,9 @@ function psStyleClean(x, base){
   const ov = Number(x.overlay);
   return {id:String(x.id || b.id), name:String(x.name || b.name).slice(0, 40), text:hex(x.text, b.text), accent:hex(x.accent, b.accent), panel:hex(x.panel, b.panel), treatment:one(x.treatment, ["full","split","inset"], b.treatment), overlay:Number.isFinite(ov) ? Math.max(0, Math.min(0.9, ov)) : b.overlay,
     position:one(x.position, ["bottom","center","top"], b.position), align:one(x.align, ["left","center"], b.align), box:one(x.box, ["none","panel","highlight"], b.box), case:one(x.case, ["upper","sentence"], b.case), weight:one(x.weight, ["heavy","medium"], b.weight), grade:one(x.grade, ["none","warm","cool","mono"], b.grade),
-    font:one(x.font, ["sans","serif"], b.font || "sans"), mark:one(x.mark, ["color","italic"], b.mark || "color"), rule:x.rule === true || (x.rule === undefined && b.rule === true), chrome:one(x.chrome, ["full","none"], b.chrome || "full")};
+    font:one(x.font, ["sans","serif"], b.font || "sans"), mark:one(x.mark, ["color","italic"], b.mark || "color"), rule:x.rule === true || (x.rule === undefined && b.rule === true), chrome:one(x.chrome, ["full","none"], b.chrome || "full"),
+    layout:one(x.layout, ["single","split2"], b.layout || "single"), cover:one(x.cover, ["none","grid4"], b.cover || "none"), stroke:x.stroke === true || (x.stroke === undefined && b.stroke === true),
+    example:/^data:image\/(jpeg|png|webp);base64,/.test(String(x.example || "")) && String(x.example).length < 200000 ? String(x.example) : (b.example || "")};
 }
 function psStyles(){ return [...listCol("poststyles").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(s => psStyleClean(s)), ...POST_STYLES]; }
 function psOwnStyles(){ return listCol("poststyles").sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))).map(s => psStyleClean(s)); }
@@ -5466,6 +5489,7 @@ async function psCreate(format){
     const deck = {id, title, format, goal:"lesson", look:st.id, style:st, selection:{mode:"variety", text:""}, pool:PW.picked.slice(0, 60), plain, slides, caption, topic:idea.slice(0, 500), excluded:[]};
     PS.stage = "Placing your photos…"; scheduleRender();
     deck.slides = await psPick(deck);
+    PS.stage = "Laying it out…"; scheduleRender(); await new Promise(r => setTimeout(r, 700));
     const {id:_, ...body} = deck; upsert("queue", id, body); PS.open = id; PS.cur = 0; PW.on = false; PS.form.look = st.id;
   } catch (e){ PS.err = e && e.code === "job_failed" && e.message ? e.message : claudeCopy(e); }
   finally { PS.busy = false; PS.stage = ""; render(); }
@@ -5498,6 +5522,30 @@ function psDraw(canvas, deck, i){
   const photo = sl.photoId ? getDoc("photos", sl.photoId) : null; const im = photo ? photoImage(sl.photoId) : null;
   const dark = (() => { const k = parseInt(st.panel.slice(1), 16); return ((k >> 16) & 255) * 0.299 + ((k >> 8) & 255) * 0.587 + (k & 255) * 0.114 < 140; })();
   c.fillStyle = st.panel; c.fillRect(0, 0, W, H);
+  /* Two layouts that take more than one photo: a cover of four photos in a grid, and a frame split into a top and a bottom photo.
+     The extra photos come from the same pool as the rest, in a steady order, unless the creator picked them. */
+  const extraIds = (() => { const lib = (deck.pool && deck.pool.length ? deck.pool : photoList().map(p => p.id)).filter(id => id !== sl.photoId && getDoc("photos", id)); const mine = Array.isArray(sl.photos) ? sl.photos.filter(id => getDoc("photos", id)) : []; const out = mine.slice(); for (let k = 0; out.length < 3 && lib.length && k < lib.length; k++){ const id = lib[(i * 5 + k * 3 + 1) % lib.length]; if (!out.includes(id)) out.push(id); } return out; })();
+  const drawCell = (id, x, y, w, hh) => { const p = id ? getDoc("photos", id) : null; const pim = p ? photoImage(id) : null; if (pim) psPhoto(c, pim, p, id === sl.photoId ? sl.crop : null, x, y, w, hh, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(x, y, w, hh); } };
+  const sfam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const words = (text, x, y, size, weightN, alignC, maxW) => { const keyW = String(sl.highlight || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean); c.font = weightN + " " + size + "px " + sfam; const lines = psWrap(c, text, maxW);
+    for (const line of lines){ let lw = 0; const ws = line.split(" "); const fonts = ws.map(wd => (st.mark === "italic" && keyW.includes(wd.toLowerCase().replace(/[^a-z0-9]+/g, "")) ? "italic " : "") + weightN + " " + size + "px " + sfam); ws.forEach((wd, k) => { c.font = fonts[k]; lw += c.measureText(wd + (k < ws.length - 1 ? " " : "")).width; });
+      let xx = alignC ? x - lw / 2 : x; ws.forEach((wd, k) => { c.font = fonts[k]; if (st.stroke){ c.lineJoin = "round"; c.lineWidth = size * 0.17; c.strokeStyle = "#000"; c.strokeText(wd, xx, y); } c.fillStyle = "#FFFFFF"; c.fillText(wd, xx, y); xx += c.measureText(wd + " ").width; }); y += size * 1.14; }
+    return y; };
+  if (st.layout === "split2" && photo){
+    const half = Math.round(H / 2); drawCell(sl.photoId, 0, 0, W, half); drawCell(extraIds[0] || sl.photoId, 0, half, W, H - half);
+    c.textBaseline = "alphabetic"; c.textAlign = "left"; c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 14; c.shadowOffsetY = 2;
+    const top = st.case === "upper" ? String(sl.head || "").toUpperCase() : String(sl.head || ""); const bot = String(sl.body || "");
+    words(top, pad * 1.6, half * 0.74, 58, 700, false, W * 0.62); if (bot.trim()) words(bot, W * 0.5, half + (H - half) * 0.46, 58, 700, false, W * 0.46);
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0; return;
+  }
+  if (st.cover === "grid4" && i === 0 && photo){
+    const cw = W / 2, ch = H / 2; [sl.photoId, extraIds[0], extraIds[1], extraIds[2]].forEach((id, k) => drawCell(id || sl.photoId, (k % 2) * cw, Math.floor(k / 2) * ch, cw, ch));
+    const g = c.createLinearGradient(0, H * 0.32, 0, H * 0.68); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.5, "rgba(0,0,0,.42)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, H * 0.3, W, H * 0.4);
+    c.textBaseline = "alphabetic"; c.textAlign = "left"; c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 18; c.shadowOffsetY = 2;
+    const t0 = st.case === "upper" ? String(sl.head || "").toUpperCase() : String(sl.head || ""); c.font = "700 84px " + sfam; const ln = psWrap(c, t0, W - pad * 2).length;
+    words(t0, W / 2, H / 2 - (ln - 1) * 48 + 20, 84, 700, true, W - pad * 2);
+    if (String(sl.body || "").trim()) words(String(sl.body), W / 2, H * 0.945, 34, 500, true, W - pad * 2);
+    c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0; return;
+  }
   let tx = pad, ty = topSafe + 110, tw = W - pad * 2, th = H - topSafe - botSafe - 170, onPhoto = false;
   if (photo && st.treatment === "split"){
     const ph = Math.round(H * (story ? 0.54 : 0.56)); if (im) psPhoto(c, im, photo, sl.crop, 0, 0, W, ph, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(0, 0, W, ph); }
@@ -5513,7 +5561,7 @@ function psDraw(canvas, deck, i){
     th = H - topSafe - botSafe - 170;
   } else { const g = c.createLinearGradient(0, 0, W * 0.4, H); g.addColorStop(0, st.panel); g.addColorStop(1, dark ? "#1A2030" : "#E8E1D3"); c.fillStyle = g; c.fillRect(0, 0, W, H); const gl = c.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9); gl.addColorStop(0, psRGBA(st.accent, 0.2)); gl.addColorStop(1, psRGBA(st.accent, 0)); c.fillStyle = gl; c.fillRect(0, 0, W, H); }
   const fam = '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const serif = st.font === "serif"; const hfam = serif ? '"Playfair Display",Georgia,"Times New Roman",serif' : fam; const bare = st.chrome === "none";
-  const headFont = s => (serif ? (st.weight === "medium" ? "400 " : "500 ") : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, italFont = s => "italic " + (serif ? "400 " : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, bodyFont = s => (serif ? "400 " : "500 ") + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
+  const headFont = s => (serif ? (st.weight === "medium" ? "400 " : "500 ") : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, italFont = s => "italic " + (serif ? "400 " : (st.weight === "medium" ? "600 " : "800 ")) + s + "px " + hfam, bodyFont = s => (st.stroke ? "700 " : serif ? "400 " : "500 ") + s + "px " + fam, smallFont = s => "600 " + s + "px " + fam;
   const ink = onPhoto && st.box !== "panel" ? "#FFFFFF" : st.text; const shadow = on => { c.shadowColor = on && onPhoto && st.box === "none" ? "rgba(0,0,0,.55)" : "transparent"; c.shadowBlur = on && onPhoto && st.box === "none" ? 22 : 0; c.shadowOffsetY = on && onPhoto && st.box === "none" ? 3 : 0; };
   c.textBaseline = "alphabetic"; c.textAlign = "left"; shadow(true);
   const topInk = onPhoto || (photo && st.treatment === "split") ? "#FFFFFF" : st.text;
@@ -5522,26 +5570,30 @@ function psDraw(canvas, deck, i){
   if (bare && onPhoto){ ty = topSafe + 20; th = H - topSafe - botSafe - 40; }
   const headText = st.case === "upper" ? String(sl.head || "").toUpperCase() : String(sl.head || ""); const hasBody = !!String(sl.body || "").trim(); const first = i === 0;
   const boxPad = st.box === "panel" ? 44 : 0; const aw = tw - boxPad * 2;
-  const head = psFit(c, headText, headFont, aw, th * (hasBody ? 0.62 : 0.9), first ? 124 : 100, 46, 1.08); const headH = head.lines.length * head.size * 1.08;
-  let body = null, bodyH = 0; if (hasBody){ body = psFit(c, sl.body, bodyFont, aw, Math.max(60, th - headH - 40), 44, 28, 1.38); bodyH = body.lines.length * body.size * 1.38 + 36; }
+  const headMax = st.stroke ? 62 : bare ? (serif ? 104 : 74) : (first ? 124 : 100);   // a clean style keeps its headline the size the creator's own posts use
+  const head = psFit(c, headText, headFont, aw, th * (hasBody ? 0.62 : 0.9), headMax, Math.min(46, headMax), 1.08); const headH = head.lines.length * head.size * 1.08;
+  let body = null, bodyH = 0; if (hasBody){ body = psFit(c, sl.body, bodyFont, aw, Math.max(60, th - headH - 40), bare ? 40 : 44, 28, bare ? 1.22 : 1.38); bodyH = body.lines.length * body.size * 1.38 + 36; }
   const blockH = headH + bodyH + boxPad * 2; let y0 = st.position === "top" ? ty : st.position === "center" ? ty + Math.max(0, (th - blockH) / 2) : ty + Math.max(0, th - blockH);
   if (!photo || st.treatment !== "full") y0 = ty + Math.max(0, (th - blockH) * (photo ? 0.12 : first ? 0.5 : 0.38));
+  if (typeof sl.y === "number" && isFinite(sl.y)) y0 = Math.max(topSafe * 0.5, Math.min(H - blockH - botSafe * 0.5, sl.y * H - blockH / 2));
+  canvas._text = {y0, y1:y0 + blockH, H};   // where the words sit, so the editor can tell a click on the text from a click on the photo
   if (st.box === "panel"){ c.fillStyle = psRGBA(st.panel, 0.84); psRound(c, tx, y0, tw, blockH, 34); c.fill(); }
   const center = st.align === "center"; const key = String(sl.highlight || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
   let y = y0 + boxPad; c.font = headFont(head.size); const ital = st.mark === "italic"; let li = 0;
   for (const line of head.lines){
-    li++; const lastIt = ital && !key.length && head.lines.length > 1 && li === head.lines.length;   // with no key word chosen, the last line carries the italics
+    li++; const lastIt = ital && serif && !key.length && head.lines.length > 1 && li === head.lines.length;   // with no key word chosen, the last line carries the italics
     c.font = lastIt ? italFont(head.size) : headFont(head.size);
     const lw = c.measureText(line).width; let x = center ? tx + (tw - lw) / 2 : tx + boxPad; y += head.size;
     if (st.box === "highlight"){ shadow(false); c.fillStyle = st.panel; c.fillRect(x - 16, y - head.size * 0.88, lw + 32, head.size * 1.14); }
     shadow(true);
     for (const word of line.split(" ")){ const hit = key.length && key.includes(word.toLowerCase().replace(/[^a-z0-9]+/g, "")); const base = st.box === "highlight" || st.box === "panel" ? st.text : ink;
       if (ital){ c.font = hit || lastIt ? italFont(head.size) : headFont(head.size); c.fillStyle = base; } else c.fillStyle = hit ? st.accent : base;
+      if (st.stroke){ const fs = c.fillStyle; shadow(false); c.lineJoin = "round"; c.lineWidth = head.size * 0.17; c.strokeStyle = "#000"; c.strokeText(word, x, y); c.fillStyle = fs; }
       c.fillText(word, x, y); x += c.measureText(word + " ").width; }
     y += head.size * 0.08;
   }
   if (st.rule && body){ shadow(false); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.85); const rw = 150; c.fillRect(center ? tx + (tw - rw) / 2 : tx + boxPad, y + 30, rw, 3); y += 34; }
-  if (body){ y += 36; c.font = bodyFont(body.size); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.9); if (onPhoto && st.box === "highlight"){ c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 18; c.shadowOffsetY = 2; } for (const line of body.lines){ const lw = c.measureText(line).width; y += body.size; c.fillText(line, center ? tx + (tw - lw) / 2 : tx + boxPad, y); y += body.size * 0.38; } }
+  if (body){ y += 36; c.font = bodyFont(body.size); c.fillStyle = psRGBA(st.box === "panel" ? st.text : ink, 0.9); if (onPhoto && st.box === "highlight"){ c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 18; c.shadowOffsetY = 2; } for (const line of body.lines){ const lw = c.measureText(line).width; y += body.size; const bx = center ? tx + (tw - lw) / 2 : tx + boxPad; if (st.stroke){ const fs = c.fillStyle; c.shadowColor = "transparent"; c.lineJoin = "round"; c.lineWidth = body.size * 0.17; c.strokeStyle = "#000"; c.strokeText(line, bx, y); c.fillStyle = "#FFFFFF"; } c.fillText(line, bx, y); y += body.size * 0.38; } }
   const handle = String((S.profile && S.profile.handle) || "").trim(); const fy = H - botSafe; const low = onPhoto ? "#FFFFFF" : st.text;
   if (!bare){ c.font = smallFont(30); c.fillStyle = psRGBA(low, 0.75); if (handle) c.fillText(handle.startsWith("@") ? handle : "@" + handle, pad, fy);
   c.textAlign = "right"; c.fillStyle = onPhoto ? "#FFFFFF" : st.accent; if (sl.cta) c.fillText(story ? "Reply to this story" : "Save this post", W - pad, fy); else if (i < n - 1 && !story) c.fillText("Swipe →", W - pad, fy); }
@@ -5622,7 +5674,7 @@ function psEditor(deck){
   const body = bindText(h("textarea", {rows:"3", id:"pe-body", "aria-label":"Supporting line", placeholder:"Supporting line (optional)"}), v => setSlide(i, {body:v.slice(0, 420)}), 400); body.value = s.body || "";
   const key = bindText(h("input", {class:"in", id:"pe-key", value:s.highlight || "", placeholder:"One word to colour"}), v => setSlide(i, {highlight:v.slice(0, 40)}), 400);
   const rng = (k, min, max, label) => h("label", {class:"ps-rng"}, label, h("input", {type:"range", min:String(min), max:String(max), step:"0.02", value:String(cr[k]), "aria-label":label, oninput:e => { cr[k] = Number(e.target.value); const cv = document.getElementById("pe-big"); if (cv) psDraw(cv, {...deck, slides:deck.slides.map((x, j) => (j === i ? {...x, crop:{...cr}} : x))}, i); }, onchange:() => setSlide(i, {crop:{...cr}})}));
-  const pos = h("select", {id:"pe-pos", onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null}); }}, opt("", "As the style"), opt("top", "Top"), opt("center", "Middle"), opt("bottom", "Bottom")); pos.value = (s.over && s.over.position) || "";
+  const pos = h("select", {id:"pe-pos", onchange:e => { const v = e.target.value; const over = {...(s.over || {})}; if (v) over.position = v; else delete over.position; setSlide(i, {over:Object.keys(over).length ? over : null, y:null}); }}, opt("", "As the style"), opt("top", "Top"), opt("center", "Middle"), opt("bottom", "Bottom")); pos.value = (s.over && s.over.position) || "";
   const mine = listCol("poststyles").map(x => psStyleClean(x));
   const look = h("select", {id:"ps-look", onchange:e => { const v = e.target.value; if (v === "+"){ e.target.value = st.id; psStyleBuilder(deck, null); return; } const ns = psStyleById(v); set({look:ns.id, style:ns, slides:deck.slides.map(x => { const {over, ...rest} = x; return rest; })}); }},
     mine.length ? h("optgroup", {label:"Styles"}, mine.map(x => opt(x.id, x.name))) : null, mine.some(x => x.id === st.id) ? null : opt(st.id, st.name), opt("+", "Create a style…")); look.value = st.id;
@@ -5632,7 +5684,16 @@ function psEditor(deck){
   const title = bindText(h("input", {id:"ps-title", class:"pe-title", value:deck.title || "", "aria-label":"Title"}), v => set({title:v.slice(0, 120)}), 600);
   const strip = h("div", {class:"pe-strip", id:"pe-strip"}, deck.slides.map((x, k) => h("button", {type:"button", class:"pe-th" + (k === i ? " on" : ""), "aria-label":"Frame " + (k + 1), "aria-current":k === i ? "true" : null, onclick:() => goTo(k)}, psCanvas(deck, k), h("span", {text:String(k + 1)}))),
     n < 10 ? h("button", {type:"button", class:"pe-th add", "aria-label":"Add a frame", title:"Add a frame", onclick:addFrame}, icon("plus")) : null);
-  const stage = h("div", {class:"pe-stage" + (deck.format === "story" ? " tall" : "")}, n > 1 ? h("button", {type:"button", class:"pe-nav", "aria-label":"Previous frame", disabled:i === 0, onclick:() => goTo(i - 1)}, icon("chevR")) : null, (() => { const cv = psCanvas(deck, i); cv.id = "pe-big"; return cv; })(), n > 1 ? h("button", {type:"button", class:"pe-nav next", "aria-label":"Next frame", disabled:i === n - 1, onclick:() => goTo(i + 1)}, icon("chevR")) : null);
+  const frameOf = k => { const cv = psCanvas(deck, k); if (k === i) cv.id = "pe-big"; let down = null, moved = false, yNew = null;
+    const toCanvasY = e => { const r = cv.getBoundingClientRect(); return (e.clientY - r.top) / r.height * cv.height; };
+    cv.addEventListener("pointerdown", e => { const y = toCanvasY(e); const t = cv._text; down = {y, inText:!!t && y >= t.y0 - 20 && y <= t.y1 + 20, mid:t ? (t.y0 + t.y1) / 2 : y}; moved = false; yNew = null; try { cv.setPointerCapture(e.pointerId); } catch (x){} });
+    cv.addEventListener("pointermove", e => { if (!down || !down.inText) return; const y = toCanvasY(e); if (!moved && Math.abs(y - down.y) < 14) return; moved = true; yNew = Math.max(0.08, Math.min(0.92, (down.mid + (y - down.y)) / cv.height)); psDraw(cv, {...deck, slides:deck.slides.map((x, j) => (j === k ? {...x, y:yNew} : x))}, k); });
+    cv.addEventListener("pointerup", () => { const d = down; down = null; if (!d) return; if (moved && yNew != null){ if (k !== i) PS.cur = k; setSlide(k, {y:Math.round(yNew * 1000) / 1000}); return; }
+      if (k !== i){ goTo(k); return; } if (d.inText){ const el = document.getElementById("pe-head"); if (el){ el.focus(); el.select(); } } else psSwap(deck, k); });
+    cv.addEventListener("pointercancel", () => { down = null; });
+    return h("div", {class:"pe-frame" + (k === i ? " on" : ""), "data-frame":String(k)}, cv, h("span", {class:"pe-num", text:String(k + 1)}), k === i ? h("span", {class:"pe-hint", text:"Click the words to type · drag them to move · click the photo to change it"}) : null); };
+  const stage = h("div", {class:"pe-scroll" + (deck.format === "story" ? " tall" : ""), id:"pe-scroll"}, deck.slides.map((x, k) => frameOf(k)),
+    n < 10 ? h("button", {type:"button", class:"pe-addf", "aria-label":"Add a frame", onclick:addFrame}, icon("plus"), "Add a frame") : null);
   const side = h("div", {class:"pe-side"},
     h("div", {class:"card stack-s"}, h("div", {class:"card-h"}, h("h3", {text:"Frame " + (i + 1) + " of " + n}), h("span", {class:"grow"}),
         btn("", {class:"btn ghost icon sm", "aria-label":"Duplicate this frame", title:"Duplicate", disabled:n >= 10, onclick:() => { const sl = deck.slides.slice(); sl.splice(i + 1, 0, {...s, pinned:false}); set({slides:sl}); PS.cur = i + 1; }}, "copy"),
@@ -5656,7 +5717,15 @@ function psEditor(deck){
     h("div", {class:"toolbar pe-top"}, btn("", {class:"btn ghost icon", "aria-label":"Back to the list", onclick:() => { PS.open = null; render(); }}, "chevR"), title, h("span", {class:"meta", text:fm.name + " · " + st.name}), h("span", {class:"grow"}),
       btn("", {class:"btn ghost icon", "aria-label":"Delete this post", title:"Delete", onclick:() => confirmModal("Delete this post", "The frames and the caption are removed. Your photos stay in your library.", "Delete", () => { remove("queue", deck.id); PS.open = null; render(); })}, "trash"),
       btn(PS.saving ? "Saving…" : "Download all", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
-    h("div", {class:"pe"}, h("div", {class:"pe-left"}, stage, strip), side));
+    h("div", {class:"pe"}, h("div", {class:"pe-left"}, stage), side));
+}
+/* While a carousel or story is being made: the stages, lit as they are reached, so it never looks idle. */
+function psStages(format, waited){
+  const steps = [["Reading your style and your photos", ""], ["Writing the frames", "Writing"], ["Choosing a photo for each frame", "Placing"], ["Laying every frame out in your style", "Laying"]];
+  const st = String(PS.stage || ""); let at = st.startsWith("Laying") ? 3 : st.startsWith("Placing") ? 2 : st.startsWith("Writing") ? 1 : 0; if (at === 0 && waited >= 2 && !PW.idea.trim()) at = 2;
+  return h("div", {class:"pw-stages", id:"pw-stages", "aria-live":"polite"}, h("h2", {text:"Making your " + (format === "story" ? "story sequence" : "carousel")}),
+    h("ol", null, steps.map((x, k) => h("li", {class:k < at ? "done" : k === at ? "now" : ""}, k < at ? icon("check") : k === at ? h("span", {class:"spin"}) : h("i"), h("span", {text:x[0]})))),
+    h("p", {class:"meta", style:"margin:0", text:waited > 3 ? waited + " seconds so far. It usually takes under a minute." : "It usually takes under a minute."}));
 }
 function psWizard(format){
   const lib = photoList(); const name = format === "story" ? "story sequence" : "carousel"; const steps = ["Photos", "Style", "Frames"]; const step = PW.step;
@@ -5675,7 +5744,7 @@ function psWizard(format){
     const own = psOwnStyles(); if (own.length && !own.some(x => x.id === PW.look)) PW.look = own[0].id;
     body = [h("h2", {text:"Styles"}), h("p", {class:"meta", text:own.length ? "This is how every frame looks. Pick one of yours, or create another." : "Create your style once: show it a carousel you like and it becomes yours. Every frame is then made in it."}),
       h("div", {class:"pw-styles" + (format === "story" ? " tall" : "")}, h("button", {type:"button", class:"pw-style pw-inspo", id:"pw-inspo", onclick:() => psInspo(format)}, h("span", {class:"pw-inspo-box"}, icon("plus"), h("span", {text:"From screenshots you like"})), h("b", {text:"Create a style"})), own.map(st => h("button", {type:"button", class:"pw-style" + (PW.look === st.id ? " on" : ""), "aria-pressed":String(PW.look === st.id), onclick:() => { PW.look = st.id; render(); }},
-        psCanvas({format, style:st, look:st.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:sampleId}, {head:"", body:""}]}, 0), h("b", {text:st.name}))))];
+        st.example ? h("img", {class:"pw-ex", src:st.example, alt:"An example of " + st.name}) : psCanvas({format, style:st, look:st.id, slides:[{head:"Your headline here", body:"A line that supports it.", photoId:sampleId}, {head:"", body:""}]}, 0), h("b", {text:st.name}))))];
     next = btn("Next", {class:"btn primary lg", disabled:!own.length, title:own.length ? "" : "Create a style first", onclick:() => { PW.step = 2; render(); }}, "arrowR");
   } else {
     const idea = bindText(h("textarea", {id:"pw-idea", rows:"3", placeholder:"3 mistakes that keep your reels under 1,000 views"}), v => { PW.idea = v; }, 0); idea.value = PW.idea;
@@ -5683,7 +5752,8 @@ function psWizard(format){
     body = [h("h2", {text:"How many frames?"}),
       h("div", {class:"pw-count"}, btn("−", {class:"btn icon", "aria-label":"One fewer", disabled:PW.count <= 2 || PS.busy, onclick:() => { PW.count--; render(); }}), h("b", {id:"pw-n", "aria-live":"polite", text:String(PW.count)}), btn("", {class:"btn icon", "aria-label":"One more", disabled:PW.count >= 10 || PS.busy, onclick:() => { PW.count++; render(); }}, "plus")),
       h("div", {class:"f", style:"max-width:560px;width:100%"}, h("label", {for:"pw-idea", text:"What is it about? (optional)"}), idea, h("span", {class:"help", text:claudeOK() ? "Give an idea and the words are written for you. Leave it empty to type them yourself." : "The AI is off, so you type the words yourself on the next screen."})),
-      PS.err ? h("p", {class:"err", "aria-live":"polite", text:PS.err}) : PS.busy ? h("p", {class:"meta", "aria-live":"polite", text:(PS.stage || "Working…") + (waited > 4 ? " " + waited + " s" : "")}) : null];
+      PS.err ? h("p", {class:"err", "aria-live":"polite", text:PS.err}) : null];
+    if (PS.busy) body = [psStages(format, waited)];
     next = btn(PS.busy ? "Creating…" : "Create", {class:"btn primary lg", id:"pw-go", disabled:PS.busy, onclick:() => psCreate(format)}, "wand");
   }
   return h("div", {class:"card pw", id:"pw"}, h("div", {class:"toolbar"}, dots, h("span", {class:"grow"}), btn("", {class:"btn ghost icon", "aria-label":"Close", disabled:PS.busy, onclick:() => { PW.on = false; render(); }}, "close")),
