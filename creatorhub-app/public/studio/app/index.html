@@ -2718,7 +2718,9 @@ function profileBlock(){
   const p = S.profile || {};
   const es = p.editingStyle ? styleById(p.editingStyle) : null;
   const hrs = {"1":"about 1 hour", "3":"2 to 3 hours", "5":"4 to 6 hours", "8":"7 hours or more"}[String(p.hours || "")];
+  const osf = String(p.osFolder || "").trim(); const hm = FS.data && (FS.data.roots || []).find(r => r.home); const segLine = hm ? hm.dirs.filter(x => !x.includes("/")).map(x => ({x, g:segOf(x)})).filter(o => o.g).map(o => "“" + o.x + "” is " + ({broll:"B-roll", footage:"raw footage", podcast:"podcast recordings", photo:"photos", music:"music", sfx:"sound effects", doc:"documents and scripts", research:"research and references", brand:"brand files", gfx:"graphics", final:"finished videos"})[o.g]).join("; ") : "";
   return ["CREATOR PROFILE",
+    osf ? "MY MAIN FOLDER ON THIS COMPUTER: " + osf + " . Use it wherever the rules say ~/Movies/TheCreatorHub OS." : "", segLine ? "WHAT ITS FOLDERS ARE: " + segLine + "." : "",
     p.role === "editor" ? "This workspace is run by " + (p.name || "a video editor") + ", who edits videos for " + (p.client || "a creator") + ". Everything below describes that creator and their content, not the editor." : "",
     "Name / handle: " + ((p.role === "editor" && p.client) || p.name || "unknown") + (p.handle ? " (" + p.handle + ")" : "") + (p.followers ? ", about " + compact(p.followers) + " followers" : ""),
     p.summary ? "In short: " + p.summary : "",
@@ -5702,7 +5704,7 @@ async function photosFromFolder(){
   try {
     await fsLoad(true); const home = FS.data && (FS.data.roots || []).find(r => r.home);
     if (!home) throw {message:codeSeen() ? "Update the editor first: paste your install line once more (Connectors)." : "Install the editor on your computer first (Connectors). It makes the Photos folder."};
-    const pics = home.files.filter(f => /^Photos\//i.test(f[0]) && /\.(jpe?g|png|webp|heic)$/i.test(f[0]) && f[3]);
+    const pics = home.files.filter(f => f[0].includes("/") && segOf(f[0].split("/")[0]) === "photo" && /\.(jpe?g|png|webp|heic)$/i.test(f[0]) && f[3]);
     if (!pics.length) throw {message:"Your Photos folder is empty. Put photos in TheCreatorHub OS, Photos, on your computer, then press this again."};
     const fresh = pics.filter(f => !listCol("photos").some(p => p.src === "os:" + f[3])).slice(0, 40);
     if (!fresh.length){ PSRC.msg = "Every photo in your Photos folder is already here."; return; }
@@ -6849,19 +6851,23 @@ function fsRename(rel, isHome){
 function fsSize(n){ return n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n >= 1048576 ? Math.round(n / 1048576) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " B"; }
 function fsIcon(name){ return /\.(mp4|mov|m4v|mkv|avi|webm|mxf)$/i.test(name) ? "film" : /\.(mp3|wav|m4a|aiff?|flac|ogg)$/i.test(name) ? "mic" : /\.(jpe?g|png|webp|heic|gif|tiff?)$/i.test(name) ? "image" : "file"; }
 /* A folder, drawn: a dark glass folder with what is inside peeking out of it. What peeks out depends on what the folder holds. */
-function folderKindOf(name){
-  const n = String(name || "").toLowerCase();
-  if (/b-?roll|cutaway/.test(n)) return "broll";
-  if (/music|song|track|audio/.test(n)) return "music";
-  if (/sound|sfx|effect/.test(n)) return "sfx";
-  if (/brand|logo|font/.test(n)) return "brand";
-  if (/graphic|arrow|colou?r|look|lut|overlay|template/.test(n)) return "gfx";
-  if (/doc|script|brief|note|offer/.test(n)) return "doc";
-  if (/photo|image|picture|still/.test(n)) return "photo";
-  if (/final|export|done/.test(n)) return "final";
-  if (/research|reference|inspo|competitor/.test(n)) return "research";
-  return "video";
+/* What a folder is for, read from its name. People spell these their own way ("Brol", "b roll", "Photoes", "raw takes",
+   "Podcasts 2026"), so the name is compared loosely with the words each kind goes by: a letter or two off still counts. */
+const SEG_WORDS = {broll:["broll", "brol", "cutaways", "cutaway", "bfootage", "overlays"], footage:["footage", "raw", "rawtakes", "takes", "rawfootage", "aroll", "talkinghead", "talkingheads", "clips", "videos", "video", "longform", "shoots"],
+  podcast:["podcast", "podcasts", "interviews", "interview", "episodes"], photo:["photos", "photo", "pictures", "pics", "images", "stills", "photography"], music:["music", "songs", "song", "tracks", "audio", "beats"],
+  sfx:["soundeffects", "sfx", "sounds", "sound", "effects"], doc:["docs", "documents", "scripts", "script", "briefs", "notes", "offers", "writing"], research:["research", "references", "reference", "inspo", "inspiration", "competitors", "examples"],
+  brand:["brand", "branding", "brandkit", "logos", "logo", "fonts"], gfx:["graphics", "arrows", "colourlooks", "colorlooks", "luts", "looks", "templates", "overlaysgfx"], final:["finals", "final", "exports", "export", "done", "finished", "delivered"]};
+function segDist(a, b){ if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({length:a.length + 1}, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+function segOf(name){
+  const raw = String(name || "").toLowerCase(); const flat = raw.replace(/[^a-z]/g, ""); if (!flat) return "";
+  const parts = [flat, ...raw.split(/[^a-z]+/).filter(x => x.length > 2)]; let best = "", score = 9;
+  for (const [seg, words] of Object.entries(SEG_WORDS)) for (const w of words) for (const p of parts){
+    const d = p === w ? 0 : (p.startsWith(w) && w.length >= 4) || (w.startsWith(p) && p.length >= 4) ? 0.5 : segDist(p, w); const ok = d <= (w.length <= 4 ? 1 : 2) && d < w.length / 2;
+    if (ok && d < score){ score = d; best = seg; } }
+  return best;
 }
+function folderKindOf(name){ const g = segOf(name); return g === "footage" || g === "podcast" || g === "" ? "video" : g; }
 function folderArt(kind){
   // Some folders are solid and bright, some are frosted glass you can see the contents through. Each kind has its own.
   const K = {video:{glass:1, top:"#C9BEF0", mid:"#7C6FA8", bot:"#2A2540", back:"#2E2B38", glow:"#7C6FD6", in:"play"},
@@ -6922,7 +6928,7 @@ function homeFolders(){
   if (!S.profile) return null;
   if (!FS.loaded && !FS.busy) fsLoad();
   const roots = (FS.data && FS.data.roots) || []; const ri = roots.findIndex(r => r.home); const home = ri >= 0 ? roots[ri] : null; const tiles = [];
-  const disk = (name, kind) => { const has = home && home.dirs.includes(name); const fl = has ? home.files.filter(f => f[0].startsWith(name + "/")) : []; const subs = has ? home.dirs.filter(d => d.startsWith(name + "/")).length : 0;
+  const disk = (want, kind) => { const real = home ? home.dirs.find(x => !x.includes("/") && segOf(x) === kind) : ""; const name = real || want; const has = !!real; const fl = has ? home.files.filter(f => f[0].startsWith(name + "/")) : []; const subs = has ? home.dirs.filter(d => d.startsWith(name + "/")).length : 0;
     tiles.push(folderTile({name, kind, meta:has ? fl.length + (fl.length === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : "") : "On your computer", onclick:() => { if (has){ FS.root = ri; FS.rel = name; } else { FS.root = -1; FS.rel = ""; } go("library"); }})); };
   const sc = S.col.scripts.size, ph = listCol("photos").length;
   disk("B-roll", "broll"); disk("Music", "music");
@@ -6955,6 +6961,15 @@ function homeFinals(){
   return h("section", {class:"hm-folders", id:"hm-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Latest finals"}), h("span", {class:"grow"}), btn("All finals", {class:"btn sm ghost", onclick:() => go("finals")}, "play")),
     h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId}, h("div", {class:"final-v"}, finalPlayer(p)), h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:(p.verdict === "approved" ? "Approved · " : p.verdict === "changes" ? "Changes asked · " : "") + ago(p.createdAt)})))));
 }
+/* The main folder: TheCreatorHub OS in Movies unless they point at one of their own ("Celine OS"). The helper reads whichever it is. */
+async function fsChooseMain(){
+  if (!FS.data){ toast("Install or update the editor on your computer first (Connectors)."); return; }
+  FS.wait = "pick"; toast("Look at your computer: choose your main folder there."); render();
+  try { const g = await fsCmd("pick", "", 180000); if (g.good){ setProfile({osFolder:g.result}); await new Promise(r => setTimeout(r, 2500)); await fsCmd("scan", ""); await fsLoad(true); FS.root = -1; FS.rel = ""; toast("Your main folder is now “" + g.result.split("/").filter(Boolean).pop() + "”"); } else toast(g.result || "No folder was chosen."); }
+  catch (e){ toast((e && e.message) || "The folder could not be chosen."); }
+  FS.wait = ""; render();
+}
+function osName(){ const p = S.profile && S.profile.osFolder; return p ? String(p).split("/").filter(Boolean).pop() : "TheCreatorHub OS"; }
 function fsNewFolder(){
   const roots = (FS.data && FS.data.roots) || []; const inHome = FS.root >= 0 && roots[FS.root] && roots[FS.root].home; const here = inHome ? FS.rel : "";
   const name = h("input", {class:"in", id:"fs-name", placeholder:"B-roll, Clips, Client shoots…", maxlength:"60", autocomplete:"off"}); const link = h("input", {class:"in", id:"fs-link", placeholder:"https://… Google Drive, Dropbox or Frame.io", autocomplete:"off", spellcheck:"false"});
@@ -6994,20 +7009,18 @@ function fsSection(){
   const count = (root, rel) => root.files.filter(f => rel === "" || f[0].startsWith(rel + "/")).length;
   if (!r){
     // the top: the same folders as on Home, then any they made or added themselves. The editor's own asset folders stay out of the way.
-    const HIDE = /^(graphics|colou?r looks|sound effects|brand|finals|footage|photos)$/i; const ORDER = ["B-roll", "Music", "Docs", "Research"]; const tiles = [];
+    const hide = x => ["gfx", "sfx", "brand", "final", "photo"].includes(segOf(x)); const rank = x => { const k = ["broll", "footage", "podcast", "music", "doc", "research"].indexOf(segOf(x)); return k < 0 ? 9 : k; }; const tiles = [];
     const tileOf = (root, ri, x) => { const subs = root.dirs.filter(dd => dd.startsWith(x + "/")).length; return folderTile({name:x, meta:count(root, x) + (count(root, x) === 1 ? " file" : " files") + (subs ? " · " + subs + (subs === 1 ? " subfolder" : " subfolders") : ""), onclick:() => open(ri, x)}); };
     const sc = S.col.scripts.size, ph = listCol("photos").length;
-    roots.forEach((root, ri) => { if (!root.home) return; const top = root.dirs.filter(x => !x.includes("/") && !HIDE.test(x));
-      ORDER.filter(x => top.includes(x)).slice(0, 2).forEach(x => tiles.push(tileOf(root, ri, x)));
+    roots.forEach((root, ri) => { if (!root.home) return; const top = root.dirs.filter(x => !x.includes("/") && !hide(x)).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+      top.forEach(x => tiles.push(tileOf(root, ri, x)));
       tiles.push(folderTile({name:"Scripts", kind:"doc", meta:sc + (sc === 1 ? " script" : " scripts"), onclick:() => go("scripts")}));
-      ORDER.filter(x => top.includes(x)).slice(2).forEach(x => tiles.push(tileOf(root, ri, x)));
-      tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")}));
-      top.filter(x => !ORDER.includes(x)).forEach(x => tiles.push(tileOf(root, ri, x))); });
+      tiles.push(folderTile({name:"Photo library", kind:"photo", meta:ph + (ph === 1 ? " photo" : " photos"), onclick:() => go("photos")})); });
     roots.forEach((root, ri) => { if (!root.home) tiles.push(folderTile({name:root.name, meta:count(root, "") + " files · " + root.root, onclick:() => open(ri, "")})); });
     footageFolders().filter(x => !x.home && /^https?:/.test(x.where)).forEach(x => tiles.push(h("a", {class:"fs-tile", href:x.where, target:"_blank", rel:"noopener noreferrer"}, icon("link"), h("b", {text:x.name}), h("span", {text:folderKind(x.where) + " · opens in a new tab"}))));
-    return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"})], [again, add]),
+    return h("section", {class:"card stack-s", id:"fs"}, head([h("span", {text:"On your computer"}), h("span", {class:"fs-sep", text:"/"}), h("span", {class:"meta", text:osName()})], [btn(FS.wait === "pick" ? "Choosing…" : "Change main folder", {class:"btn sm ghost", id:"fs-main", disabled:!!FS.wait, onclick:fsChooseMain}, "folder"), again, add]),
       tiles.length ? h("div", {class:"fd-grid"}, tiles) : h("p", {class:"meta", style:"margin:0", text:"Your TheCreatorHub OS folder is empty. Make a folder to start."}),
-      h("p", {class:"meta", style:"margin:0", text:"This is your TheCreatorHub OS folder in Movies, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Only names and sizes are shown here; the files stay on your computer."}));
+      h("p", {class:"meta", style:"margin:0", text:"This is “" + osName() + "” on your computer, as it is right now" + (d.at ? " (checked " + ago(d.at) + ")" : "") + ". Folders are recognised by their names, however you spell them. Only names and sizes are shown here; the files stay on your computer."}));
   }
   const rel = FS.rel; const parts = rel ? rel.split("/") : []; const pre = rel ? rel + "/" : "";
   // Everything inside opens at once: the folder's own files first, then each subfolder under its name. No second click.
@@ -7116,21 +7129,14 @@ function storageCard(){
 }
 /* The folder the installer makes on the creator's computer. It is listed first, once the editor on that computer has connected. */
 const HOME_FOLDER = {id:"home", name:"TheCreatorHub OS folder", where:"~/Movies/TheCreatorHub OS/Footage", home:true};
-function footageFolders(){ const l = S.profile && S.profile.footageFolders; const mine = Array.isArray(l) ? l.filter(x => x && x.where) : []; return codeSeen() && !mine.some(x => x.where === HOME_FOLDER.where) ? [HOME_FOLDER, ...mine] : mine; }
+function footageFolders(){ const l = S.profile && S.profile.footageFolders; const mine = Array.isArray(l) ? l.filter(x => x && x.where) : []; const osf = S.profile && S.profile.osFolder ? String(S.profile.osFolder) : ""; const hf = osf ? {...HOME_FOLDER, name:osName(), where:osf} : HOME_FOLDER; return codeSeen() && !mine.some(x => x.where === hf.where) ? [hf, ...mine] : mine; }
 function folderKind(where){ return /drive\.google\.com/.test(where) ? "Google Drive" : /(frame\.io|f\.io)\//.test(where) ? "Frame.io" : /dropbox\.com/.test(where) ? "Dropbox" : /^https?:\/\//.test(where) ? "Link" : "On this computer"; }
 function useFolder(x){ if (!EDJ.draft) EDJ.draft = newDraft(); EDJ.optsOpen = true; addSources(EDJ.draft.sources, x.where); go("editor"); toast("“" + x.name + "” is the footage for this edit"); }
-function folderForm(){
-  const n = h("input", {id:"ff-name", class:"in", placeholder:"B-roll, Raw takes, Podcast…", maxlength:"60"}); const w = h("input", {id:"ff-where", class:"in", placeholder:"https://drive.google.com/drive/folders/…  or  ~/Movies/My footage"}); const err = h("span", {class:"err grow"});
-  openModal({title:"Add a footage folder", body:h("div", {class:"modal-b stack-s"}, h("p", {class:"prose", text:"Paste the link to the folder where your footage lives, or the path of a folder on your computer. Every edit can then start from it with one press."}), fld("Name", n, "ff-name"), fld("Folder link or path", w, "ff-where", "A Google Drive or Dropbox folder must be shared with “anyone with the link”. Frame.io links open for you to look at, but the editor cannot download from them yet.")),
-    actions:[err, btn("Cancel", {class:"btn ghost", onclick:() => closeLayer()}), btn("Add folder", {class:"btn primary", onclick:() => {
-      const where = w.value.trim(); if (!where){ err.textContent = "Paste the folder link or path."; return; }
-      if (!S.profile){ err.textContent = "Set up your workspace first."; return; }
-      setProfile({footageFolders:[...footageFolders().filter(y => !y.home), {id:uid("ff"), name:(n.value.trim() || folderKind(where)).slice(0, 60), where:where.slice(0, 500)}].slice(0, 12)}); closeLayer(); toast("Folder added"); }})]});
-}
+function folderForm(){ fsNewFolder(); }
 function foldersCard(){
   const l = footageFolders();
   return h("div", {class:"card stack-s", id:"lb-folders"}, h("div", {class:"card-h"}, h("h3", {text:"Your footage folders"}), h("span", {class:"grow"}), btn("Add a folder", {class:"btn sm", id:"ff-add", onclick:folderForm}, "plus")),
-    l.length ? h("div", {class:"ff-list"}, l.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:x.home ? "On your computer, in Movies. It has a place for footage, B-roll, photos, music, brand files, research, docs and finals." : folderKind(x.where) + " · " + x.where})),
+    l.length ? h("div", {class:"ff-list"}, l.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:x.home ? "Your main folder on your computer. Everything in it is read by the editor." : folderKind(x.where) + " · " + x.where})),
         /^https?:\/\//.test(x.where) ? h("a", {class:"btn sm ghost", href:x.where, target:"_blank", rel:"noopener noreferrer", text:"Open ↗"}) : null,
         btn("Edit from this", {class:"btn sm primary", onclick:() => useFolder(x)}, "play"),
         x.home ? null : btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + x.name, onclick:() => setProfile({footageFolders:footageFolders().filter(y => y.id !== x.id && !y.home)})}, "close"))))

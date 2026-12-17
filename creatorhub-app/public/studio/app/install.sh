@@ -69,7 +69,7 @@ cat > "$DIR/files.pl" <<'FILESPL'
 # Tells TheCreatorHub what is in your TheCreatorHub folder (names, sizes and dates only: no file ever leaves this Mac),
 # and does the small things the app asks for: open the "choose a folder" window, make a folder, look again.
 use strict; use warnings; use JSON::PP; use File::Find; use Digest::MD5 qw(md5_hex); use Encode qw(decode);
-my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $home = "$ENV{HOME}/Movies/TheCreatorHub OS";
+my ($url, $key) = @ARGV; my $json = JSON::PP->new->utf8->canonical; my $homeRaw = "~/Movies/TheCreatorHub OS"; my $home = "$ENV{HOME}/Movies/TheCreatorHub OS";
 my $tmp = "$ENV{HOME}/.creatorhub/files-body.json"; my ($sent, $sentAt, $scanAt) = ("", 0, 0);
 # Small stills of clips and photos, so a folder can be looked at in the app. Each is made once (Quick Look, then shrunk) and remembered.
 my (%have, %want); my $doneFile = "$ENV{HOME}/.creatorhub/thumbs.done"; if (open(my $d, "<", $doneFile)) { while (<$d>) { chomp; $have{$_} = 1 if /^[a-f0-9]{32}$/; } close $d; }
@@ -78,7 +78,7 @@ sub timed { my ($secs, @cmd) = @_; my $pid = fork(); return 0 unless defined $pi
 sub thumbs { my $n = 0; my $dir = "$ENV{HOME}/.creatorhub/thumb-tmp"; my $ff = (grep { -x "$_/ffmpeg" } split /:/, ($ENV{PATH} || ""))[0];
   for my $k (sort keys %want) { last if $n >= 8 || keys(%have) >= 600; my $p = delete $want{$k}; next unless -f $p; $n++;
     system("rm", "-rf", $dir); mkdir $dir; my $jpg = "$dir/t.jpg";
-    if ($p =~ /\.(jpe?g|png|webp|heic)$/i) { my $px = $p =~ m{/Photos/}i ? "1800" : "360"; timed(25, "sips", "-Z", $px, "-s", "format", "jpeg", "-s", "formatOptions", "55", $p, "--out", $jpg); }
+    if ($p =~ /\.(jpe?g|png|webp|heic)$/i) { my $px = $p =~ m{/(phot|pict|pics|imag|still)[^/]*/}i ? "1800" : "360"; timed(25, "sips", "-Z", $px, "-s", "format", "jpeg", "-s", "formatOptions", "55", $p, "--out", $jpg); }
     elsif ($ff) { timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg) or timed(25, "$ff/ffmpeg", "-v", "error", "-y", "-i", $p, "-frames:v", "1", "-vf", "scale=360:-2", $jpg); }
     else { timed(25, "qlmanage", "-t", "-s", "360", "-o", $dir, $p); my ($png) = glob("'$dir'/*.png"); timed(20, "sips", "-Z", "360", "-s", "format", "jpeg", "-s", "formatOptions", "55", $png, "--out", $jpg) if $png && -s $png; }
     next unless -s $jpg;
@@ -105,7 +105,7 @@ sub scan { my ($root, $name, $isHome) = @_; my $base = full($root); return undef
       push @files, [@row];
     } }, $base);
   return { root => $root, name => $name, home => ($isHome ? JSON::PP::true : JSON::PP::false), dirs => \@dirs, files => \@files }; }
-sub report { my ($force, @extra) = @_; my @roots; my $h = scan("~/Movies/TheCreatorHub OS", "TheCreatorHub OS folder", 1); push @roots, $h if $h;
+sub report { my ($force, @extra) = @_; my @roots; (my $hn = $home) =~ s{.*/}{}; my $h = scan($homeRaw, $hn, 1); push @roots, $h if $h;
   for my $r (@extra) { my $f = full($r); next if index($f, $home) == 0; my $nm = $f; $nm =~ s{.*/}{}; my $x = scan($r, $nm, 0); push @roots, $x if $x; last if @roots >= 9; }
   my $sig = md5_hex($json->encode(\@roots)); return if !$force && $sig eq $sent && time - $sentAt < 1800;
   my $out = post("helper_files", { roots => \@roots }); if ($out =~ /"ok"\s*:\s*true/) { $sent = $sig; $sentAt = time; } }
@@ -114,6 +114,7 @@ while (1) {
   my $resp = post("helper_cmd", {}); my (@extra, $force);
   if ($resp !~ /^V 3/) { sleep 30; next; }
   for my $line (split /\n/, $resp) {
+    if ($line =~ /^HOME (.+)$/) { my $want = $1; my $f = full($want); if ($f ne $home && -d $f) { $homeRaw = $want; $home = $f; $force = 1; } next; }
     if ($line =~ /^ROOT (.+)$/) { push @extra, $1; next; }
     next unless $line =~ /^CMD (\S+) (\S+) ?(.*)$/; my ($id, $op, $arg) = ($1, $2, $3);
     if ($op eq "pick") {
