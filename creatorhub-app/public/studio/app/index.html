@@ -2313,6 +2313,10 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .pe-text{display:grid;gap:10px;padding-top:4px}
 .pe-sz{display:flex;align-items:center;gap:8px}.pe-sz input[type=range]{flex:1;min-width:0}.pe-szn{width:44px;text-align:right;font-variant-numeric:tabular-nums}
 .pe-frame canvas{cursor:grab}
+
+.tile-pics{display:flex;gap:4px;height:58px;margin:-4px -4px 8px}
+.tile-pics img{flex:1;min-width:0;height:100%;object-fit:cover;border-radius:10px;background:#111}
+.chip.src .src-th{width:30px;height:30px;border-radius:6px;object-fit:cover;flex:none;margin:-3px 2px -3px -4px;background:#111}
 </style>
 </head>
 <body>
@@ -4581,9 +4585,28 @@ function sourceFolder(list){ const f = list.find(x => x.kind === "folder"); if (
 function clipSize(n){ return n > 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : n > 0 ? Math.max(1, Math.round(n / 1048576)) + " MB" : ""; }
 /* Clips chosen or dropped: only the name, the size and the date are kept, so Claude can find the same file on the computer. Nothing is read or uploaded. */
 function addPicked(list, files){ let n = 0; for (const f of [...(files || [])]){ if (!f || !f.name || list.length >= 60 || list.some(x => x.label === f.name && (x.size || 0) === (f.size || 0))) continue; list.push({kind:"name", value:f.name, label:f.name, size:f.size || 0, modified:f.lastModified || 0}); EDJ.files.set(f.name + "|" + (f.size || 0), f); n++; } return n; }
+/* A small picture of what was added, so the creator sees the footage and not just a count. A file from this computer gives one
+   frame, read in the browser and never sent anywhere; a YouTube or Drive link gives the picture those services show for it. */
+const SRC_TH = new Map();
+function srcThumb(x){
+  if (!x) return "";
+  if (x.kind === "name"){ const key = x.label + "|" + (x.size || 0); const got = SRC_TH.get(key); if (got !== undefined) return got === "-" ? "" : got; const f = EDJ.files.get(key); if (!f) return ""; SRC_TH.set(key, "-");
+    const done = url => { SRC_TH.set(key, url || "-"); if (url) edRedraw(); };
+    const shrink = (el, w, hh) => { try { if (!w || !hh) return ""; const k = Math.min(1, 320 / Math.max(w, hh)); const cv = document.createElement("canvas"); cv.width = Math.max(2, Math.round(w * k)); cv.height = Math.max(2, Math.round(hh * k)); cv.getContext("2d").drawImage(el, 0, 0, cv.width, cv.height); return cv.toDataURL("image/jpeg", 0.72); } catch (e){ return ""; } };
+    const u = URL.createObjectURL(f); const end = url => { try { URL.revokeObjectURL(u); } catch (e){} done(url); };
+    if (/^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)){ const im = new Image(); im.onload = () => end(shrink(im, im.naturalWidth, im.naturalHeight)); im.onerror = () => end(""); im.src = u; }
+    else if (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|mkv)$/i.test(f.name)){ const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "metadata"; let fin = false; const stop = url => { if (fin) return; fin = true; try { v.removeAttribute("src"); v.load(); } catch (e){} end(url); };
+      v.onloadedmetadata = () => { try { v.currentTime = Math.min(1.5, (v.duration || 3) / 3); } catch (e){ stop(""); } }; v.onseeked = () => stop(shrink(v, v.videoWidth, v.videoHeight)); v.onerror = () => stop(""); setTimeout(() => stop(""), 12000); v.src = u; }
+    else end("");
+    return ""; }
+  const val = String(x.value || ""); let m = val.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/); if (m) return "https://i.ytimg.com/vi/" + m[1] + "/mqdefault.jpg";
+  m = val.match(/drive\.google\.com\/file\/d\/([\w-]{20,})/) || val.match(/drive\.google\.com\/open\?id=([\w-]{20,})/); if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w320";
+  return "";
+}
+function srcThumbImg(x, cls){ const u = srcThumb(x); if (!u) return null; const im = h("img", {class:cls, alt:"", loading:"lazy", referrerpolicy:"no-referrer"}); im.onerror = () => im.remove(); im.src = u; return im; }
 function sourceChips(list){
   const ic = {folder:"folder", file:"film", link:"link", name:"film"};
-  return list.length ? h("div", {class:"ec-files"}, list.map((x, i) => h("span", {class:"chip src k-" + x.kind, title:x.value}, icon(ic[x.kind]), h("b", {text:x.label}), x.kind === "folder" || x.kind === "file" ? h("span", {class:"meta", text:x.value.length > x.label.length ? " in " + x.value.slice(0, x.value.length - x.label.length).replace(/[\\/]+$/, "").split(/[\\/]/).slice(-2).join("/") : ""}) : x.kind === "name" && x.size ? h("span", {class:"meta", text:" " + clipSize(x.size)}) : null,
+  return list.length ? h("div", {class:"ec-files"}, list.map((x, i) => h("span", {class:"chip src k-" + x.kind, title:x.value}, srcThumbImg(x, "src-th") || icon(ic[x.kind]), h("b", {text:x.label}), x.kind === "folder" || x.kind === "file" ? h("span", {class:"meta", text:x.value.length > x.label.length ? " in " + x.value.slice(0, x.value.length - x.label.length).replace(/[\\/]+$/, "").split(/[\\/]/).slice(-2).join("/") : ""}) : x.kind === "name" && x.size ? h("span", {class:"meta", text:" " + clipSize(x.size)}) : null,
     h("button", {type:"button", class:"x", "aria-label":"Remove " + x.label, onclick:() => { list.splice(i, 1); edRedraw(); }}, icon("close"))))) : null;
 }
 /* Redraw the composer now, even while a box in it has the cursor, and put the cursor back where it was. */
@@ -4730,8 +4753,8 @@ function composer(){
   if (!EDJ.expanded){
     const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
     const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
-      h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
-      h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; EDJ.fgOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
+      h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, (() => { const pics = d.sources.map(x => srcThumbImg(x, "")).filter(Boolean).slice(0, 3); return pics.length ? h("span", {class:"tile-pics n" + pics.length}, pics) : icon(d.sources.length ? "check" : "plus"); })(), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
+      h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; EDJ.fgOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, (() => { const pics = d.insp.map(x => srcThumbImg(x, "")).filter(Boolean).slice(0, 1); return pics.length ? h("span", {class:"tile-pics n1"}, pics) : icon(d.insp.length ? "check" : "plus"); })(), h("span", {text:d.insp.length ? "Example added" : "Example"})),
       h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; EDJ.fgOpen = false; EDJ.exOpen = false; edRedraw(); }}, d.styleId ? stylePic(styleById(d.styleId)) : icon("plus"), d.styleId ? h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name})) : h("span", {text:"Style"})),
       h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
