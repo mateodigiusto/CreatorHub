@@ -2403,6 +2403,10 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .fin-play{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.75);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .fin-play[hidden]{display:none}.fin-play svg{width:26px;height:26px;margin-left:3px}
 .fin-play:hover{background:rgba(0,0,0,.72)}.fin-play:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+#ver-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:99px;background:#fff;color:#000;font-size:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
+#ver-bar button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;background:#000;color:#fff;font-weight:600;font-size:13.5px}
+#ver-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -8091,6 +8095,21 @@ function maybeAutopilot(){
   setTimeout(autoSync, 6000); setInterval(autoSync, 10 * 60000);
 })();
 
+
+/* A page left open keeps running the version it was loaded with. Every couple of minutes it asks whether the site has changed;
+   when it has, it says so with one button, and refreshes by itself the next time you change screen or come back to the tab,
+   as long as nothing is being typed, sent or uploaded. The screen you are on is kept. */
+let VER0 = null, VER_NEW = false;
+function verSafe(){ const a = document.activeElement; const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && String(a.value || "").trim(); return !typing && !EDJ.sending && !EDJ.up && !(typeof PS !== "undefined" && PS.busy) && !document.querySelector("dialog[open], .modal"); }
+function verBar(){ if (document.getElementById("ver-bar")) return; document.body.append(h("div", {id:"ver-bar", role:"status"}, h("span", {text:"TheCreatorHub was updated."}), h("button", {type:"button", onclick:() => location.reload(), text:"Refresh"}))); }
+async function verCheck(){
+  if (VER_NEW || document.hidden || !/^https?:/.test(location.protocol)) return;
+  try { const r = await fetch(location.pathname + "?vc=" + Date.now(), {method:"HEAD", cache:"no-store"}); if (!r.ok) return; const e = r.headers.get("etag") || r.headers.get("last-modified") || ""; if (!e) return;
+    if (VER0 === null) VER0 = e; else if (e !== VER0){ VER_NEW = true; verBar(); } } catch (e){}
+}
+verCheck(); setInterval(verCheck, 120000);
+window.addEventListener("hashchange", () => { if (VER_NEW && verSafe()) location.reload(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (VER_NEW){ if (verSafe()) location.reload(); } else verCheck(); });
 })();
 </script>
 </body>
