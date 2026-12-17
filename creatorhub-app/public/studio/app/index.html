@@ -2407,6 +2407,17 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 #ver-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:99px;background:#fff;color:#000;font-size:14px;box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
 #ver-bar button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;background:#000;color:#fff;font-weight:600;font-size:13.5px}
 #ver-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.pf-best{list-style:none;margin:0;padding:0;display:grid}
+.pf-best li{display:grid;grid-template-columns:22px 46px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.pf-best li:first-child{border-top:0}
+.pf-rank{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;text-align:center}
+.pf-pic{width:46px;height:58px;border-radius:8px;overflow:hidden;background:var(--sunk);border:1px solid var(--line-2);display:grid;place-items:center;color:var(--ink-3)}
+.pf-pic img{width:100%;height:100%;object-fit:cover;display:block}.pf-pic svg{width:17px;height:17px}
+.pf-what{display:grid;gap:3px;min-width:0}.pf-what a,.pf-what b{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.pf-what a:hover{text-decoration:underline}
+.pf-num{display:grid;justify-items:end;gap:2px}.pf-num b{font-size:16px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.pf-best li{grid-template-columns:46px minmax(0,1fr) auto}.pf-rank,.pf-num .meta{display:none}.pf-best li .btn{grid-column:2 / -1;justify-self:start}}
 </style>
 </head>
 <body>
@@ -6639,6 +6650,7 @@ Views.performance = {
       pageHead("Performance", "Which openings work, which formats, which days, and what to make next.", all.length ? actions : null, h("div", {class:"sub"}, h("span", null, h("b", {text:String(all.length)}), " posts tracked"), untagged ? h("span", {class:"late"}, h("b", {text:String(untagged)}), " untagged") : null)),
       all.length ? connectCards(all) : null,
       noViews ? h("div", {class:"banner", id:"perf-noviews"}, icon("info"), h("span", {class:"grow", text:"Instagram does not show view counts for carousels and photos, so these charts count likes and comments. Reels show their views." + (BRAIN.meta && BRAIN.meta.on ? " Connect Exact numbers on Connectors for reach, saves and shares on every post." : "")})) : null,
+      all.length ? bestPerformers(all) : null,
       all.length ? numbersSection(all) : blankDashboard());
   }
 };
@@ -7516,6 +7528,29 @@ function researchReels(){
   return out.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0)).slice(0, 24);
 }
 /* A trial reel: a new edit that copies how one reel is made, with the creator's own footage and words. */
+/* Best performers: the creator's own posts with the most views, each with one button to make another like it. A reel is set up
+   in the Auto Editor with the old post as the example; a carousel or story opens its maker with the idea filled in. */
+function recreatePost(p){
+  const kind = /carousel|photo|post/i.test(p.type || "") ? "carousel" : /story/i.test(p.type || "") ? "story" : "video";
+  const nums = [p.views ? compact(p.views) + " " + PF.low : "", p.likes ? compact(p.likes) + " likes" : "", p.saves ? compact(p.saves) + " saves" : ""].filter(Boolean).join(", ");
+  if (kind !== "video"){ pwStart(kind); PW.idea = ("Another one like my best performer “" + String(p.title || "").slice(0, 160) + "”" + (p.hookType ? ", with the same kind of opening (" + p.hookType + ")" : "") + ". Same idea and structure, new words.").slice(0, 480); go(PS_VIEW[kind]); toast("Set up from your best performer. Add photos and go on."); return; }
+  const d = EDJ.draft = newDraft(); if (p.url) addSources(d.insp, p.url); const f = footageFolders()[0]; if (f) addSources(d.sources, f.where); d.reels = false; d.format = "9:16";
+  d.brief = ["Make a new video like my own best performer" + (p.title ? " “" + String(p.title).slice(0, 160) + "”" : "") + (nums ? " (" + nums + ")" : "") + ".",
+    "Keep what made it work: the same kind of opening" + (p.hookType ? " (" + p.hookType + ")" : "") + ", the same pacing, structure, caption style and kind of B-roll and graphics. Use new footage and new words, not the same clip again.",
+    p.url ? "The original is linked as the example: study it before you cut." : "", p.notes ? "My note on the original: " + String(p.notes).slice(0, 300) : ""].filter(Boolean).join("\n");
+  closeAllLayers(); go("editor"); toast(f ? "Set up from your best performer, with your “" + f.name + "” folder. Check it and press Run." : "Set up from your best performer. Add footage and press Run.");
+}
+function bestPerformers(all){
+  const top = all.filter(p => Number(p.views) > 0).sort((a, b) => Number(b.views) - Number(a.views)).slice(0, PF.bestAll ? 12 : 5); if (!top.length) return null;
+  const avg = all.reduce((n, p) => n + (Number(p.views) || 0), 0) / Math.max(1, all.length);
+  return h("section", {class:"card stack-s", id:"pf-best"}, h("div", {class:"card-h"}, h("h3", {text:"Best performers"}), h("span", {class:"meta", text:"Your own posts with the most " + PF.low + ". Recreate one to make another like it."}), h("span", {class:"grow"}),
+      all.filter(p => Number(p.views) > 0).length > 5 ? btn(PF.bestAll ? "Top 5" : "Top 12", {class:"btn sm ghost", onclick:() => { PF.bestAll = !PF.bestAll; render(); }}) : null),
+    h("ol", {class:"pf-best"}, top.map((p, i) => { const x = avg > 0 ? Number(p.views) / avg : 0; const pic = p.thumb && /^(https:|data:image)/.test(p.thumb) ? h("img", {src:p.thumb, alt:"", loading:"lazy", referrerpolicy:"no-referrer"}) : null; if (pic) pic.onerror = () => pic.replaceWith(icon("film"));
+      return h("li", null, h("span", {class:"pf-rank", text:String(i + 1)}), h("span", {class:"pf-pic"}, pic || icon(/carousel|photo/i.test(p.type || "") ? "image" : "film")),
+        h("div", {class:"pf-what"}, p.url ? h("a", {href:p.url, target:"_blank", rel:"noopener", text:p.title || "Untitled post"}) : h("b", {text:p.title || "Untitled post"}), h("span", {class:"meta", text:[p.type, p.hookType, p.date ? fmtD(p.date) : ""].filter(Boolean).join(" · ")})),
+        h("div", {class:"pf-num"}, h("b", {text:compact(p.views)}), h("span", {class:"meta", text:x >= 1.15 ? x.toFixed(1) + "× your usual" : PF.low})),
+        btn("Recreate", {class:"btn sm", "aria-label":"Recreate " + (p.title || "this post"), onclick:() => recreatePost(p)}, "refresh")); })));
+}
 function trialReel(r){
   const d = EDJ.draft = newDraft(); EDJ.optsOpen = true;
   if (r.url) addSources(d.insp, r.url);
