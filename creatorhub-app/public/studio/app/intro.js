@@ -33,13 +33,13 @@
     "#chi .chi-cap small{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6)}" +
     "#chi .chi-veil{position:absolute;inset:0;background:radial-gradient(46vmin 30vmin at 50% 50%,rgba(5,5,6,.9),rgba(5,5,6,.6) 55%,rgba(5,5,6,0) 100%);pointer-events:none;transition:opacity .3s}" +
     "#chi .chi-mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;will-change:transform,opacity;pointer-events:none}" +
-    "#chi .chi-name{margin:0;font-size:clamp(44px,8vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:500;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.8)}" +
+    "#chi .chi-name{margin:0;font-size:clamp(34px,10.5vw,104px);line-height:.95;letter-spacing:-.045em;font-weight:500;color:#fff;text-shadow:0 4px 40px rgba(0,0,0,.8)}" +
     "#chi .chi-name b{font-weight:700;color:#fff}" +
     "#chi .chi-sub{margin:0;font-size:clamp(14px,1.5vw,17px);color:rgba(255,255,255,.7);text-shadow:0 2px 20px rgba(0,0,0,.9)}" +
     "#chi .chi-go{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;margin-top:8px;padding:14px 30px;border-radius:999px;background:#fff;color:#09090a;font-size:15.5px;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 40px rgba(255,255,255,.14);transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}" +
     "#chi .chi-go:hover{transform:translateY(-1px) scale(1.03);box-shadow:0 14px 50px rgba(255,255,255,.22)}" +
     "#chi .chi-go:focus-visible{outline:2px solid #fff;outline-offset:3px}" +
-    "#chi .chi-hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12.5px;color:rgba(255,255,255,.5);pointer-events:none}";
+    "#chi .chi-hint{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12.5px;color:rgba(255,255,255,.72);text-shadow:0 1px 12px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);pointer-events:none}";
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
@@ -75,7 +75,7 @@
     document.body.appendChild(root);
     if (WATCH.length) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { var w = WATCH.filter(function (x) { return x[0] === e.target; })[0]; if (!w) return; if (e.isIntersecting) w[1](); else w[2](); }); }, { root: null, rootMargin: "60px" }); WATCH.forEach(function (w) { io.observe(w[0]); }); }
 
-    var W = 300, R = 1100, TURN = 20, ANG = [], mx = 0, my = 0, cx = 0, cy = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
+    var W = 300, R = 1100, TURN = 20, ANG = [], mx = 0, my = 0, sx = 0, sy = 0, cx = 0, cy = 0, last = 0, p = 0, target = 0, done = false, raf = 0, bail = 0;
     function size() {
       var vw = innerWidth; W = Math.max(250, Math.min(560, vw * 0.36)); R = Math.max(900, vw * 1.5); var P = R * 1.75, gap = W * 0.028, mid = (N - 1) / 2, c;
       root.style.perspective = P.toFixed(0) + "px"; root.style.setProperty("--w", W.toFixed(0) + "px"); root.style.setProperty("--ww", (W * 1.75).toFixed(0) + "px"); root.style.setProperty("--gap", gap.toFixed(0) + "px");
@@ -97,19 +97,22 @@
     }
     function tick() {
       raf = 0; if (done) return;
-      cx += (mx - cx) * 0.07; cy += (my - cy) * 0.07; p += (target - p) * 0.09;
+      // two soft steps, timed by the clock: the wall glides after the hand and never jitters, at any frame rate
+      var now = performance.now(), dt = Math.min(50, now - (last || now - 16.7)) / 16.7, k = 1 - Math.pow(1 - 0.085, dt); last = now;
+      sx += (mx - sx) * k; sy += (my - sy) * k; cx += (sx - cx) * k; cy += (sy - cy) * k; p += (target - p) * (1 - Math.pow(1 - 0.09, dt));
       if (target >= 1 && p > 0.985) { close(); return; }
       place();
-      if (Math.abs(mx - cx) > 0.001 || Math.abs(my - cy) > 0.001 || Math.abs(target - p) > 0.001) raf = requestAnimationFrame(tick);
+      if (Math.abs(mx - cx) > 0.0005 || Math.abs(my - cy) > 0.0005 || Math.abs(target - p) > 0.001) raf = requestAnimationFrame(tick); else last = 0;
     }
     function kick() { if (!raf && !done) raf = requestAnimationFrame(tick); if (target >= 1 && !bail) bail = setTimeout(close, 1800); }   // never leave anyone stuck behind the wall
     function close() {
       if (done) return; done = true; root.classList.add("out"); try { window.dispatchEvent(new Event("chi:done")); } catch (e) {}
-      window.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", size);
+      window.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", size); window.removeEventListener("deviceorientation", onTilt);
       setTimeout(function () { if (root.parentNode) root.parentNode.removeChild(root); if (st.parentNode) st.parentNode.removeChild(st); }, 600);
     }
     function enter() { if (calm) { close(); return; } target = 1; kick(); }
     function onKey(e) { if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); enter(); } }
+    var onTilt = function () {};
     go.addEventListener("click", enter);
     window.addEventListener("keydown", onKey, true); window.addEventListener("resize", size);
     if (!calm) {
@@ -120,10 +123,32 @@
         else { target = Math.max(0, Math.min(1, target + e.deltaY / 900)); if (target > 0.6) target = 1; }
         kick(); }, { passive: false });
       var tx0 = null, ty0 = null, t0 = 0, m0 = 0;
-      root.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; t0 = target; m0 = mx; }, { passive: true });
+      root.addEventListener("touchstart", function (e) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; t0 = target; m0 = pan; }, { passive: true });
       root.addEventListener("touchmove", function (e) { if (ty0 === null || target >= 1) return; var dx = e.touches[0].clientX - tx0, dy = ty0 - e.touches[0].clientY;
-        if (Math.abs(dx) > Math.abs(dy)) mx = Math.max(-1, Math.min(1, m0 - dx / (innerWidth * 0.6))); else { target = Math.max(0, Math.min(1, t0 + dy / 420)); if (target > 0.55) target = 1; } kick(); }, { passive: true });
+        if (Math.abs(dx) > Math.abs(dy)) { pan = Math.max(-0.9, Math.min(0.9, m0 - dx / (innerWidth * 0.6))); mx = Math.max(-1, Math.min(1, ptr + pan)); } else { target = Math.max(0, Math.min(1, t0 + dy / 420)); if (target > 0.55) target = 1; } kick(); }, { passive: true });
       root.addEventListener("touchend", function () { ty0 = null; if (target < 1) { target = 0; kick(); } });
+      /* On a phone or tablet the wall follows the device: lean it left or right and the wall turns, lean it up or down and it tips.
+         Where it is held when it starts is the middle. iPhones ask once before a page may read the tilt, and only after a tap. */
+      var hint = root.querySelector(".chi-hint"), base = null, tilting = false;
+      onTilt = function (e) {
+        if (e.gamma == null || e.beta == null || done) return;
+        var a = 0; try { a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; } catch (x) {}
+        var lr = a === 90 ? e.beta : a === -90 || a === 270 ? -e.beta : e.gamma, ud = a === 90 ? -e.gamma : a === -90 || a === 270 ? e.gamma : e.beta;
+        if (!base) base = [lr, ud];
+        base[0] += (lr - base[0]) * 0.004; base[1] += (ud - base[1]) * 0.004;   // drifts to how it is held now, so it never sticks at one side
+        ptr = Math.max(-1, Math.min(1, (lr - base[0]) / 22)); mx = Math.max(-1, Math.min(1, ptr + pan)); my = Math.max(-1, Math.min(1, (ud - base[1]) / 22));
+        if (!tilting) { tilting = true; if (hint) hint.textContent = "Tilt your phone to look around"; }
+        kick();
+      };
+      var touchy = false; try { touchy = matchMedia("(pointer: coarse)").matches; } catch (e) {}
+      if (touchy && "DeviceOrientationEvent" in window) {
+        var DO = window.DeviceOrientationEvent;
+        if (typeof DO.requestPermission === "function") {
+          if (hint) hint.textContent = "Tap, then tilt your phone to look around";
+          var ask = function (e) { if (e.target === go) return; root.removeEventListener("click", ask, true); try { DO.requestPermission().then(function (r) { if (r === "granted") window.addEventListener("deviceorientation", onTilt); else if (hint) hint.textContent = "Swipe to look around"; }).catch(function () { if (hint) hint.textContent = "Swipe to look around"; }); } catch (x) {} };
+          root.addEventListener("click", ask, true);
+        } else { if (hint) hint.textContent = "Swipe to look around"; window.addEventListener("deviceorientation", onTilt); }
+      }
     }
     size(); try { go.focus({ preventScroll: true }); } catch (e) {}
   }
