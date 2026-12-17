@@ -7207,17 +7207,22 @@ function kitCard(){
     h("ol", {class:"prose small", style:"margin:0;padding-left:20px"}, h("li", {text:"Unzip it and put the video-editor folder in your home folder."}), h("li", {text:"Open that folder in Claude Code (the Code tab of the Claude app)."}), h("li", {text:"Say “set this up”. It installs what it needs and tells you when it is ready. START-HERE inside the folder has the rest."})));
 }
 function storageCard(){
-  if (!BRAIN.drive) return null;
-  const linked = footageFolders().filter(x => x.drive); const inp = h("input", {id:"cx-drive-in", class:"in", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"});
+  const linked = BRAIN.drive ? footageFolders().filter(x => x.drive) : []; const inp = h("input", {id:"cx-drive-in", class:"in", placeholder:"https://drive.google.com/drive/folders/…", autocomplete:"off", spellcheck:"false"});
   inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); driveSync(inp.value); } });
+  const osf = String((S.profile && S.profile.osFolder) || "").trim(); const hm = FS.data && (FS.data.roots || []).find(r => r.home); const onPc = !!(osf || hm);
+  const kinds = hm ? [...new Set(hm.dirs.filter(x => !x.includes("/")).map(x => segOf(x)).filter(Boolean))].map(g => ({broll:"B-roll", footage:"footage", podcast:"podcasts", photo:"photos", music:"music", sfx:"sound effects", doc:"scripts and docs", research:"research", brand:"brand files", gfx:"graphics", final:"finals"})[g]).filter(Boolean) : [];
+  const choose = async () => { if (!FS.data){ try { await fsLoad(true); } catch (e){} } fsChooseMain(); };
   return h("div", {class:"card stack-s", id:"cx-drive"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile"}, icon("folder")),
-      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Your storage"}), h("div", {class:"meta", text:linked.length ? "Your Drive folder is laid out in Assets: footage, photos, research, music and documents, each in its place." : "Paste the link to the Google Drive folder your content lives in. It reads the folder and every subfolder, and lays it all out in Assets."})),
-      linked.length ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
+      h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"Your storage"}), h("div", {class:"meta", text:"The one place your content lives: B-roll, footage, music, sound effects, photos, scripts. The Auto Editor takes its B-roll and music from here, and Assets shows it all."})),
+      onPc || linked.length ? h("span", {class:"pill good"}, icon("check"), "Connected") : null),
+    h("div", {class:"ff-row", id:"cx-pc"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:onPc ? osName() : "A folder on this computer"}),
+        h("div", {class:"meta", text:onPc ? (osf || "~/Movies/TheCreatorHub OS") + (kinds.length ? " · found: " + kinds.join(", ") : "") : "Pick any folder you already keep your content in. Its subfolders are recognised by name: B-roll, Music, Sound effects, Photos…"})),
+      btn(FS.wait === "pick" ? "Choose it on your computer…" : onPc ? "Change" : "Choose a folder", {class:"btn sm" + (onPc ? "" : " primary"), id:"cx-pc-go", disabled:FS.wait === "pick", onclick:choose}, "folder"), onPc ? btn("Open Assets", {class:"btn sm ghost", onclick:() => go("library")}) : null),
     linked.map(x => h("div", {class:"ff-row"}, h("span", {class:"tile sm"}, icon("folder")), h("div", {class:"grow", style:"min-width:0"}, h("b", {text:x.name}), h("div", {class:"meta", text:(x.syncedAt ? "Read " + ago(x.syncedAt) + " · " : "") + x.where})),
       btn(DRV.busy ? "Reading…" : "Read again", {class:"btn sm", disabled:DRV.busy, onclick:() => driveSync(x.where)}, "refresh"), btn("Open Assets", {class:"btn sm ghost", onclick:() => { S.ui.libTab = "footage"; go("library"); }}))),
-    linked.length ? null : h("div", {class:"toolbar"}, h("div", {class:"grow"}, inp), btn(DRV.busy ? "Reading…" : "Read my folder", {class:"btn sm primary", id:"cx-drive-go", disabled:DRV.busy, onclick:() => driveSync(inp.value)}, "folder")),
+    BRAIN.drive && !linked.length ? h("div", {class:"stack-s"}, h("span", {class:"lbl", text:"Or a Google Drive folder"}), h("div", {class:"toolbar"}, h("div", {class:"grow"}, inp), btn(DRV.busy ? "Reading…" : "Read my folder", {class:"btn sm", id:"cx-drive-go", disabled:DRV.busy, onclick:() => driveSync(inp.value)}, "folder"))) : null,
     DRV.msg ? h("p", {class:"meta", id:"cx-drive-msg", style:"margin:0", text:DRV.msg}) : null, DRV.err ? h("p", {class:"err", id:"cx-drive-err", style:"margin:0", text:DRV.err}) : null,
-    h("p", {class:"meta", style:"margin:0", text:"The folder must be shared with “Anyone with the link”. Only names, sizes and links are read; no file is copied. Frame.io is not connected yet."}));
+    h("p", {class:"meta", style:"margin:0", text:"Nothing is copied to TheCreatorHub. A computer folder needs the editor installed on that computer; a Drive folder must be shared with “Anyone with the link”. Frame.io is not connected yet."}));
 }
 /* The folder the installer makes on the creator's computer. It is listed first, once the editor on that computer has connected. */
 const HOME_FOLDER = {id:"home", name:"TheCreatorHub OS folder", where:"~/Movies/TheCreatorHub OS/Footage", home:true};
