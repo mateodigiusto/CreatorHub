@@ -2391,6 +2391,18 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .ly-line::before{content:"";position:absolute;top:2px;left:-4px;width:9px;height:9px;border-radius:50%;border:1.5px solid #30D158;background:var(--sunk)}
 .ly-info{margin:0}
 @media (max-width:700px){.ly{--ly-name:40px}.ly-name{font-size:0;padding:0 6px 0 10px}}
+
+.ly-box{touch-action:none;cursor:ew-resize}.ly-box.drag{cursor:grabbing}
+.ly-clip{cursor:grab}.ly-clip.moving{cursor:grabbing;z-index:2;box-shadow:0 0 0 1.5px #fff}
+.ly-clip.moved{border-style:dashed;border-color:#fff}
+
+.ly-head{padding:14px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--glass-flat);font-size:15px;width:100%}
+.ly-head:hover{border-color:var(--ink-3)}.ly-head svg{width:17px;height:17px}
+
+.edit-v{position:relative}
+.fin-play{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.75);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.fin-play[hidden]{display:none}.fin-play svg{width:26px;height:26px;margin-left:3px}
+.fin-play:hover{background:rgba(0,0,0,.72)}.fin-play:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -5021,6 +5033,12 @@ function finalPlayer(p){
   if (!v && c.url){ v = h("video", {src:c.url + "#t=0.1", controls:true, playsinline:true, preload:"metadata", "aria-label":p.name || "Final video"}); EDJ.finEls.set(p.jobId, v); }
   return v || (c.err ? h("p", {class:"meta", style:"color:#fff;padding:12px", text:"This video could not be loaded. Refresh to try again."}) : h("span", {class:"spin"}));
 }
+/* A big play button over a finished video while it is paused. It goes away while the video plays. */
+function finalPlay(p){
+  const v = EDJ.finEls.get(p.jobId); if (!v || !v.addEventListener) return null;
+  const b = h("button", {type:"button", class:"fin-play", "aria-label":"Play the video", onclick:() => { if (v.paused){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } else v.pause(); }}, icon("play"));
+  const set = () => { b.hidden = !v.paused; }; v.onplay = set; v.onpause = set; v.onended = set; set(); return b;
+}
 /* A finished video is approved, or sent back with what should change. The verdict is kept with the edit. */
 /* A small timeline under the video: where it is now, and a pin for every comment. Click anywhere to jump there. */
 /* The layers of a finished edit under its video: a ruler, one lane per kind of layer (titles, captions, graphics, B-roll, video,
@@ -5028,16 +5046,36 @@ function finalPlayer(p){
    should change about it. It is drawn from what the editor reported; nothing here opens another program. */
 function layerLanes(p, seek, onPick){
   const V = () => EDJ.finEls.get(p.jobId); const durOf = () => { const v = V(); return v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0; };
-  const has = !!(p.timeline && Array.isArray(p.timeline.tracks) && p.timeline.tracks.length); const open = !(EDJ.lanesShut && EDJ.lanesShut[p.id]);
-  const head = h("button", {type:"button", class:"ly-head", "aria-expanded":String(open), onclick:() => { (EDJ.lanesShut = EDJ.lanesShut || {})[p.id] = open; edRedraw(); }}, icon("layers"), h("b", {text:"Layers"}), has ? h("span", {class:"meta", text:p.timeline.tracks.reduce((a, t) => a + (t.items ? t.items.length : 0), 0) + " pieces on " + p.timeline.tracks.length + " tracks"}) : h("span", {class:"meta", text:"This edit did not hand back its layers, so only the video shows."}), h("span", {class:"grow"}), icon("chevR"));
+  const has = !!(p.timeline && Array.isArray(p.timeline.tracks) && p.timeline.tracks.length); const open = !!(EDJ.lanesOpen && EDJ.lanesOpen[p.id]);
+  const head = h("button", {type:"button", class:"ly-head", "aria-expanded":String(open), onclick:() => { (EDJ.lanesOpen = EDJ.lanesOpen || {})[p.id] = !open; edRedraw(); }}, icon("layers"), h("b", {text:open ? "Timeline" : "Open the timeline"}), has ? h("span", {class:"meta", text:p.timeline.tracks.reduce((a, t) => a + (t.items ? t.items.length : 0), 0) + " pieces on " + p.timeline.tracks.length + " tracks"}) : h("span", {class:"meta", text:"This edit did not hand back its layers, so only the video shows."}), h("span", {class:"grow"}), icon("chevR"));
   if (!open) return h("div", {class:"ly shut"}, head);
-  const box = h("div", {class:"ly-box"}); const line = h("i", {class:"ly-line"}); const ruler = h("div", {class:"ly-ruler"}); const lanes = h("div", {class:"ly-lanes"}); const info = h("p", {class:"ly-info meta", text:"Click a piece to jump to it."});
+  const box = h("div", {class:"ly-box"}); const line = h("i", {class:"ly-line"}); const ruler = h("div", {class:"ly-ruler"}); const lanes = h("div", {class:"ly-lanes"}); const info = h("p", {class:"ly-info meta", text:"Drag the timeline to scrub. Click a piece to jump to it, or drag it to move it."});
   let built = 0; const sel = (EDJ.laneSel && EDJ.laneSel[p.id]) || "";
   const build = () => { const d = durOf() || (has ? Math.max(...p.timeline.tracks.flatMap(t => t.items.map(x => x.end))) : 0); if (!d || built === d) return; built = d;
     const step = d <= 20 ? 2 : d <= 60 ? 5 : d <= 180 ? 15 : d <= 600 ? 60 : 300; ruler.replaceChildren(); for (let t = 0; t <= d; t += step){ const m = h("span", {text:rvClock(t)}); m.style.left = (t / d * 100) + "%"; ruler.append(m); }
-    lanes.replaceChildren(...rvTracks(p, d).map(tr => h("div", {class:"ly-lane k-" + tr.kind}, h("span", {class:"ly-name"}, icon(RV_KINDS[tr.kind].icon), tr.name), h("div", {class:"ly-track"}, tr.items.map(it => { const key = tr.kind + ":" + it.id; const b = h("button", {type:"button", class:"ly-clip" + (sel === key ? " on" : ""), title:(it.label || it.text || RV_KINDS[tr.kind].one) + "  " + rvClock(it.start) + " to " + rvClock(it.end), "aria-label":RV_KINDS[tr.kind].one + " at " + rvClock(it.start), onclick:e => { e.stopPropagation(); (EDJ.laneSel = EDJ.laneSel || {})[p.id] = key; lanes.querySelectorAll(".ly-clip.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); seek(it.start + 0.02); info.textContent = RV_KINDS[tr.kind].name + " · " + rvClock(it.start) + " to " + rvClock(it.end) + (it.text || it.label ? " · “" + String(it.text || it.label).slice(0, 90) + "”" : "") + ". Say what should change about it in the box."; if (onPick) onPick(tr, it); }}, h("span", {text:it.text || it.label || ""})); b.style.left = Math.max(0, it.start / d * 100) + "%"; b.style.width = Math.max(0.5, (Math.min(d, it.end) - it.start) / d * 100) + "%"; return b; }))))); };
+    lanes.replaceChildren(...rvTracks(p, d).map(tr => h("div", {class:"ly-lane k-" + tr.kind}, h("span", {class:"ly-name"}, icon(RV_KINDS[tr.kind].icon), tr.name), h("div", {class:"ly-track"}, tr.items.map(it => { const key = tr.kind + ":" + it.id; const b = h("button", {type:"button", class:"ly-clip" + (sel === key ? " on" : ""), title:(it.label || it.text || RV_KINDS[tr.kind].one) + "  " + rvClock(it.start) + " to " + rvClock(it.end), "aria-label":RV_KINDS[tr.kind].one + " at " + rvClock(it.start), onclick:e => { if (e.isTrusted) return; e.stopPropagation(); (EDJ.laneSel = EDJ.laneSel || {})[p.id] = key; lanes.querySelectorAll(".ly-clip.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); seek(it.start + 0.02); info.textContent = RV_KINDS[tr.kind].name + " · " + rvClock(it.start) + " to " + rvClock(it.end) + (it.text || it.label ? " · “" + String(it.text || it.label).slice(0, 90) + "”" : "") + ". Say what should change about it in the box."; if (onPick) onPick(tr, it); }}, h("span", {text:it.text || it.label || ""})); const mv = EDJ.laneMoves && EDJ.laneMoves[p.id] && EDJ.laneMoves[p.id][key]; const st0 = mv != null ? mv : it.start; if (mv != null) b.classList.add("moved"); b._it = it; b._tr = tr; b._key = key; b.style.left = Math.max(0, st0 / d * 100) + "%"; b.style.width = Math.max(0.5, (Math.min(d, it.end) - it.start) / d * 100) + "%"; return b; }))))); };
   const loop = () => { if (!box.isConnected) return; build(); const v = V(), d = durOf(); if (v && d) line.style.left = "calc(var(--ly-name) + (100% - var(--ly-name)) * " + Math.min(1, v.currentTime / d).toFixed(5) + ")"; requestAnimationFrame(loop); };
-  box.addEventListener("click", e => { const d = durOf(); if (!d) return; const r = box.getBoundingClientRect(); const nameW = parseFloat(getComputedStyle(box).getPropertyValue("--ly-name")) || 0; const x = (e.clientX - r.left - nameW) / (r.width - nameW); if (x >= 0 && x <= 1) seek(x * d); });
+  // Drag anywhere on the timeline to scrub the video. Drag a piece sideways to move it in time: it stays where you put it and
+  // the move is added to your list of changes, to be made when you press Apply changes.
+  const frac = e => { const r = box.getBoundingClientRect(); const nameW = parseFloat(getComputedStyle(box).getPropertyValue("--ly-name")) || 0; return (e.clientX - r.left - nameW) / (r.width - nameW); };
+  let dg = null;
+  box.addEventListener("pointerdown", e => { const d = durOf(); if (!d || e.button) return; const clip = e.target.closest && e.target.closest(".ly-clip"); const v = V();
+    if (clip && !clip._it.whole) dg = {clip, x0:e.clientX, f0:frac(e), start:parseFloat(clip.style.left) / 100 * d, moved:false};
+    else { const x = frac(e); if (x < 0 || x > 1) return; dg = {scrub:true, was:v && !v.paused}; if (v) v.pause(); seek(x * d); box.classList.add("drag"); }
+    try { box.setPointerCapture(e.pointerId); } catch (x){} e.preventDefault(); });
+  box.addEventListener("pointermove", e => { if (!dg) return; const d = durOf(); if (!d) return;
+    if (dg.scrub){ seek(Math.max(0, Math.min(1, frac(e))) * d); return; }
+    if (!dg.moved && Math.abs(e.clientX - dg.x0) < 5) return; dg.moved = true; const len = dg.clip._it.end - dg.clip._it.start; dg.now = Math.max(0, Math.min(d - len, dg.start + (frac(e) - dg.f0) * d)); dg.clip.style.left = (dg.now / d * 100) + "%"; dg.clip.classList.add("moving"); info.textContent = "Move to " + rvClock(dg.now); });
+  const drop = () => { const g = dg; dg = null; box.classList.remove("drag"); if (!g) return; const v = V();
+    if (g.scrub){ if (v && g.was){ const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } return; }
+    const c = g.clip; c.classList.remove("moving");
+    if (!g.moved){ c.click(); return; }
+    const it = c._it, tr = c._tr; const to = Math.round(g.now * 10) / 10; if (Math.abs(to - it.start) < 0.1){ c.style.left = (it.start / durOf() * 100) + "%"; return; }
+    ((EDJ.laneMoves = EDJ.laneMoves || {})[p.id] = (EDJ.laneMoves[p.id] || {}))[c._key] = to;
+    const what = RV_KINDS[tr.kind].one + (it.text || it.label ? " “" + String(it.text || it.label).slice(0, 60) + "”" : "");
+    rvAdd(p, it.start, 30, "Move the " + what + " from " + rvClock(it.start) + " to " + rvClock(to) + " (start at " + to.toFixed(1) + " s).");
+    toast("Move added. Press Apply changes to have it made."); setTimeout(edRedraw, 0); };
+  box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", () => { dg = null; box.classList.remove("drag"); });
   box.append(h("div", {class:"ly-rrow"}, h("span", {class:"ly-name"}), ruler), lanes, line); requestAnimationFrame(() => requestAnimationFrame(loop));
   const wf = String(p.workFolder || "").trim();
   return h("div", {class:"ly"}, head, box, h("div", {class:"toolbar"}, info, h("span", {class:"grow"}),
@@ -5202,7 +5240,7 @@ function editCard(p){
       const addB = btn("Add", {class:"btn", id:"chat-add-" + p.id, onclick:() => { if (!add()){ toast("Say what should change first."); ta.focus(); } }}, "plus");
       const apply = btn(open ? "Apply " + open + (open === 1 ? " change" : " changes") : "Apply changes", {class:"btn ai", onclick:() => { add(); if (!rvNotes(p.id).some(n => !n.done)){ toast("Say what should change first."); ta.focus(); return; } rvSend(p); }}, "send");
       body = [h("div", {class:"edit-done" + (wide ? " wide" : "")},
-        h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p)), miniTimeline(p, notes.filter(n => !n.whole), seek, chip)),
+        h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p), finalPlay(p)), miniTimeline(p, notes.filter(n => !n.whole), seek, chip)),
         h("div", {class:"edit-side"},
           h("p", {class:"prose", style:"margin:0", text:p.summary || "Done."}),
           verdictBar(p, () => ta.focus()),
