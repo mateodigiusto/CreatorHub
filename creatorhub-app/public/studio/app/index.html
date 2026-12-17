@@ -5713,7 +5713,8 @@ async function psCreate(format){
     const deck = {id, title, format, goal:"lesson", look:st.id, style:st, selection:{mode:"variety", text:""}, pool:PW.picked.slice(0, 60), plain, slides, caption, topic:idea.slice(0, 500), excluded:[]};
     PS.stage = "Placing your photos…"; scheduleRender();
     deck.slides = await psPick(deck);
-    PS.stage = "Laying it out…"; scheduleRender(); await new Promise(r => setTimeout(r, 700));
+    PS.stage = "Laying it out…"; scheduleRender(); await new Promise(r => setTimeout(r, 400));
+    if (claudeOK()){ PS.stage = "Looking at each frame…"; scheduleRender(); try { deck.slides = await psLook(deck); } catch (e){} }
     const {id:_, ...body} = deck; upsert("queue", id, body); PS.open = id; PS.cur = 0; PW.on = false; PS.form.look = st.id;
   } catch (e){ PS.err = e && e.code === "job_failed" && e.message ? e.message : claudeCopy(e); }
   finally { PS.busy = false; PS.stage = ""; render(); }
@@ -5750,7 +5751,7 @@ function psDraw(canvas, deck, i){
   /* Two layouts that take more than one photo: a cover of four photos in a grid, and a frame split into a top and a bottom photo.
      The extra photos come from the same pool as the rest, in a steady order, unless the creator picked them. */
   const extraIds = (() => { const lib = (deck.pool && deck.pool.length ? deck.pool : photoList().map(p => p.id)).filter(id => id !== sl.photoId && getDoc("photos", id)); const mine = Array.isArray(sl.photos) ? sl.photos.filter(id => getDoc("photos", id)) : []; const out = mine.slice(); for (let k = 0; out.length < 3 && lib.length && k < lib.length; k++){ const id = lib[(i * 5 + k * 3 + 1) % lib.length]; if (!out.includes(id)) out.push(id); } return out; })();
-  const drawCell = (id, x, y, w, hh) => { const p = id ? getDoc("photos", id) : null; const pim = p ? photoImage(id) : null; if (pim) psPhoto(c, pim, p, id === sl.photoId ? sl.crop : null, x, y, w, hh, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(x, y, w, hh); } };
+  let cellN = 0; const drawCell = (id, x, y, w, hh) => { const kc = cellN++; const p = id ? getDoc("photos", id) : null; const pim = p ? photoImage(id) : null; const own = (sl.crops && sl.crops[kc]) || (kc === 0 ? sl.crop : null) || (p && p.analysis ? null : {x:0, y:w > hh * 1.2 ? -0.62 : -0.25, zoom:1}); if (pim) psPhoto(c, pim, p, own, x, y, w, hh, st.grade); else { c.fillStyle = psRGBA(st.text, 0.08); c.fillRect(x, y, w, hh); } };
   const sfam = fo ? fo[1] : '"Inter","Helvetica Neue",Helvetica,Arial,sans-serif'; const words = (text, x, y, size, weightN, alignC, maxW) => { const keyW = String(sl.highlight || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean); c.font = weightN + " " + size + "px " + sfam; const lines = psWrap(c, text, maxW);
     for (const line of lines){ let lw = 0; const ws = line.split(" "); const fonts = ws.map(wd => (st.mark === "italic" && keyW.includes(wd.toLowerCase().replace(/[^a-z0-9]+/g, "")) ? "italic " : "") + weightN + " " + size + "px " + sfam); ws.forEach((wd, k) => { c.font = fonts[k]; lw += c.measureText(wd + (k < ws.length - 1 ? " " : "")).width; });
       let xx = alignC ? x - lw / 2 : x; ws.forEach((wd, k) => { c.font = fonts[k]; if (st.stroke){ c.lineJoin = "round"; c.lineWidth = size * 0.17; c.strokeStyle = "#000"; c.strokeText(wd, xx, y); } c.fillStyle = "#FFFFFF"; c.fillText(wd, xx, y); xx += c.measureText(wd + " ").width; }); y += size * 1.14; }
@@ -5835,6 +5836,30 @@ function psFontNeed(key){ const f = PS_FONTS[key]; if (!f || PS_FONT_ASKED.has(k
   Promise.all([document.fonts.load(f[2] + " 60px " + fam), document.fonts.load(f[3] + " 60px " + fam), document.fonts.load("italic " + f[3] + " 60px " + fam)]).then(() => scheduleRender(), () => {}); }
 function psCanvas(deck, i, cls){ const cv = h("canvas", {class:cls || "", "aria-label":"Frame " + (i + 1) + ": " + ((deck.slides[i] || {}).head || "")}); psDraw(cv, deck, i); return cv; }
 function psBlob(deck, i){ const cv = document.createElement("canvas"); psDraw(cv, deck, i); return new Promise((res, rej) => { try { cv.toBlob(b => (b ? res(b) : rej(new Error("blob"))), "image/png"); } catch (e){ rej(e); } }); }
+/* A second pair of eyes on the finished frames. Each frame is drawn small and shown to the AI, which says how every photo
+   should sit in its space (so no head is cut off) and where the words should go (so they are not on a face). Its answer is
+   applied to the frames; anything the creator placed by hand is left alone. */
+async function psLook(deck){
+  if (!claudeOK() || !deck || !deck.slides || !deck.slides.length) return deck.slides;
+  const st = psStyleOf(deck); const ids = new Set(); const cellsOf = (sl, i) => (st.layout === "split2" ? 2 : st.cover === "grid4" && i === 0 ? 4 : 1);
+  deck.slides.forEach(f => { if (f.photoId) ids.add(f.photoId); }); (deck.pool || []).slice(0, 40).forEach(id => ids.add(id));
+  await psFonts(); await photoFullAll([...ids].filter(id => getDoc("photos", id)));
+  const pics = []; const meta = [];
+  for (let i = 0; i < Math.min(10, deck.slides.length); i++){
+    const sl = deck.slides[i]; if (!sl.photoId) continue; const cv = document.createElement("canvas"); psDraw(cv, deck, i);
+    const k = 560 / cv.width; const sm = document.createElement("canvas"); sm.width = 560; sm.height = Math.round(cv.height * k); sm.getContext("2d").drawImage(cv, 0, 0, sm.width, sm.height);
+    const blob = await new Promise(r => sm.toBlob(r, "image/jpeg", 0.78)); if (!blob) continue;
+    pics.push(new File([blob], "frame" + (i + 1) + ".jpg", {type:"image/jpeg"})); meta.push({frame:i + 1, photos:cellsOf(sl, i), layout:cellsOf(sl, i) === 2 ? "two photos, top and bottom" : cellsOf(sl, i) === 4 ? "four photos in a grid, numbered left to right, top to bottom" : "one photo", words:[sl.head, sl.body].filter(Boolean).join(" / ").slice(0, 160), placedByHand:sl.y != null || !!sl.x});
+  }
+  if (!pics.length) return deck.slides;
+  const r = await brainPost("frames_fix", {format:deck.format === "story" ? "story" : "carousel", frames:JSON.stringify(meta)}, {images:pics});
+  const list = r && r.json && Array.isArray(r.json.frames) ? r.json.frames : []; const num = (v, a, b) => { if (v == null || v === "") return null; const n = Number(v); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : null; };
+  return deck.slides.map((sl, i) => { const f = list.find(x => Number(x.frame) === i + 1); if (!f) return sl; const out = {...sl};
+    if (Array.isArray(f.photos)){ const crops = f.photos.slice(0, 4).map(c => { const x = num(c && c.x, -1, 1), y = num(c && c.y, -1, 1), z = num(c && c.zoom, 1, 2); return x == null || y == null ? null : {x, y, zoom:z || 1}; }); if (crops.some(Boolean)){ out.crops = crops; if (crops[0] && !sl.crop) out.crop = crops[0]; } }
+    if (sl.y == null && !sl.x){ const ty = num(f.textY, 0.06, 0.94), tx = num(f.textX, -0.4, 0.4); if (ty != null) out.y = Math.round(ty * 1000) / 1000; if (tx != null && Math.abs(tx) > 0.02) out.x = Math.round(tx * 1000) / 1000; }
+    if (!sl.size){ const z = num(f.size, 0.6, 1.5); if (z != null && Math.abs(z - 1) > 0.04) out.size = Math.round(z * 100) / 100; }
+    out.looked = true; return out; });
+}
 async function psSave(deck, only){
   if (PS.saving) return; PS.saving = true; render();
   try {
@@ -5958,13 +5983,14 @@ function psEditor(deck){
   return h("div", {class:"stack", id:"ps-editor"},
     h("div", {class:"toolbar pe-top"}, btn("", {class:"btn ghost icon", "aria-label":"Back to the list", onclick:() => { PS.open = null; render(); }}, "chevR"), title, h("span", {class:"meta", text:fm.name + " · " + st.name}), h("span", {class:"grow"}),
       btn("", {class:"btn ghost icon", "aria-label":"Delete this post", title:"Delete", onclick:() => confirmModal("Delete this post", "The frames and the caption are removed. Your photos stay in your library.", "Delete", () => { remove("queue", deck.id); PS.open = null; render(); })}, "trash"),
+      btn(PS.looking ? "Looking at the frames…" : "Fix the layout with AI", {class:"btn", id:"ps-look-go", disabled:!!PS.looking || !claudeOK(), title:"The AI looks at every frame and moves photos and words so faces are in view and nothing sits on them", onclick:async () => { PS.looking = true; render(); try { const d0 = getDoc("queue", deck.id); const cleared = {...d0, id:deck.id, slides:d0.slides.map(x => { const {crops, looked, ...rest} = x; return rest; })}; const sl = await psLook(cleared); upsert("queue", deck.id, {slides:sl}); toast("Looked at every frame and adjusted the layout."); } catch (e){ toast(claudeCopy(e) || "The frames could not be checked. Try again."); } finally { PS.looking = false; render(); } }}, "wand"),
       btn(PS.saving ? "Saving…" : "Download all", {class:"btn primary", id:"ps-save", disabled:PS.saving, onclick:() => psSave(deck)}, "download")),
     h("div", {class:"pe"}, h("div", {class:"pe-left"}, stage), side));
 }
 /* While a carousel or story is being made: the stages, lit as they are reached, so it never looks idle. */
 function psStages(format, waited){
-  const steps = [["Reading your style and your photos", ""], ["Writing the frames", "Writing"], ["Choosing a photo for each frame", "Placing"], ["Laying every frame out in your style", "Laying"]];
-  const st = String(PS.stage || ""); let at = st.startsWith("Laying") ? 3 : st.startsWith("Placing") ? 2 : st.startsWith("Writing") ? 1 : 0; if (at === 0 && waited >= 2 && !PW.idea.trim()) at = 2;
+  const steps = [["Reading your style and your photos", ""], ["Writing the frames", "Writing"], ["Choosing a photo for each frame", "Placing"], ["Laying every frame out in your style", "Laying"], ["Looking at each frame: faces in view, words off the faces", "Looking"]];
+  const st = String(PS.stage || ""); let at = st.startsWith("Looking") ? 4 : st.startsWith("Laying") ? 3 : st.startsWith("Placing") ? 2 : st.startsWith("Writing") ? 1 : 0; if (at === 0 && waited >= 2 && !PW.idea.trim()) at = 2;
   return h("div", {class:"pw-stages", id:"pw-stages", "aria-live":"polite"}, h("h2", {text:"Making your " + (format === "story" ? "story sequence" : "carousel")}),
     h("ol", null, steps.map((x, k) => h("li", {class:k < at ? "done" : k === at ? "now" : ""}, k < at ? icon("check") : k === at ? h("span", {class:"spin"}) : h("i"), h("span", {text:x[0]})))),
     h("p", {class:"meta", style:"margin:0", text:waited > 3 ? waited + " seconds so far. It usually takes under a minute." : "It usually takes under a minute."}));
