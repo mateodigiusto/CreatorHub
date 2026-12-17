@@ -2317,6 +2317,29 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .tile-pics{display:flex;gap:4px;height:58px;margin:-4px -4px 8px}
 .tile-pics img{flex:1;min-width:0;height:100%;object-fit:cover;border-radius:10px;background:#111}
 .chip.src .src-th{width:30px;height:30px;border-radius:6px;object-fit:cover;flex:none;margin:-3px 2px -3px -4px;background:#111}
+
+/* nothing replays its entrance when the page refreshes itself, and no sweeping light on a waiting frame */
+.hero-opts,.hero-ex,.bld-screen img,.bld-screen.empty,.act-feed li.now span,.rv{animation:none}
+.bld-screen.empty{background:rgba(255,255,255,.035)}
+.src-cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,860px)}
+.src-card{position:relative;width:104px;display:grid;gap:3px;font-size:12px;text-align:left}
+.src-card b{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src-card .meta{font-size:11.5px}
+.src-pic{position:relative;height:104px;border-radius:14px;overflow:hidden;border:1px solid var(--line-2);background:var(--sunk);display:grid;place-items:center;color:var(--ink-3)}
+.src-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.src-pic svg{width:22px;height:22px}
+.src-tag{position:absolute;left:6px;bottom:6px;font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.65);color:#fff}
+.src-x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg,#000);display:grid;place-items:center;border:2px solid var(--bg,#000)}
+.src-x svg{width:11px;height:11px}.src-x:hover{transform:scale(1.08)}.src-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bld-live{display:grid;gap:10px}
+.bld-feed{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px;color:var(--ink-3)}
+.bld-feed li{display:flex;gap:9px;align-items:flex-start;line-height:1.4}
+.bld-feed li i{width:6px;height:6px;border-radius:50%;background:var(--line-2);margin-top:7px;flex:none}
+.bld-feed li.now{color:var(--ink)}.bld-feed li.now i{background:#30D158}
+.bld-says{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.bld-says li{display:flex;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2)}
+.bld-says b{font-weight:600;flex:none}
+.bld-say{display:flex;gap:8px;align-items:center}.bld-say .in{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -3736,7 +3759,7 @@ function renderRail(){
       themeButton(),
       h("button", {type:"button", class:"tree-item", "aria-current":S.view === "settings" ? "page" : null, onclick:() => go("settings", {settingsTab:"brand"})}, icon("settings"), h("span", {class:"lab", text:"Settings"}))));
 }
-function renderTopbar(){ $("#topbar").replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
+function renderTopbar(){ const sig = (apiOK() ? "a" : "s") + "|" + ((S.profile && (S.profile.name || S.profile.handle)) || "") + "|" + (BRAIN.user || BRAIN.username || "") + "|" + (BRAIN.code ? 1 : 0); const tb = $("#topbar"); if (tb.dataset.sig === sig && tb.childElementCount) return; tb.dataset.sig = sig; tb.replaceChildren(wsButton(true), apiOK() ? btn("", {class:"btn ghost icon", "aria-label":"Assistant", onclick:() => openAssistant()}, "message") : btn("", {class:"btn ghost icon", "aria-label":"Settings", onclick:() => go("settings", {settingsTab:"brand"})}, "settings")); }
 function renderTabbar(){
   const tabs = [["editor","Auto Editor","film"],["performance","Numbers","chart"],["home","Home","home"],FEATURES.posts ? ["posts","Posts","layers"] : ["scripts","Scripts","pen"],["more","More","grid"]];
   const moreViews = ["brain","scripts","tracker","library","competitors","reports","academy","help","settings"].filter(v => !tabs.some(t => t[0] === v));
@@ -4604,6 +4627,50 @@ function srcThumb(x){
   return "";
 }
 function srcThumbImg(x, cls){ const u = srcThumb(x); if (!u) return null; const im = h("img", {class:cls, alt:"", loading:"lazy", referrerpolicy:"no-referrer"}); im.onerror = () => im.remove(); im.src = u; return im; }
+/* What was added to this edit, shown above the prompt as small cards with a picture and a clear X, footage first, then the example. */
+/* "Edit in Claude Code": everything chosen for this edit, written out as one prompt the creator can paste into Claude Code
+   themself. Nothing is sent or started; it is copied to the clipboard. */
+function claudeCodePrompt(d){
+  const st = d.styleId ? styleById(d.styleId) : null; const fmt = (FORMATS.find(f => f[0] === d.format) || FORMATS[0])[1]; const sc = d.scriptId && getDoc("scripts", d.scriptId);
+  const where = x => x.kind === "name" ? x.label + " (a file on this computer; ask me where it is if you cannot find it)" : x.value;
+  return ["Edit a video for me. Work through it step by step and show me a frame when you place captions or graphics.", "",
+    finalBrief(d) || "(I have not said what I want yet. Ask me.)", "",
+    d.sources.length ? "" : "FOOTAGE\n- Ask me where the footage is.\n",
+    d.insp.length ? "MAKE IT LOOK LIKE THIS EXAMPLE\n" + d.insp.map(x => "- " + where(x)).join("\n") + "\n" : "",
+    "STYLE: " + (st ? st.name : "your call") + "   SHAPE: " + fmt + "   EFFORT: " + effortId(d.effort) + "   MADE WITH: " + (d.engine || "hyperframes"),
+    sc ? "\nTHE SCRIPT IT WAS FILMED FROM\n" + scriptText(sc) : "", "",
+    profileBlock(), "",
+    "Put the finished video in the Finals folder of my main folder and tell me the path."].filter(x => x !== "").join("\n").replace(/\n{3,}/g, "\n\n");
+}
+async function claudeCodeCopy(d){
+  const text = claudeCodePrompt(d);
+  try { await navigator.clipboard.writeText(text); toast("Prompt copied. Open Claude Code and paste it."); }
+  catch (e){ const ta = h("textarea", {class:"in", rows:"14", readonly:true, style:"width:100%;font-size:12.5px"}); ta.value = text; openModal({title:"Prompt for Claude Code", wide:true, body:h("div", {class:"stack-s"}, h("p", {class:"meta", style:"margin:0", text:"Select it all, copy it and paste it into Claude Code."}), ta)}); setTimeout(() => { ta.focus(); ta.select(); }, 50); }
+}
+function sourceCards(d){
+  const all = [...d.sources.map((x, i) => ({x, i, list:d.sources, tag:""})), ...d.insp.map((x, i) => ({x, i, list:d.insp, tag:"Example"}))]; if (!all.length) return null;
+  const ic = {folder:"folder", file:"film", link:"link", name:"film"};
+  return h("div", {class:"src-cards", id:"src-cards", "aria-label":"What you added"}, all.map(o => h("div", {class:"src-card", title:o.x.value},
+    h("div", {class:"src-pic"}, srcThumbImg(o.x, "") || icon(ic[o.x.kind] || "film"), o.tag ? h("span", {class:"src-tag", text:o.tag}) : null),
+    h("button", {type:"button", class:"src-x", "aria-label":"Remove " + o.x.label, title:"Remove", onclick:() => { o.list.splice(o.i, 1); edRedraw(); }}, icon("close")),
+    h("b", {text:o.x.label}), o.x.kind === "name" && o.x.size ? h("span", {class:"meta", text:clipSize(o.x.size)}) : h("span", {class:"meta", text:o.x.kind === "folder" ? "Folder" : o.x.kind === "link" ? "Link" : "File"}))));
+}
+/* While an edit is being made: the last things the editor did, newest at the bottom, and a box to tell it something now.
+   A note is read by the editor at its next step, so a change does not have to wait for the whole video. */
+function buildFeed(p, ev){
+  const lines = ev.filter(e => e.k === "say" || e.k === "run" || e.k === "stage" || e.k === "tool").slice(-6).map(e => ({k:e.k, t:String(e.k === "run" ? "Running " + actText(e) : e.k === "tool" ? "Using " + actText(e) : e.t || "").slice(0, 200)})).filter(x => x.t.trim());
+  const says = (EDJ.says && EDJ.says[p.jobId]) || []; const live = p.status === "working" || p.status === "queued";
+  const send = async () => { const el = document.getElementById("bld-say-" + p.jobId); const t = ((EDJ.sayDraft && EDJ.sayDraft[p.jobId]) || (el && el.value) || "").trim(); if (!t || EDJ.sayBusy) return; EDJ.sayBusy = true; render();
+    try { await brainPost("job_say", {id:p.jobId, text:t}); ((EDJ.says = EDJ.says || {})[p.jobId] = says.concat([{t, at:Date.now()}])); (EDJ.sayDraft = EDJ.sayDraft || {})[p.jobId] = ""; }
+    catch (e){ toast(claudeCopy(e) || "That note could not be sent. Try again."); } finally { EDJ.sayBusy = false; render(); } };
+  const inp = h("input", {class:"in", id:"bld-say-" + p.jobId, placeholder:"Tell it something now: “make that title smaller”", autocomplete:"off", maxlength:"600", "aria-label":"A note for the editor while it works", value:(EDJ.sayDraft && EDJ.sayDraft[p.jobId]) || ""});
+  inp.addEventListener("input", () => { (EDJ.sayDraft = EDJ.sayDraft || {})[p.jobId] = inp.value; }); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); send(); } });
+  return h("div", {class:"bld-live"},
+    lines.length ? h("ol", {class:"bld-feed", "aria-label":"What it is doing"}, lines.map((x, i) => h("li", {class:(i === lines.length - 1 ? "now " : "") + "k-" + x.k}, h("i"), h("span", {text:x.t})))) : null,
+    says.length ? h("ul", {class:"bld-says", "aria-label":"Your notes"}, says.slice(-3).map(x => h("li", null, h("b", {text:"You"}), h("span", {text:x.t})))) : null,
+    live ? h("div", {class:"bld-say"}, inp, btn(EDJ.sayBusy ? "Sending…" : "Send", {class:"btn sm", disabled:!!EDJ.sayBusy, onclick:send}, "send")) : null,
+    live ? h("p", {class:"meta", style:"margin:0", text:says.length ? "It reads your note at its next step and says when it is done." : "See something you do not like? Say it here. It reads the note at its next step, without starting again."}) : null);
+}
 function sourceChips(list){
   const ic = {folder:"folder", file:"film", link:"link", name:"film"};
   return list.length ? h("div", {class:"ec-files"}, list.map((x, i) => h("span", {class:"chip src k-" + x.kind, title:x.value}, srcThumbImg(x, "src-th") || icon(ic[x.kind]), h("b", {text:x.label}), x.kind === "folder" || x.kind === "file" ? h("span", {class:"meta", text:x.value.length > x.label.length ? " in " + x.value.slice(0, x.value.length - x.label.length).replace(/[\\/]+$/, "").split(/[\\/]/).slice(-2).join("/") : ""}) : x.kind === "name" && x.size ? h("span", {class:"meta", text:" " + clipSize(x.size)}) : null,
@@ -4747,27 +4814,28 @@ function composer(){
       line("Cutting", bs[0], h("span", {class:"ho-hint", text:(d.cut !== false ? "Silences, false starts and repeated takes come out." : "Your pacing is kept; only clear mistakes come out.") + (d.reels ? " You get several short videos back, one per strong moment." : " You get one video back.")})),
       line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : d.styleId ? "Set by " + styleById(d.styleId).name + ". Change any of them for this edit." : "The style you choose sets these."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null,
+      line("Claude Code", h("span", {class:"ho-ap"}, btn("Copy the prompt", {class:"btn sm", id:"ho-cc", onclick:() => claudeCodeCopy(d)}, "copy")),
+        h("span", {class:"ho-hint", text:"Rather run it yourself? This writes everything you chose here (footage, example, style, options and your words) as one prompt. Paste it into Claude Code on your computer."})),
       line("Autopilot", (() => { const n = h("input", {id:"ho-ap-n", type:"number", min:"1", max:"20", step:"1", value:String(AP.n), class:"in", "aria-label":"Videos a day", style:"width:74px", oninput:e => { AP.n = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1))); }}); return h("span", {class:"ho-ap"}, n, h("span", {class:"meta", text:"a day"}), btn(AP.busy ? "Saving…" : "Make these every day", {class:"btn sm primary", id:"ho-ap-add", disabled:AP.busy, onclick:autopilotAdd}, "refresh")); })(),
         h("span", {class:"ho-hint", text:"Takes the footage, example, style and prompt above and makes that many new videos every day, without pressing Run. Add a second style the same way."})));
   };
   if (!EDJ.expanded){
     const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
     const row = h("div", {class:"hero-row", id:"ec-drop"}, pick,
-      h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, (() => { const pics = d.sources.map(x => srcThumbImg(x, "")).filter(Boolean).slice(0, 3); return pics.length ? h("span", {class:"tile-pics n" + pics.length}, pics) : icon(d.sources.length ? "check" : "plus"); })(), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
-      h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; EDJ.fgOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, (() => { const pics = d.insp.map(x => srcThumbImg(x, "")).filter(Boolean).slice(0, 1); return pics.length ? h("span", {class:"tile-pics n1"}, pics) : icon(d.insp.length ? "check" : "plus"); })(), h("span", {text:d.insp.length ? "Example added" : "Example"})),
+      h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
+      h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; EDJ.fgOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
       h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; EDJ.fgOpen = false; EDJ.exOpen = false; edRedraw(); }}, d.styleId ? stylePic(styleById(d.styleId)) : icon("plus"), d.styleId ? h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name})) : h("span", {text:"Style"})),
       h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
     row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const to = e.target.closest && e.target.closest("#hero-example") ? d.insp : d.sources; const n = addSources(to, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(to, dt.files); if (n){ clearErr(); edRedraw(); } });
     return h("div", {class:"ec pb hero", id:"composer"},
       h("div", {class:"hero-h"}, liquidTitle("What are we editing?"), h("p", {text:"Add your footage, choose a style, and say what you want."})),
-      row,
+      sourceCards(d), row,
       EDJ.stylesOpen ? h("div", {class:"hero-styles"}, styleMenu(d.styleId, onStyle)) : null, d.styleId && styleNeeds(d.styleId) ? h("div", {class:"hero-styles"}, styleNeeds(d.styleId)) : null,
       EDJ.fgOpen ? h("div", {class:"hero-ex", id:"hero-fg"}, h("div", {class:"hero-ex-in"}, icon("link"), src, h("span", {class:"or", text:"or"}), h("label", {class:"hero-ex-file", for:"ec-pick"}, icon("upload"), "Choose files"), footageFolders().length ? h("button", {type:"button", class:"hero-ex-alt", onclick:() => { const x = footageFolders()[0]; addSources(d.sources, x.where); EDJ.fgOpen = false; edRedraw(); }}, icon("folder"), footageFolders()[0].name) : null),
         h("span", {class:"meta", text:"Where your footage is. Paste a Google Drive or Dropbox link (shared with anyone with the link), choose files from this computer, or drop them on Footage."})) : null,
-      sourceChips(d.sources), EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
-        h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, sourceChips(d.insp),
-      EDJ.need && EDJ.need.length && EDJ.err ? h("div", {class:"hero-ask", id:"ec-ask", role:"status"}, h("p", {id:"ec-err", text:EDJ.err}), h("div", {class:"hero-ask-b"}, EDJ.need.map(n => h("button", {type:"button", class:"btn sm", "data-need":n.id, onclick:n.go, text:n.label}))))
+      EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
+        h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, EDJ.need && EDJ.need.length && EDJ.err ? h("div", {class:"hero-ask", id:"ec-ask", role:"status"}, h("p", {id:"ec-err", text:EDJ.err}), h("div", {class:"hero-ask-b"}, EDJ.need.map(n => h("button", {type:"button", class:"btn sm", "data-need":n.id, onclick:n.go, text:n.label}))))
         : h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
       h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => { EDJ.optsOpen = true; edRedraw(); setTimeout(() => { const el = $("#hero-opts"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }, text:"Change"})),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
@@ -5012,7 +5080,8 @@ function buildPanel(p){
       h("div", {class:"bld-screen" + (wide ? " wide" : "") + (big ? "" : " empty")}, big ? h("img", {src:big.img, alt:"The frame the editor is working on: " + (big.t || "")}) : h("span", {class:"bld-wait"}, h("span", {class:"spin"}), h("span", {text:waiting ? "Waiting for your computer to pick it up" : change ? "Opening the finished edit" : "Getting your footage ready"})),
         big ? h("span", {class:"bld-tag", text:pickI != null && frames[pickI] ? big.t || "Frame" : "Working on this frame"}) : null),
       h("div", {class:"bld-side"},
-        h("p", {class:"bld-now", "aria-live":"polite", text:doing ? String(doing.k === "run" ? "Running " + actText(doing) : doing.t || "").slice(0, 220) : waiting ? "Your edit is in the queue." : "It has started. The first frames show up here in a moment."}),
+        ev.length ? null : h("p", {class:"bld-now", "aria-live":"polite", text:waiting ? "Your edit is in the queue." : "It has started. What it is doing shows up here in a moment."}),
+        buildFeed(p, ev),
         asks.length ? h("ul", {class:"bld-asks", "aria-label":"The changes being applied"}, asks.map(t => h("li", null, icon(at >= 4 ? "check" : "pen"), h("span", {text:t})))) : null,
         strip.length > 1 ? h("div", {class:"bld-strip", "aria-label":"Frames it has looked at"}, strip.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f && pickI != null ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})))) : null,
         h("p", {class:"meta", style:"margin:0", text:frames.length ? frames.length + (frames.length === 1 ? " frame" : " frames") + " checked so far. It looks at real frames of your video to place captions, cuts and graphics." : "You can keep using TheCreatorHub. This fills in by itself."}))));
@@ -5032,7 +5101,7 @@ function editCard(p){
         h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
     if (!EDJ.acts[p.jobId]) actPull(p.jobId); actWatch();
-    body = [buildPanel(p), actPanel(p, true), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
+    body = [buildPanel(p), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
     const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
