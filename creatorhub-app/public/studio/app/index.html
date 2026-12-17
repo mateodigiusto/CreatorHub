@@ -4809,6 +4809,13 @@ function askLine(need){
   const list = rest.length > 1 ? rest.slice(0, -1).join(", ") + " and " + rest[rest.length - 1] : rest[0];
   return "Before I start, I need to know " + list + "." + (w ? " I also did not get " + w.say + "." : "");
 }
+/* "Create 3 reels from this": how many separate videos the words ask for. One, unless a number sits in front of reels, videos, shorts, clips or edits. */
+function howManyAsked(text){
+  const W = {two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, couple:2};
+  const m = String(text || "").toLowerCase().match(/\b(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|a couple(?: of)?|couple(?: of)?)\s+(?:(?:[a-z-]+\s+){0,3}?)(reels|videos|shorts|clips|edits|tiktoks)\b/);
+  if (!m) return 1; const raw = m[1].replace(/^a /, "").replace(/ of$/, ""); const n = /^\d/.test(raw) ? parseInt(raw, 10) : (W[raw] || 1);
+  return Math.max(1, Math.min(6, n || 1));
+}
 async function runEdit(){
   const d = EDJ.draft; if (EDJ.sending) return; { const e = engineFromText(d.brief); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; } }
   if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} }
@@ -4829,11 +4836,16 @@ async function runEdit(){
   try {
     let sources = lite(d.sources);
     if (cloud) sources = await uploadClips(d.sources);
-    const r = await brainPost("job_create", {kind:"edit", title, payload:{where:cloud ? "cloud" : "", brief:finalBrief(dd), engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:profileBlock() + await brandFilesBlock()}}, {images:d.shots, small:true});
-    const job = r.job;
-    upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name:title, brief:d.brief.trim(), briefSent:sent, styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", createdAt:new Date().toISOString()});
+    const many = howManyAsked(said); const prof = profileBlock() + await brandFilesBlock(); let firstId = "";
+    for (let k = 1; k <= many; k++){
+      const one = many > 1 ? {...dd, reels:false} : dd; const name = many > 1 ? (title.slice(0, 66) + " · " + k + " of " + many) : title;
+      const brief = finalBrief(one) + (many > 1 ? "\n\nSEVERAL VIDEOS WERE ASKED FOR: " + many + " separate videos from this same footage, each made as its own job. This job makes video " + k + " of " + many + " only. Find the " + many + " strongest moments that stand on their own, number them in the order they appear in the footage, and make only number " + k + ". Hand back one finished video." : "");
+      const r = await brainPost("job_create", {kind:"edit", title:name, payload:{where:cloud ? "cloud" : "", brief, engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, styleId:st.id, styleName:st.name, style:stylePayload(st.id), footage:{sources}, inspiration:{refs:lite(d.insp)}, script:sc ? scriptText(sc) : "", profile:prof}}, {images:d.shots, small:true});
+      const job = r.job; if (!firstId) firstId = job.id;
+      upsert("projects", job.id, {jobId:job.id, where:cloud ? "cloud" : "", name, brief:d.brief.trim(), briefSent:sent, styleId:st.id, styleName:st.name, engine:cloud ? "hyperframes" : d.engine, effort:effortId(d.effort), format:d.format, folder:cloud ? "" : folder, sources, scriptId:d.scriptId || "", status:"queued", progress:"", summary:"", output:"", workFolder:"", ...(many > 1 ? {part:k, parts:many} : {}), createdAt:new Date(Date.now() - k).toISOString()});
+    }
     EDJ.draft = newDraft(); EDJ.draft.styleId = st.id; EDJ.draft.engine = d.engine; EDJ.draft.effort = effortId(d.effort);
-    S.ui.project = job.id; toast("Started. Follow it here."); watchEdits(true);
+    S.ui.project = firstId; toast(many > 1 ? many + " videos started. Each one has its own card." : "Started. Follow it here."); watchEdits(true);
   } catch (e){ EDJ.err = e && e.code === "upload" ? e.message : claudeCopy(e); }
   finally { EDJ.sending = false; EDJ.up = null; render(); }
 }
