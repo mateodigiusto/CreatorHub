@@ -2340,6 +2340,31 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .bld-says li{display:flex;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2)}
 .bld-says b{font-weight:600;flex:none}
 .bld-say{display:flex;gap:8px;align-items:center}.bld-say .in{flex:1;min-width:0}
+
+.bld.cc{gap:14px;padding:18px 20px}
+.cc-top{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-3)}
+.cc-ths{display:inline-flex;gap:6px}.cc-ths .bld-th{width:44px;height:28px;border-radius:6px;overflow:hidden;padding:0;border:1px solid var(--line-2);background:#000;cursor:pointer}
+.cc-ths .bld-th img{width:100%;height:100%;object-fit:cover;display:block}.cc-ths .bld-th.on{outline:2px solid var(--ink)}
+.cc-more{font-size:13px;color:var(--ink-3)}
+.cc-big{position:relative;width:min(100%,240px);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line-2)}
+.cc-big.wide{width:min(100%,460px);aspect-ratio:16/9}.cc-big img{width:100%;height:100%;object-fit:contain;display:block}
+.cc-said{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink);max-width:70ch}
+.cc-steps{list-style:none;margin:0;padding:12px 14px;display:grid;gap:11px;border:1px solid var(--line-2);border-radius:14px}
+.cc-steps li{display:flex;align-items:center;gap:11px;font-size:14.5px;color:var(--ink-3)}
+.cc-steps li.now{color:var(--ink);font-weight:500}.cc-steps li.done{color:var(--ink-2)}
+.cc-steps i{width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center}
+.cc-steps i.ok{background:var(--ink-2);color:var(--bg,#000)}.cc-steps i.ok svg{width:10px;height:10px}
+.cc-steps i.todo{border:1.5px dashed var(--line-2)}
+.cc-steps .spin{width:15px;height:15px;flex:none;margin:1px}
+.cc-now{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-3);min-height:30px}
+.cc-doing{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bld-clock{font-variant-numeric:tabular-nums;flex:none}
+.cc-dots{display:inline-grid;grid-template-columns:repeat(2,5px);gap:3px;flex:none}
+.cc-dots i{width:5px;height:5px;border-radius:50%;background:#D97757;animation:ccDot 1.2s ease-in-out infinite}
+.cc-dots i:nth-child(2){animation-delay:.15s}.cc-dots i:nth-child(4){animation-delay:.3s}.cc-dots i:nth-child(3){animation-delay:.45s}
+@keyframes ccDot{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cc-dots i{animation:none}}
+.cc-top .grow,.cc-now .grow{flex:1}
 </style>
 </head>
 <body>
@@ -4657,8 +4682,7 @@ function sourceCards(d){
 }
 /* While an edit is being made: the last things the editor did, newest at the bottom, and a box to tell it something now.
    A note is read by the editor at its next step, so a change does not have to wait for the whole video. */
-function buildFeed(p, ev){
-  const lines = ev.filter(e => e.k === "say" || e.k === "run" || e.k === "stage" || e.k === "tool").slice(-6).map(e => ({k:e.k, t:String(e.k === "run" ? "Running " + actText(e) : e.k === "tool" ? "Using " + actText(e) : e.t || "").slice(0, 200)})).filter(x => x.t.trim());
+function buildSay(p){
   const says = (EDJ.says && EDJ.says[p.jobId]) || []; const live = p.status === "working" || p.status === "queued";
   const send = async () => { const el = document.getElementById("bld-say-" + p.jobId); const t = ((EDJ.sayDraft && EDJ.sayDraft[p.jobId]) || (el && el.value) || "").trim(); if (!t || EDJ.sayBusy) return; EDJ.sayBusy = true; render();
     try { await brainPost("job_say", {id:p.jobId, text:t}); ((EDJ.says = EDJ.says || {})[p.jobId] = says.concat([{t, at:Date.now()}])); (EDJ.sayDraft = EDJ.sayDraft || {})[p.jobId] = ""; }
@@ -4666,7 +4690,6 @@ function buildFeed(p, ev){
   const inp = h("input", {class:"in", id:"bld-say-" + p.jobId, placeholder:"Tell it something now: “make that title smaller”", autocomplete:"off", maxlength:"600", "aria-label":"A note for the editor while it works", value:(EDJ.sayDraft && EDJ.sayDraft[p.jobId]) || ""});
   inp.addEventListener("input", () => { (EDJ.sayDraft = EDJ.sayDraft || {})[p.jobId] = inp.value; }); inp.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); send(); } });
   return h("div", {class:"bld-live"},
-    lines.length ? h("ol", {class:"bld-feed", "aria-label":"What it is doing"}, lines.map((x, i) => h("li", {class:(i === lines.length - 1 ? "now " : "") + "k-" + x.k}, h("i"), h("span", {text:x.t})))) : null,
     says.length ? h("ul", {class:"bld-says", "aria-label":"Your notes"}, says.slice(-3).map(x => h("li", null, h("b", {text:"You"}), h("span", {text:x.t})))) : null,
     live ? h("div", {class:"bld-say"}, inp, btn(EDJ.sayBusy ? "Sending…" : "Send", {class:"btn sm", disabled:!!EDJ.sayBusy, onclick:send}, "send")) : null,
     live ? h("p", {class:"meta", style:"margin:0", text:says.length ? "It reads your note at its next step and says when it is done." : "See something you do not like? Say it here. It reads the note at its next step, without starting again."}) : null);
@@ -5028,7 +5051,7 @@ async function actPull(id){
 }
 function actWatch(){
   clearTimeout(EDJ.actT); const live = listCol("projects").filter(p => p.jobId && p.status === "working"); if (!live.length || S.view !== "editor") return;
-  EDJ.actT = setTimeout(async () => { for (const p of live.slice(0, 3)) await actPull(p.jobId); scheduleRender(); actWatch(); }, 2200);
+  EDJ.actT = setTimeout(async () => { for (const p of live.slice(0, 3)) await actPull(p.jobId); actWatch(); }, 2200);
 }
 /* What a step says. A raw command line (paths, pipes) is replaced by what it is doing in plain words. */
 function actText(e){
@@ -5066,27 +5089,31 @@ function buildAt(p, steps){
   for (const t of texts){ for (let i = steps.length - 1; i > at; i--) if (steps[i][1].test(t)){ at = i; break; } }
   return at;
 }
+const BUILD_SAY = {"Start":"Pick up the edit", "Footage":"Bring in the footage", "Transcript":"Transcribe the video once", "Cut":"Cut the pauses and pick the best moments", "Captions":"Add the captions", "Graphics":"Add B-roll and graphics in the style", "Sound":"Add music and sound", "Render":"Render the video", "Check":"Check frames and loudness"};
 function buildPanel(p){
   const change = isChange(p); const STEPS = change ? CHANGE_STEPS : BUILD_STEPS; const at = buildAt(p, STEPS); const waiting = p.status === "queued"; const asks = change ? changeLines(p) : [];
-  // What the editor is looking at right now: the frames it pulls and checks as it works, newest large, the last few beside it.
+  // Laid out the way a working session reads: what it has done so far in one line, what it just said, the list of steps with
+  // the one in hand marked, and the thing it is doing this second with how long it has been at it.
   const a = EDJ.acts[p.jobId]; const ev = (a && a.events) || []; const frames = ev.filter(e => e.k === "frame" && e.img); const pickI = EDJ.bldPick && EDJ.bldPick[p.jobId];
-  const big = frames.length ? (pickI != null && frames[pickI] ? frames[pickI] : frames[frames.length - 1]) : null; const wide = p.format === "16:9" || p.format === "4:3";
-  const doing = [...ev].reverse().find(e => e.k === "say" || e.k === "run" || e.k === "stage");
-  const strip = frames.slice(-7); const base = frames.length - strip.length;
-  return h("div", {class:"bld" + (waiting ? " waiting" : ""), "data-build":p.jobId, "data-at":String(at)},
+  const big = pickI != null && frames[pickI] ? frames[pickI] : null; const n = k => ev.filter(e => e.k === k).length;
+  const cnt = [[n("run"), "ran", "command"], [n("read") + n("find"), "read", "file"], [n("write"), "wrote", "file"], [frames.length, "checked", "frame"]].filter(x => x[0]).map(x => x[1] + " " + x[0] + " " + x[2] + (x[0] === 1 ? "" : "s")).join(", ");
+  const said = [...ev].reverse().find(e => e.k === "say" && String(e.t || "").trim()); const doing = [...ev].reverse().find(e => e.k === "run" || e.k === "tool" || e.k === "read" || e.k === "write" || e.k === "find" || e.k === "stage");
+  const doingText = doing ? String(doing.k === "run" ? "Running " + actText(doing) : doing.k === "tool" ? "Using " + actText(doing) : doing.k === "read" ? "Reading " + actText(doing) : doing.k === "write" ? "Writing " + actText(doing) : doing.k === "find" ? "Looking for " + actText(doing) : doing.t || "").slice(0, 160) : waiting ? "Waiting for your computer to pick it up" : change ? "Opening the finished edit" : "Getting your footage ready";
+  const since = a && a.fresh ? a.fresh : Date.parse(p.createdAt || "") || Date.now(); const clock = h("span", {class:"bld-clock", "data-since":String(since), text:bldAgo(since)});
+  const thumbs = (list, base) => list.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})));
+  const top = frames.slice(-3); const more = frames.length - top.length;
+  return h("div", {class:"bld cc" + (waiting ? " waiting" : ""), "data-build":p.jobId, "data-at":String(at)},
     change ? h("p", {class:"bld-kind", text:"Applying your changes to the finished video. Everything else stays as it was."}) : null,
-    h("ol", {class:"bld-steps" + (change ? " short" : ""), "aria-label":change ? "Steps of the change" : "Steps of the edit"}, STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, h("i", null, i < at ? icon("check") : null), h("span", {text:i === 0 && waiting ? "Waiting" : st[0]})))),
-    h("div", {class:"bld-view" + (wide ? " wide" : "")},
-      h("div", {class:"bld-screen" + (wide ? " wide" : "") + (big ? "" : " empty")}, big ? h("img", {src:big.img, alt:"The frame the editor is working on: " + (big.t || "")}) : h("span", {class:"bld-wait"}, h("span", {class:"spin"}), h("span", {text:waiting ? "Waiting for your computer to pick it up" : change ? "Opening the finished edit" : "Getting your footage ready"})),
-        big ? h("span", {class:"bld-tag", text:pickI != null && frames[pickI] ? big.t || "Frame" : "Working on this frame"}) : null),
-      h("div", {class:"bld-side"},
-        ev.length ? null : h("p", {class:"bld-now", "aria-live":"polite", text:waiting ? "Your edit is in the queue." : "It has started. What it is doing shows up here in a moment."}),
-        buildFeed(p, ev),
-        asks.length ? h("ul", {class:"bld-asks", "aria-label":"The changes being applied"}, asks.map(t => h("li", null, icon(at >= 4 ? "check" : "pen"), h("span", {text:t})))) : null,
-        strip.length > 1 ? h("div", {class:"bld-strip", "aria-label":"Frames it has looked at"}, strip.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f && pickI != null ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})))) : null,
-        h("p", {class:"meta", style:"margin:0", text:frames.length ? frames.length + (frames.length === 1 ? " frame" : " frames") + " checked so far. It looks at real frames of your video to place captions, cuts and graphics." : "You can keep using TheCreatorHub. This fills in by itself."}))));
+    cnt || top.length ? h("div", {class:"cc-top"}, h("span", {class:"cc-cnt", text:cnt ? cnt.charAt(0).toUpperCase() + cnt.slice(1) : "Started"}), h("span", {class:"grow"}), more > 0 ? h("span", {class:"cc-more", text:"+" + more}) : null, h("span", {class:"cc-ths"}, thumbs(top, frames.length - top.length))) : null,
+    big ? h("div", {class:"cc-big" + (p.format === "16:9" || p.format === "4:3" ? " wide" : "")}, h("img", {src:big.img, alt:"A frame the editor checked: " + (big.t || "")}), h("span", {class:"bld-tag", text:big.t || "Frame"})) : null,
+    h("p", {class:"cc-said", "aria-live":"polite", text:said ? String(said.t).slice(0, 420) : waiting ? "Your edit is in the queue. It starts as soon as the editor on your computer picks it up." : "It has started. What it is thinking shows up here in a moment."}),
+    asks.length ? h("ul", {class:"bld-asks", "aria-label":"The changes being applied"}, asks.map(t => h("li", null, icon(at >= 4 ? "check" : "pen"), h("span", {text:t})))) : null,
+    h("ol", {class:"cc-steps", "aria-label":change ? "Steps of the change" : "Steps of the edit"}, STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, i < at ? h("i", {class:"ok"}, icon("check")) : i === at ? h("span", {class:"spin"}) : h("i", {class:"todo"}), h("span", {text:i === 0 && waiting ? "Waiting to start" : (!change && BUILD_SAY[st[0]]) || st[0]})))),
+    h("div", {class:"cc-now"}, h("span", {class:"cc-dots", "aria-hidden":"true"}, h("i"), h("i"), h("i"), h("i")), h("span", {class:"cc-doing", text:doingText}), clock, h("span", {class:"grow"}), frames.length ? h("span", {class:"cc-ths"}, thumbs(frames.slice(-1), frames.length - 1)) : null),
+    buildSay(p));
 }
-
+function bldAgo(t){ const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s"; }
+setInterval(() => { document.querySelectorAll(".bld-clock[data-since]").forEach(el => { el.textContent = bldAgo(Number(el.dataset.since)); }); }, 1000);
 function editCard(p){
   const st = styleById(p.styleId); const acts = [];
   const del = () => confirmModal("Remove this edit", "It is removed from TheCreatorHub. The files on your computer stay where they are.", "Remove", () => { if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); rvNotes(p.id).forEach(n => remove("notes", n.id)); remove("projects", p.id); });
