@@ -3240,7 +3240,7 @@ function claudeCodeCard(){
 }
 function connectModal(){
   const body = h("div", {class:"stack-s"}); let closed = false;
-  const draw = () => { if (closed) return; const a = document.activeElement; if (a && body.contains(a) && a.tagName === "INPUT" && body.firstChild) return; body.replaceChildren(aiKeyCard(draw), h("div", {class:"card stack-s"}, h("div", null, h("b", {text:"The editor on your computer"}), h("div", {class:"meta", text:"Edits run on your own computer, so your footage never leaves it and nothing is uploaded."})), connectPanel(draw))); };
+  const draw = () => { if (closed) return; const a = document.activeElement; if (a && body.contains(a) && a.tagName === "INPUT" && body.firstChild) return; body.replaceChildren(aiKeyCard(draw), h("div", {class:"card stack-s"}, h("div", null, h("b", {text:"The editor on your computer"}), h("div", {class:"meta", text:"Edits run on your own computer, so your footage never leaves it. Only a small copy of each finished video is sent, so you can watch it here."})), connectPanel(draw))); };
   draw(); const un = onRender(draw); openModal({title:"Turn on the AI", body, onClose:() => { closed = true; un(); }});
 }
 /* The creator's own Claude API key: with it, scripts, Ask AI and analysis answer right here in the app.
@@ -3960,7 +3960,7 @@ function wizardUpdate(root, el){
     body = [h("div", null, h("h1", {text:"Turn on the AI"}), h("p", {class:"lede", text:"Two connections, once. Your Claude API key makes scripts, Ask AI and analysis work right here in the app. Claude Code on your computer edits your videos, so your footage never leaves your machine."})),
       st === "absent" || st === "nocode" || st === "denied" ? null : aiKeyCard(() => wizardUpdate(null, wrap)),
       h("div", {class:"card wz-connect" + (codeSeen() ? " ok" : "")}, h("div", {class:"grow stack-s", style:"min-width:220px"}, h("div", null, h("b", {text:"Claude Code, for editing your videos"}), h("div", {class:"meta", id:"wz-claude", text:line})), st === "absent" ? null : connectPanel(() => wizardUpdate(null, wrap)))),
-      h("div", {class:"prose small"}, h("p", {text:"What TheCreatorHub’s server sees: your brief, your style and your profile, so the AI gets the right instructions. Your API key is saved with your account, encrypted, and only ever passed on to Claude. Your video files stay on your computer."}))];
+      h("div", {class:"prose small"}, h("p", {text:"What TheCreatorHub’s server sees: your brief, your style and your profile, so the AI gets the right instructions. Your API key is saved with your account, encrypted, and only ever passed on to Claude. Your footage stays on your computer; only a small copy of each finished video is sent, so you can watch it here."}))];
   } else if (step === 1){
     const files = h("input", {type:"file", accept:"image/*", multiple:true, class:"sr", id:"wz-shots", onchange:async e => { const fs = [...e.target.files].slice(0, 4); e.target.value = ""; for (const f of fs){ const b = await shotBlob(f); if (b && WZ.shots.length < 4) WZ.shots.push(b); } wizardUpdate(null, wrap); }});
     const bio = bindText(h("textarea", {rows:"2", id:"wz-bio", placeholder:"Paste your bio, or say in a line or two what you do and who it’s for"}), v => { d.bio = v; }, 0); bio.value = d.bio || "";
@@ -4077,7 +4077,7 @@ function obDraw(fresh){
       h("label", {class:"ob-f"}, h("span", {text:"What the content is about"}), area("ob-niche", "niche", "Fitness coaching for busy founders")), h("label", {class:"ob-f"}, h("span", {text:"Who it is for"}), area("ob-aud", "audience", "Founders in their thirties who have no time to train")), h("label", {class:"ob-f"}, h("span", {text:"What it sells"}), area("ob-offer", "offer", "A 12-week coaching programme"))]; }
   else if (key === "app"){ q = "What do you edit in?"; sub = "The AI can build the whole video itself, or work inside the app you already use. You can change this for any edit.";
     body = [cards(ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; })]; }
-  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub OS folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub OS folder in Movies for your footage. Nothing is uploaded.";
+  else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub OS folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub OS folder in Movies for your footage. Your footage is not uploaded.";
     body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
       OB.os === "win" ? h("p", {class:"ob-note", text:"The editor runs on a Mac for now. On Windows you can use everything else in TheCreatorHub, and run edits from a Mac later."}) : copyBox("ob-line", "Your install line", installLine()), obDemo()];
     nextLabel = on ? "Continue" : "I will do it later"; if (!on && !OB.poll){ OB.poll = setInterval(() => { if (OB_STEPS[OB.i] !== "install" || S.profile){ clearInterval(OB.poll); OB.poll = 0; return; } brainCheck().then(() => { if (codeActive() || codeSeen()){ clearInterval(OB.poll); OB.poll = 0; obDraw(true); } }).catch(() => {}); }, 6000); } }
@@ -4666,7 +4666,7 @@ function editorGate(){
   if (st === "soon") return h("div", {class:"banner", id:"ed-soon"}, icon("info"), h("span", {class:"grow", text:"The AI editor is being switched on. Set up your edit now; the Run button turns on by itself."}));
   if (st === "offline") return claudeGate("the editor");
   if (cloudReady()) return null;
-  if (st === "waiting" || (claudeOK() && !codeSeen())) return h("div", {class:"banner ai", id:"ed-connect"}, icon("info"), h("span", {class:"grow", text:"Edits run on your own computer, so nothing is uploaded. Install the editor once; it takes a minute."}), btn("Install the editor", {class:"btn sm primary", onclick:connectModal}));
+  if (st === "waiting" || (claudeOK() && !codeSeen())) return h("div", {class:"banner ai", id:"ed-connect"}, icon("info"), h("span", {class:"grow", text:"Edits run on your own computer, so your footage is not uploaded. Install the editor once; it takes a minute."}), btn("Install the editor", {class:"btn sm primary", onclick:connectModal}));
   if (st === "nocode" || st === "denied") return claudeGate("the editor");
   return null;
 }
@@ -4924,7 +4924,7 @@ function composer(){
     box,
     cloudReady() ? h("div", {class:"seg pb-where", role:"group", "aria-label":"Where the edit runs"}, [["cloud", "Edit in the cloud"], ["local", "Edit on my computer"]].map(([v, l]) => h("button", {type:"button", "aria-pressed":String((d.where || "local") === v), onclick:() => { d.where = v; edRedraw(); }}, l)),
       h("span", {class:"meta", text:d.where === "cloud" ? "Nothing to install. " + Math.max(0, (BRAIN.cloud.monthlyEdits || 0) - (BRAIN.cloud.edits || 0)) + " of " + (BRAIN.cloud.monthlyEdits || 0) + " cloud edits left this month." : "Runs in Claude Code on your computer. Your footage never leaves it."})) : null,
-    h("p", {class:"pb-note", text:cloudReady() && d.where === "cloud" ? "Add clips with the plus, drop them on the box, or paste a link. Your clips upload when you press Run it, and the finished video comes back here." : "Add clips with the plus, drop them on the box, or paste a link. Nothing is uploaded: the edit runs on your computer."}),
+    h("p", {class:"pb-note", text:cloudReady() && d.where === "cloud" ? "Add clips with the plus, drop them on the box, or paste a link. Your clips upload when you press Run it, and the finished video comes back here." : "Add clips with the plus, drop them on the box, or paste a link. Your footage is not uploaded: the edit runs on your computer."}),
     more);
 }
 function editTitle(d){
@@ -8011,7 +8011,7 @@ function connectionsSection(){
   return h("div", {class:"stack"},
     st === "absent" || st === "nocode" || st === "denied" ? null : aiKeyCard(() => render()),
     h("div", {class:"card stack-s"}, h("div", {style:"display:flex;gap:14px;align-items:center"}, h("span", {class:"tile", style:"--hue:var(--h-settings)"}, icon("terminal")), h("div", {style:"flex:1;min-width:0"}, h("b", {style:"font-weight:600;display:block", text:"The editor on your computer"}), h("div", {class:"meta", text:line}))), connectPanel(() => render())),
-    h("div", {class:"prose small"}, h("p", {text:"Scripts, Ask AI and analysis run on your Claude API key, right in the app. Video edits and reading Instagram run in Claude Code on your computer. What goes to TheCreatorHub’s server: your briefs, your style, your profile, the words you add and the numbers you load, so the AI gets the right instructions. Your API key is saved with your account, encrypted, and only ever passed on to Claude. Your video files never leave your computer."})));
+    h("div", {class:"prose small"}, h("p", {text:"Scripts, Ask AI and analysis run on your Claude API key, right in the app. Video edits and reading Instagram run in Claude Code on your computer. What goes to TheCreatorHub’s server: your briefs, your style, your profile, the words you add and the numbers you load, so the AI gets the right instructions. Your API key is saved with your account, encrypted, and only ever passed on to Claude. Your footage never leaves your computer; only a small copy of each finished video is sent, so you can watch it here."})));
 }
 function dataSection(){
   return h("div", {class:"grid2"},

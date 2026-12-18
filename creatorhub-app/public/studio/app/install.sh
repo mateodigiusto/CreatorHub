@@ -1,5 +1,5 @@
 #!/bin/bash
-# TheCreatorHub editor for Mac. It runs quietly on your computer and edits your videos where they are: nothing is uploaded.
+# TheCreatorHub editor for Mac. It runs quietly on your computer and edits your videos where they are. Your footage is not uploaded; a small copy of each finished video is sent so it plays in the app.
 # Use the line from the app (Connectors), which ends with your own key:
 #   curl -fsSL https://thecreatorhub.app/app/install.sh | bash -s -- CH-XXXXX-XXXXX-XXXXX
 set -e
@@ -255,7 +255,7 @@ Docs      scripts, offers, brand notes
 Finals    finished videos land here
 
 Drop files in the right folder and just say what you want in the app.
-Nothing in here is uploaded. It stays on this computer.
+Your footage is not uploaded. It stays on this computer. Only a small copy of each finished video is sent, so you can watch it in the app.
 TXT
 fi
 # The ready-made pieces every editor gets (sound effects and more) go into the same folder, once.
