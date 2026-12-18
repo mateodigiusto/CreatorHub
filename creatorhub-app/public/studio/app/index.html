@@ -2090,6 +2090,12 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .verdict{display:flex;gap:8px;flex-wrap:wrap}
 .vd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;font-size:13px;color:var(--ink-2);border:1px solid var(--line-2);transition:background .15s,color .15s,border-color .15s}
 .vd svg{width:13px;height:13px}
+.vd.tl{background:var(--ink);border-color:var(--ink);color:var(--bg,#000);font-weight:600}.vd.tl:hover{opacity:.86;color:var(--bg,#000)}
+.ed-notes{display:grid;gap:6px;min-width:0}
+.ap-new{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:14px;border:1px dashed var(--line-2)}
+.ap-new select{flex:1;min-width:180px}
+.ap-today{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
+.ap-today li{display:flex;gap:10px;align-items:center;min-width:0}.ap-today li span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
 .vd:hover{color:var(--ink);border-color:var(--ink-3)}
 .vd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vd.ok[aria-pressed="true"]{background:color-mix(in srgb,#30D158 16%,transparent);border-color:color-mix(in srgb,#30D158 50%,transparent);color:#30D158}
@@ -4749,23 +4755,44 @@ async function autopilotAdd(){
   toast(n + (n === 1 ? " video" : " videos") + " a day in " + st.name + " added to Autopilot");
   setTimeout(() => { const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 80);
 }
+/* A routine made right in the Autopilot card: a style and a number. Footage is the main folder, the rest is the defaults. */
+async function autopilotQuick(){
+  if (AP.busy) return; const cur = apCfg(); const n = Math.max(1, Math.min(20, Math.floor(Number(AP.qn) || 1)));
+  if (!codeSeen()){ toast("Install the editor on your computer first (Connectors). Autopilot runs there."); return; }
+  if (autopilotTotal(cur.routines) + n > 20){ toast("Autopilot makes at most 20 videos a day in total."); return; }
+  if (cur.routines.length >= 12){ toast("Remove a routine first: that is the most Autopilot can hold."); return; }
+  const st = styleById(AP.qs || (S.profile && S.profile.editingStyle) || ""); const d = {...newDraft(), styleId:st.id, where:"local"};
+  const r = {id:uid("ap"), perDay:n, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:"", footage:[], example:[]};
+  await autopilotWrite([...cur.routines, r], true); AP.adding = false; toast(n + (n === 1 ? " video" : " videos") + " a day in " + st.name + ". Autopilot is on."); render();
+}
 function autopilotCard(){
   if (!S.profile) return null;
-  const a = apCfg(); const list = a.routines; if (!list.length) return null;
+  const a = apCfg(); const list = a.routines; const none = !list.length;
   const day = new Date().toISOString().slice(0, 10); const today = edits().filter(p => p.auto && String(p.createdAt || "").slice(0, 10) === day); const made = today.filter(p => p.status === "done").length; const total = autopilotTotal(list);
   const set = (id, patch) => autopilotWrite(list.map(r => r.id === id ? {...r, ...patch} : r), a.on);
-  const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your TheCreatorHub OS folder";
+  const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your " + osName() + " folder";
     return h("div", {class:"ap-row", "data-routine":r.id}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
       h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:"From " + from + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
       h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.busy || r.perDay <= 1, onclick:() => set(r.id, {perDay:r.perDay - 1})}, "−"), h("span", {text:r.perDay + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.busy || total >= 20, onclick:() => set(r.id, {perDay:r.perDay + 1})}, "+")),
       btn("", {class:"btn sm ghost icon", "aria-label":"Remove " + st.name + " from Autopilot", onclick:() => autopilotWrite(list.filter(x => x.id !== r.id), a.on)}, "close")); };
+  if (!AP.qs) AP.qs = (S.profile && S.profile.editingStyle) || ""; if (!AP.qn) AP.qn = 1;
+  const opt = (v, l) => h("option", {value:v, text:l}); const mine = customStyles();
+  const sel = h("select", {class:"in", id:"ap-style", "aria-label":"Style", onchange:e => { AP.qs = e.target.value; }}, mine.length ? h("optgroup", {label:"Your styles"}, mine.map(c => opt(c.id, c.name || "My style"))) : null, h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name)))); sel.value = styleById(AP.qs).id;
+  const form = h("div", {class:"ap-new", id:"ap-new"}, sel,
+    h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day"}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.qn <= 1, onclick:() => { AP.qn--; render(); }}, "−"), h("span", {text:AP.qn + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.qn >= 20 - total, onclick:() => { AP.qn++; render(); }}, "+")),
+    btn(AP.busy ? "Saving…" : none ? "Start Autopilot" : "Add", {class:"btn sm primary", id:"ap-start", disabled:AP.busy, onclick:autopilotQuick}, "refresh"),
+    none ? null : btn("Cancel", {class:"btn sm ghost", onclick:() => { AP.adding = false; render(); }}));
+  const state = none ? "Off. It can make your videos every day by itself." : !a.on ? "Paused. Nothing is made until you turn it back on." : !codeActive() ? total + (total === 1 ? " video" : " videos") + " a day. Your computer is off right now, so it continues when it is back on. Today: " + made + " of " + total + " finished." : total + (total === 1 ? " video" : " videos") + " a day. Today: " + made + " of " + total + " finished.";
+  const word = p => p.status === "done" ? (p.verdict === "approved" ? "Approved" : "Finished: have a look") : p.status === "working" ? "Being made now" : p.status === "queued" ? "Next in line" : p.status === "failed" ? "Did not work" : "Stopped";
   return h("section", {class:"card ap-card stack-s", id:"autopilot"},
     h("div", {class:"ap-head"}, h("span", {class:"tile"}, icon("refresh")),
-      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Autopilot"}), h("div", {class:"meta", id:"ap-state", text:a.on ? total + (total === 1 ? " video" : " videos") + " a day. Today: " + made + " of " + total + " finished." : "Paused. Nothing is made until you turn it back on."})),
+      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Autopilot"}), h("div", {class:"meta", id:"ap-state", text:state})),
       a.on ? h("span", {class:"pill good", id:"ap-on"}, icon("check"), "On") : null,
-      btn(a.on ? "Pause" : "Turn on", {class:"btn sm" + (a.on ? "" : " primary"), id:"ap-toggle", disabled:AP.busy, onclick:() => autopilotWrite(list, !a.on)})),
+      none ? null : btn(a.on ? "Pause" : "Turn on", {class:"btn sm" + (a.on ? "" : " primary"), id:"ap-toggle", disabled:AP.busy, onclick:() => autopilotWrite(list, !a.on)})),
+    none ? h("p", {class:"meta", style:"margin:0", text:"Pick a style and how many videos a day. Each day it takes the next unedited videos from the Footage folder in " + osName() + ", oldest first, edits them while your computer is on, and puts them in Finals for you to approve."}) : null,
     list.map(row),
-    h("p", {class:"meta", style:"margin:0", text:"Each day it takes the next unedited videos from each routine's footage, oldest first, and edits them one at a time while your computer is on. Finished videos land in Finals. To add another style, set it up above and choose Autopilot in Options. Every video counts against your monthly allowance."}));
+    today.length ? h("ul", {class:"ap-today", id:"ap-today"}, today.slice(0, 6).map(p => h("li", null, h("span", {text:p.name || "Untitled"}), h("span", {class:"meta", text:word(p)})))) : null,
+    none || AP.adding ? form : h("div", {class:"toolbar"}, btn("Add another style", {class:"btn sm ghost", id:"ap-add", disabled:total >= 20, onclick:() => { AP.adding = true; AP.qn = 1; render(); }}, "plus"), h("span", {class:"meta", text:"Finished videos land in Finals."})));
 }
 function editorGate(){
   const st = S.claude.status;
@@ -5217,12 +5244,24 @@ function miniTimeline(p, notes, seek, chip){
   hook();
   return h("div", {class:"mt"}, bar, clock);
 }
-function verdictBar(p, onAsk){
+/* What the editor wrote about a finished video can run to a page. Beside the video it is two lines; the rest opens on request. */
+function shortNotes(p){
+  const full = String(p.summary || "").trim(); if (!full) return h("p", {class:"prose", style:"margin:0", text:"Done."});
+  let head = full.split(/(?<=[.!?])\s(?=[A-Z][A-Z' ]{3,}:)|\n/)[0].trim(); const m = head.match(/^(.+?[.!?])(\s+.+?[.!?])?(?=\s|$)/); if (m && head.length > 170) head = (m[1] + (m[2] && (m[1] + m[2]).length <= 170 ? m[2] : "")).trim();
+  if (head.length > 190) head = head.slice(0, 180).replace(/\s+\S*$/, "") + "…";
+  const rest = full.length > head.length + 12;
+  const body = full.replace(/(?<=[.!?])\s(?=[A-Z][A-Z' ]{3,}:)/g, "\n\n").replace(/(?<=[:.])\s-\s(?=\S)/g, "\n• ");
+  const open = EDJ.notesOpen && EDJ.notesOpen[p.id];
+  return h("div", {class:"ed-notes"}, h("p", {class:"prose", style:"margin:0", text:head}),
+    rest ? h("details", {class:"more", open:open ? true : null, ontoggle:e => { (EDJ.notesOpen = EDJ.notesOpen || {})[p.id] = e.target.open; }}, h("summary", {text:"Everything the editor did"}), h("p", {class:"prose small", style:"margin:8px 0 0;white-space:pre-wrap", text:body})) : null);
+}
+function verdictBar(p, onAsk, tl){
   const v = p.verdict || "";
   const set = x => { upsert("projects", p.id, {verdict:v === x ? "" : x, verdictAt:new Date().toISOString()}); toast(v === x ? "Cleared" : x === "approved" ? "Approved" : "Marked for changes"); };
   return h("div", {class:"verdict", "data-verdict":v || "none"},
     h("button", {type:"button", class:"vd ok", "aria-pressed":String(v === "approved"), onclick:() => set("approved")}, icon("check"), v === "approved" ? "Approved" : "Approve"),
-    h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); if (onAsk) onAsk(); else rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"));
+    h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); if (onAsk) onAsk(); else rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"),
+    tl ? h("button", {type:"button", class:"vd tl", id:"tl-open-" + p.id, onclick:() => rvOpen(p)}, icon("film"), "Open timeline") : null);
 }
 function finalsSection(){
   const list = finals(); if (!list.length) return null; list.forEach(finalUrl);
@@ -5360,11 +5399,10 @@ function editCard(p){
       body = [h("div", {class:"edit-done" + (wide ? " wide" : "")},
         h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p), finalPlay(p)), miniTimeline(p, notes.filter(n => !n.whole), seek, chip)),
         h("div", {class:"edit-side"},
-          h("p", {class:"prose", style:"margin:0", text:p.summary || "Done."}),
-          verdictBar(p, () => ta.focus()),
+          shortNotes(p),
+          verdictBar(p, () => ta.focus(), true),
           h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, addB, apply, h("span", {class:"grow"}), down)),
           notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 10).map(n => h("li", {class:n.done ? "done" : ""}, n.whole ? h("span", {class:"rv-tc whole", text:"Whole video"}) : h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this change", onclick:() => remove("notes", n.id)}, "×")))) : null,
-          h("button", {type:"button", class:"linkish", onclick:() => rvOpen(p), text:"Open the full timeline"}),
           p.output && p.output[0] === "/" ? pathBox("Full quality, on your computer", p.output) : null,
           did)), layerLanes(p, seek, () => { EDJ.at[p.id] = "time"; chipDraw(); ta.focus(); })];
     } else {
