@@ -1979,6 +1979,14 @@ img.acct-av{object-fit:cover;background:var(--sunk)}
 .hero-box:focus-within{border-color:var(--ink-3)}
 .hero-box textarea{flex:1;border:0;background:none;box-shadow:none;resize:none;padding:16px 62px 16px 18px;font-size:15.5px;line-height:1.5;min-height:124px;color:var(--ink);width:100%}
 .hero-box textarea:focus{outline:none}
+.voice{all:unset;box-sizing:border-box;cursor:pointer;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--ink-2);border:1px solid var(--line-2);transition:background .15s,color .15s,border-color .15s}
+.voice svg{width:16px;height:16px}.voice:hover{color:var(--ink);border-color:var(--ink-3)}
+.voice:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.voice[aria-pressed="true"]{background:#E5484D;border-color:#E5484D;color:#fff}
+.voice.hero{position:absolute;right:66px;bottom:14px}
+.hero-box.mic textarea{padding-right:114px}
+.voice-wrap{position:relative;min-width:0}.voice-wrap > textarea{padding-right:48px;width:100%}
+.voice.in{position:absolute;right:6px;bottom:6px;width:32px;height:32px}
 .hero-go{all:unset;box-sizing:border-box;position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--ink);color:var(--bg);transition:transform .15s,opacity .15s}
 .hero-go svg{width:17px;height:17px;transform:rotate(-90deg);color:inherit}
 .hero-go:hover{transform:scale(1.06)}
@@ -4797,7 +4805,7 @@ function briefStep(d){
 Views.editor = {
   crumb(){ return ""; },
   mount(root){ EDJ.mounted = true; if (!EDJ.draft) EDJ.draft = newDraft(); if (S.ui.useScript){ EDJ.draft.scriptId = S.ui.useScript; S.ui.useScript = null; } this.update(root, true); syncEdits(); },
-  unmount(){ EDJ.mounted = false; EDJ.watching = false; clearTimeout(EDJ.timer); if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} } },
+  unmount(){ EDJ.mounted = false; EDJ.watching = false; clearTimeout(EDJ.timer); voiceStop(); if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} } },
   update(root, force){
     const a = document.activeElement; const typing = a && root.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
     if ((typing || EDJ.listening) && !force){ const list = root.querySelector("#ed-list"); if (list && !list.contains(a)) list.replaceChildren(...editsList()); return; }
@@ -4926,7 +4934,7 @@ function autopilotSetup(pre){
       h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Sound"}), seg("Sound", SOUNDS, o.sound || "", v => { o.sound = v; })),
       o.more ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Longest reel"}), seg("Longest reel", [[30, "30 s"], [45, "45 s"], [60, "60 s"], [90, "90 s"]], o.maxSec, v => { o.maxSec = v; })) : null,
       o.more && o.src === "all" ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"How"}), h("div", {class:"ap-set-c"}, seg("How it picks", [["moments", "Find the best moments"], ["each", "One reel per video"]], o.mode, v => { o.mode = v; }), h("span", {class:"meta", text:o.mode === "moments" ? "Goes through every video, transcribes each once, and makes the best moment not made yet. A long podcast becomes many reels." : "Takes the oldest video in the Footage folder it has not edited and edits that whole video."}))) : null,
-      o.more ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Look for"}), say) : null,
+      o.more ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Look for"}), withVoice(say)) : null,
       h("button", {type:"button", class:"linkish", onclick:() => { o.more = !o.more; draw(); }, text:o.more ? "Fewer settings" : "More settings: length, what to look for"})); };
   const draw = () => { const t = total(); const sc = body.parentElement ? body.parentElement.scrollTop : 0;
     body.replaceChildren(
@@ -5086,6 +5094,33 @@ function sourceInput(id, list, placeholder, after){
 }
 /* Say it instead of typing it. Uses the browser's own speech recognition. When that is missing or blocked, it says so
    in plain words and points at the Mac's own dictation, which works in any box. */
+/* Talk instead of typing, on any prompt box: a small microphone that writes what is said into that box as it is said.
+   One box listens at a time. What was already typed stays, and the words are added after it. */
+const VOICE = {rec:null, el:null};
+function voiceStop(){ if (VOICE.rec){ try { VOICE.rec.stop(); } catch (e){} } }
+function voiceBtn(box, cls){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const b = h("button", {type:"button", class:"voice" + (cls ? " " + cls : ""), "aria-pressed":"false", "aria-label":"Talk instead of typing", title:"Talk instead of typing"}, icon("mic"));
+  const show = on => { b.setAttribute("aria-pressed", String(on)); b.title = on ? "Listening. Click to stop" : "Talk instead of typing"; };
+  b.addEventListener("click", e => {
+    e.preventDefault(); const T = () => (typeof box === "function" ? box() : box); let ta = T(); if (!ta) return; const key = ta.id || "";
+    if (VOICE.rec){ const mine = VOICE.el === b || (key && VOICE.key === key); voiceStop(); if (mine) return; }
+    if (!SR){ toast(MIC_NO); ta.focus(); return; }
+    const base = ta.value.trim() ? ta.value.trim() + " " : ""; let got = false, said = false;
+    const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
+    rec.onresult = ev => { got = true; let fin = "", live = ""; for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + " "; else live += t; }
+      ta = T() || ta; ta.value = (base + fin + live).replace(/\s+/g, " ").replace(/^\s+/, ""); ta.dispatchEvent(new Event("input", {bubbles:true})); };
+    rec.onerror = ev => { const c = ev && ev.error; if (c === "no-speech" || c === "aborted") return; said = true;
+      toast(c === "not-allowed" || c === "service-not-allowed" ? "The microphone is blocked for this page. Click the icon at the left of the address bar, allow the microphone, then press the microphone again." : c === "audio-capture" ? "No microphone was found. Check your sound settings." : c === "network" || c === "language-not-supported" ? MIC_NO : "The microphone stopped. Press it to try again."); };
+    rec.onend = () => { if (VOICE.rec === rec){ VOICE.rec = null; VOICE.el = null; VOICE.key = ""; } show(false); document.querySelectorAll('.voice[aria-pressed="true"]').forEach(x => x.setAttribute("aria-pressed", "false")); (T() || ta).dispatchEvent(new Event("blur")); if (!got && !said) toast("Nothing was heard. Press the microphone, wait for it to turn red, then speak."); };
+    try { rec.start(); } catch (err){ toast("The microphone could not start. Try again."); return; }
+    VOICE.rec = rec; VOICE.el = b; VOICE.key = key; show(true); ta.focus();
+  });
+  { const t0 = typeof box === "function" ? null : box; if (VOICE.rec && t0 && t0.id && VOICE.key === t0.id) show(true); }
+  return b;
+}
+/* A text box with the microphone in its corner. */
+function withVoice(ta){ return h("div", {class:"voice-wrap"}, ta, voiceBtn(ta, "in")); }
 const MIC_NO = "This browser can’t turn speech into text. Open TheCreatorHub in Chrome or Safari, or click in the box and press the microphone key on your Mac keyboard to dictate.";
 function micSay(t){ EDJ.micMsg = t || ""; const el = $("#ec-mic-msg"); if (el){ el.textContent = EDJ.micMsg; el.hidden = !EDJ.micMsg; } }
 function micButton(onText){
@@ -5213,7 +5248,7 @@ function composer(){
       h("button", {type:"button", class:"hero-tile" + (d.sources.length ? " on" : "") + (EDJ.fgOpen ? " open" : ""), id:"hero-footage", "aria-expanded":String(!!EDJ.fgOpen), title:"Your footage: a link to it, or files from this computer", onclick:() => { EDJ.fgOpen = !EDJ.fgOpen; EDJ.exOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-src"); if (el) el.focus(); }, 30); }}, icon(d.sources.length ? "check" : "plus"), h("span", {text:d.sources.length ? d.sources.length + (d.sources.length === 1 ? " item" : " items") : "Footage"})),
       h("button", {type:"button", class:"hero-tile" + (d.insp.length ? " on" : ""), id:"hero-example", title:"A video you want it to look like", onclick:() => { EDJ.exOpen = !EDJ.exOpen; EDJ.fgOpen = false; EDJ.stylesOpen = false; edRedraw(); setTimeout(() => { const el = $("#ec-insp"); if (el) el.focus(); }, 30); }}, icon(d.insp.length ? "check" : "plus"), h("span", {text:d.insp.length ? "Example added" : "Example"})),
       h("button", {type:"button", class:"hero-tile st" + (EDJ.stylesOpen ? " open" : ""), id:"ec-style-now", "aria-expanded":String(!!EDJ.stylesOpen), "aria-controls":"ec-styles", title:"The look of the edit", onclick:() => { EDJ.stylesOpen = !EDJ.stylesOpen; EDJ.fgOpen = false; EDJ.exOpen = false; edRedraw(); }}, d.styleId ? stylePic(styleById(d.styleId)) : icon("plus"), d.styleId ? h("span", null, h("small", {text:"Style"}), h("b", {text:styleById(d.styleId).name})) : h("span", {text:"Style"})),
-      h("div", {class:"hero-box"}, brief, h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
+      h("div", {class:"hero-box mic"}, brief, voiceBtn(() => $("#ec-brief"), "hero"), h("button", {type:"button", class:"hero-go", id:"ec-go", "aria-label":EDJ.sending ? "Sending" : "Run it", title:"Run it", disabled:EDJ.sending || off, onclick:runEdit}, EDJ.sending ? h("span", {class:"spin"}) : icon("arrowR"))));
     row.addEventListener("dragover", e => { e.preventDefault(); row.classList.add("over"); }); row.addEventListener("dragleave", e => { if (!row.contains(e.relatedTarget)) row.classList.remove("over"); });
     row.addEventListener("drop", e => { e.preventDefault(); row.classList.remove("over"); const dt = e.dataTransfer; const to = e.target.closest && e.target.closest("#hero-example") ? d.insp : d.sources; const n = addSources(to, dt.getData("text/uri-list") || dt.getData("text/plain")) + addPicked(to, dt.files); if (n){ clearErr(); edRedraw(); } });
     return h("div", {class:"ec pb hero", id:"composer"},
@@ -5273,7 +5308,7 @@ function howManyAsked(text){
   return Math.max(1, Math.min(6, n || 1));
 }
 async function runEdit(){
-  const d = EDJ.draft; if (EDJ.sending) return; { const e = engineFromText(d.brief); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; } }
+  const d = EDJ.draft; if (EDJ.sending) return; voiceStop(); { const e = engineFromText(d.brief); if (e && e !== d.engine){ d.engine = e; d.engineFrom = "prompt"; } }
   if (EDJ.rec){ try { EDJ.rec.stop(); } catch (e){} }
   for (const [id, list] of [["ec-src", d.sources], ["ec-insp", d.insp]]){ const el = $("#" + id); if (el && el.value.trim()){ addSources(list, el.value); el.value = ""; } }
   { const need = editMissing(d); if (need.length){ EDJ.err = askLine(need); EDJ.need = need; render(); return; } }
@@ -5599,7 +5634,7 @@ function editCard(p){
           shortNotes(p),
           verdictBar(p, () => ta.focus()),
           layerLanes(p, "bar"),
-          h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, addB, apply, h("span", {class:"grow"}), down)),
+          h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, voiceBtn(ta), addB, apply, h("span", {class:"grow"}), down)),
           notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 10).map(n => h("li", {class:n.done ? "done" : ""}, n.whole ? h("span", {class:"rv-tc whole", text:"Whole video"}) : h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this change", onclick:() => remove("notes", n.id)}, "×")))) : null,
           p.output && p.output[0] === "/" ? pathBox("Full quality, on your computer", p.output) : null,
           did)), layerLanes(p, seek, () => { EDJ.at[p.id] = "time"; chipDraw(); ta.focus(); })];
@@ -6541,7 +6576,7 @@ Views.scripts = {
     const form = h("div", {class:"ec pb hero sc-hero", id:"sc-form"},
       h("div", {class:"hero-h"}, liquidTitle("What are we writing?"), h("p", {text:"One line in, a full script out, written the way you talk."})),
       claudeGate("script writing"),
-      h("div", {class:"hero-row one"}, h("div", {class:"hero-box"}, topic, h("button", {type:"button", class:"hero-go", id:"sc-go", "aria-label":HK.busy ? "Writing" : "Write the script", title:"Write the script", disabled:HK.busy || !claudeOK(), onclick:() => generateScript(err)}, HK.busy ? h("span", {class:"spin"}) : icon("arrowR")))),
+      h("div", {class:"hero-row one"}, h("div", {class:"hero-box mic"}, topic, voiceBtn(() => $("#sc-topic"), "hero"), h("button", {type:"button", class:"hero-go", id:"sc-go", "aria-label":HK.busy ? "Writing" : "Write the script", title:"Write the script", disabled:HK.busy || !claudeOK(), onclick:() => generateScript(err)}, HK.busy ? h("span", {class:"spin"}) : icon("arrowR")))),
       h("div", {class:"sc-kinds"}, types),
       h("div", {class:"hero-foot"}, h("span", {class:"hero-eng"}, err, h("span", {text:HK.busy ? (apiOK() ? "Writing…" : "Claude Code is writing it on your computer.") : "Three hooks, the beats, the call to action and the caption."})),
         h("span", {style:"display:inline-flex;gap:6px;align-items:center"}, h("button", {type:"button", class:"hero-more", id:"sc-blank", onclick:blankScript}, icon("pen"), h("b", {text:"Write it myself"})),
