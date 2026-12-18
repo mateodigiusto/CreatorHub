@@ -2144,6 +2144,10 @@ img.acct-av{object-fit:cover;background:var(--sunk)}
 @media (max-width:640px){.ap-plan-top{grid-template-columns:1fr}.ap-line-r{grid-template-columns:1fr;gap:4px}.ap-vid{grid-template-columns:18px minmax(0,1fr)}.ap-vid select{grid-column:2}.ap-line-h{flex-wrap:wrap}}
 .ap-stop{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#FF9F0A 45%,transparent);background:color-mix(in srgb,#FF9F0A 8%,transparent)}
 .ap-stop b{display:block;font-weight:600}
+.hero-status{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;font-size:13.5px;font-weight:500;color:#30D158}
+.hero-status i{width:8px;height:8px;border-radius:50%;background:#30D158;box-shadow:0 0 0 0 rgba(48,209,88,.5);animation:heroPulse 1.6s ease-out infinite}
+@keyframes heroPulse{0%{box-shadow:0 0 0 0 rgba(48,209,88,.45)}70%{box-shadow:0 0 0 9px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
+@media (prefers-reduced-motion:reduce){.hero-status i{animation:none}}
 .hero-many{text-align:center;margin:0;font-size:13px;color:var(--ink-2)}
 .ap-today{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink-2)}
 .ap-today li{display:flex;gap:10px;align-items:center;min-width:0}.ap-today li span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
@@ -5259,7 +5263,8 @@ function composer(){
         h("span", {class:"meta", text:"Where your footage is. Paste a Google Drive or Dropbox link (shared with anyone with the link), choose files from this computer, or drop them on Footage."})) : null,
       EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
         h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, EDJ.need && EDJ.need.length && EDJ.err ? h("div", {class:"hero-ask", id:"ec-ask", role:"status"}, h("p", {id:"ec-err", text:EDJ.err}), h("div", {class:"hero-ask-b"}, EDJ.need.map(n => h("button", {type:"button", class:"btn sm", "data-need":n.id, onclick:n.go, text:n.label}))))
-        : h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
+        : EDJ.sending ? h("p", {class:"hero-status", id:"ec-status", role:"status", "aria-live":"polite"}, h("i", {"aria-hidden":"true"}), h("span", {text:EDJ.polishing ? "Writing up your brief" : EDJ.up ? "Uploading your clips · " + EDJ.up.pct + "%" : "Handing it to the editor"}))
+        : h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err}),
       h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
       EDJ.optsOpen ? heroOpts() : null);
