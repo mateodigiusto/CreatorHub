@@ -3104,7 +3104,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
 const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, drive_image:60000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, pack_link:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
-const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question"};
+const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question", photos_pick:"Choose the photos", frame_rewrite:"Rewrite a frame", style_from_text:"Build a style"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
 function brainSave(){ setPref("brain", {code:BRAIN.code, key:BRAIN.key, serverKey:BRAIN.serverKey, ownKey:BRAIN.ownKey, queue:BRAIN.queue, seen:(BRAIN.worker && BRAIN.worker.seenAt) || ""}); }
 function apiOK(){ return !!(BRAIN.key || BRAIN.ownKey || BRAIN.serverKey); }
@@ -3205,8 +3205,21 @@ async function brainPost(skill, vars, o){
 /* Work for Claude. With an API key on the server the answer comes straight back; otherwise it goes in the queue
    and the creator's own Claude Code picks it up. Either way the caller just waits for the answer. */
 const QUEUE = {pending:new Map()};
+/* Where a writing task runs. The creator's own Claude subscription comes first: while the editor on their computer is on,
+   the task is handed to it. With the computer off it runs on their API key or allowance. If that allowance is used up and
+   the editor exists, it waits for the computer instead of failing. */
 async function brainCall(skill, vars, o){
-  if (DIRECT.has(skill) || apiOK()) return brainPost(skill, vars, o);
+  if (DIRECT.has(skill)) return brainPost(skill, vars, o);
+  const can = !!TASKS[skill] && BRAIN.queue !== false;
+  if (can && codeActive()){
+    try { return await queueCall(skill, vars, o || {}); }
+    catch (e){ if (!apiOK() || !e || !["queue_off", "not_available", "queue_full", "too_large"].includes(e.code)) throw e; }
+    return brainPost(skill, vars, o);
+  }
+  if (apiOK()){
+    try { return await brainPost(skill, vars, o); }
+    catch (e){ if (!(can && codeSeen() && e && /^limit_/.test(e.code || ""))) throw e; }
+  }
   return queueCall(skill, vars, o || {});
 }
 function waitMs(ms, signal){ return new Promise((res, rej) => { const t = setTimeout(res, ms); if (signal) signal.addEventListener("abort", () => { clearTimeout(t); rej({code:"cancelled"}); }, {once:true}); }); }
@@ -8282,7 +8295,7 @@ function setupChecklist(){
   const items = [
     {id:"editor", done:edOn, name:"Put the editor on your computer", note:codeActive() ? "Connected. It makes your videos on this computer." : edOn ? "Installed. It starts by itself when that computer is on." : "It makes your videos. Six small steps with pictures, about two minutes, once. You also sign in to Claude.", body:() => connectPanel(() => render())},
     {id:"footage", done:ft.vids > 0 && ft.broll > 0, name:"Bring your videos onto your computer", note:ft.vids > 0 && ft.broll > 0 ? ft.vids + " videos found, " + ft.broll + " of them B-roll. The editor uses them by itself." : ft.vids > 0 ? ft.vids + " videos found, none in B-roll yet." : "From Frame.io into your main folder, so the editor can use your footage and B-roll.", body:footageGuide},
-    {id:"ai", done:aiOn, name:"Turn on the AI in the app", note:aiOn ? "On. Scripts, carousels, ideas and reports work right here." : "For scripts, carousels, ideas and reports.", body:() => st === "absent" || st === "nocode" || st === "denied" ? h("p", {class:"meta", text:"Enter your invite code in the first step, then this turns on."}) : aiKeyCard(() => render())},
+    {id:"ai", done:aiOn || edOn, name:"Turn on the AI in the app", note:edOn ? "On. Scripts, carousels and ideas run on your Claude subscription while your computer is on." : aiOn ? "On. Scripts, carousels, ideas and reports work right here." : "For scripts, carousels, ideas and reports.", body:() => st === "absent" || st === "nocode" || st === "denied" ? h("p", {class:"meta", text:"Enter your invite code in the first step, then this turns on."}) : h("div", {class:"stack-s"}, edOn ? h("p", {class:"meta", id:"ai-sub-note", style:"margin:0", text:"Nothing to do here. Writing runs through the editor on your computer, on your Claude subscription. Add a Claude API key below only if you also want it to work while that computer is off."}) : null, aiKeyCard(() => render()))},
     {id:"ig", done:igOn, name:"Connect your Instagram", note:igOn ? "@" + igHandle() + " is connected. Your posts and numbers load by themselves." : "Your posts and numbers, so the AI knows what works for you.", body:() => h("div", {class:"toolbar"}, igOn ? btn("Change handle", {class:"btn sm", onclick:askHandle}) : btn("Connect Instagram", {class:"btn sm primary", onclick:askHandle}, "instagram"), h("span", {class:"meta", text:"Only your handle is needed. No password."}))}];
   const n = items.filter(x => x.done).length; const first = items.find(x => !x.done);
   return h("div", {class:"card su", id:"cx-setup"},

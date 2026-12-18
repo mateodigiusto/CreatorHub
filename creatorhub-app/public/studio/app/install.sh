@@ -184,8 +184,11 @@ preview() {
 }
 # Not signed in to Claude, and the allowance on the key is used up: the edit could only sit there, so it is stopped with the reason.
 spent() { ask '{"skill":"status","vars":{}}' 2>/dev/null | perl -MJSON::PP -e 'local $/; my $d = eval { decode_json(<STDIN>) } || {}; my $a = $d->{allowance} || {}; exit((($a->{monthLimitUsd} || 0) > 0 && ($a->{monthUsd} || 0) >= $a->{monthLimitUsd}) ? 0 : 1)'; }
+# Two lanes, so a script or a carousel never waits behind a video edit: one takes video edits, the other takes writing tasks.
+lane() {
+kind="$1"
 while true; do
-  resp="$(ask '{"skill":"helper_claim","vars":{"plain":true,"v":3}}')" || { sleep 20; continue; }
+  resp="$(ask "{\"skill\":\"helper_claim\",\"vars\":{\"plain\":true,\"v\":3,\"kind\":\"$kind\"}}")" || { sleep 20; continue; }
   first="$(printf '%s\n' "$resp" | head -1)"
   case "$first" in
     "JOB "*)
@@ -196,7 +199,9 @@ while true; do
       skip=3; [ -n "$model" ] && skip=5; [ -n "$model" ] || model="claude-sonnet-5-5"
       eff=""; [ -n "$effort" ] && claude --help 2>/dev/null | grep -q -- "--effort" && eff="--effort $effort"
       work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub OS"; mkdir -p "$work"
+      text=0; turns=250; if printf '%s\n' "$resp" | grep -q '^CREATORHUB TEXT TASK'; then text=1; turns=40; work="$DIR/text"; mkdir -p "$work"; fi
       if signed; then own=1; note="Editing on your Claude subscription"; else own=0; note="Editing on your TheCreatorHub allowance"; fi
+      [ "$text" = 1 ] && { if [ "$own" = 1 ]; then note="Writing on your Claude subscription"; else note="Writing on your TheCreatorHub allowance"; fi; }
       echo "$(date '+%F %T') start $id in $work with $model $effort own=$own" >> "$DIR/editor.log"
       if [ "$own" = 0 ] && spent; then
         echo "$(date '+%F %T') stop $id: not signed in and allowance used up" >> "$DIR/editor.log"
@@ -204,19 +209,22 @@ while true; do
         continue
       fi
       ask "{\"skill\":\"helper_log\",\"vars\":{\"id\":\"$id\",\"events\":[{\"k\":\"stage\",\"t\":\"$note\",\"at\":$(date +%s)}]}}" >/dev/null 2>&1
-      ( [ "$own" = 1 ] || export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY"; cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
+      ( [ "$own" = 1 ] || export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY"; cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns "$turns" --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
       # The finished edit is recorded a moment after the run ends, so this asks a few times before giving up.
-      for try in 1 2 3 4; do preview "$id" && break; sleep 8; done
+      [ "$text" = 1 ] || for try in 1 2 3 4; do preview "$id" && break; sleep 8; done
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
     "NONE")
       # Once a day, while nothing is waiting, the editing engine updates itself.
-      if [ ! -f "$DIR/updated" ] || [ -n "$(find "$DIR/updated" -mmin +1440 2>/dev/null)" ]; then touch "$DIR/updated"; claude update >> "$DIR/editor.log" 2>&1 || true; fi
+      if [ "$kind" = edit ] && { [ ! -f "$DIR/updated" ] || [ -n "$(find "$DIR/updated" -mmin +1440 2>/dev/null)" ]; }; then touch "$DIR/updated"; claude update >> "$DIR/editor.log" 2>&1 || true; fi
       sleep 6 ;;
     *) sleep 30 ;;
   esac
 done
+}
+lane skill &
+lane edit
 SH
 chmod 700 "$DIR/editor.sh"
 
