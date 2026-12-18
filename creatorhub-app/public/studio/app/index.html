@@ -4681,6 +4681,7 @@ function buildBrief(d){
     "Length: " + (len ? "under " + len + ". Cut whole ideas to get there; never speed up the voice." : "as tight as the story allows. Cut whole ideas, never speed up the voice.")];
   if (d.reels) steps.push("Reels: find the three strongest moments that stand on their own and hand each one back as its own vertical reel, with its own hook in the first three seconds.");
   for (const [k] of EXTRAS) if (ex.has(k)) steps.push(extraLine(k, look, st.custom));
+  if (SOUND_LINE[d.sound]) steps.push(SOUND_LINE[d.sound]);
   const parts = [
     "WHAT I WANT\n" + (said || "The best short-form edit of this footage: one that holds attention to the end."),
     "MY FOOTAGE\n" + (d.sources.length ? d.sources.map(x => "- " + (kinds[x.kind] || "Clip") + ": " + x.value + (x.kind === "name" && x.size ? " (" + clipSize(x.size) + ")" : "")).join("\n") : "- The folder this session is open in."),
@@ -4692,6 +4693,9 @@ function buildBrief(d){
   parts.push("WHEN IT IS DONE\nTell me where the file is, what you cut and added, and how long it runs.");
   return parts.join("\n\n");
 }
+/* Sound is a choice of its own: the same look can be a talking video, a music-only video, or both. Left alone, the style decides. */
+const SOUNDS = [["", "As the style", "The style decides."], ["voice", "My voice", "The sound of your clips, cleaned up. No music."], ["both", "Voice and music", "Your voice in front, music quietly under it."], ["music", "Music only", "The clips are silent and a track plays over them."]];
+const SOUND_LINE = {voice:"Sound: keep the original sound of my clips (my voice), cleaned up and levelled. Do not add music. This overrides what the style says about sound.", both:"Sound: keep the original sound of my clips (my voice) in front, cleaned up and levelled, and put music quietly under it, about 12 dB below the voice, ducked when I speak. This overrides what the style says about sound.", music:"Sound: mute the original sound of the clips and lay one music track over the whole video. This overrides what the style says about sound."};
 function finalBrief(d){ return d.finalEdited && d.final.trim() ? d.final.trim() : buildBrief(d); }
 function refreshBrief(){ const d = EDJ.draft; const el = $("#ec-final-view"); if (d && el && !d.finalEdited) el.textContent = buildBrief(d); }
 function briefStep(d){
@@ -4791,7 +4795,7 @@ function autopilotSetup(pre){
   const cur = apCfg(); const left = 20 - autopilotTotal(cur.routines);
   if (!codeSeen()){ toast("Install the editor on your computer first (Connectors). Autopilot runs there."); return; }
   if (left < 1 || cur.routines.length >= 12){ toast("Autopilot is full. Remove a routine or lower a number first."); return; }
-  const o = {folder:"", mode:"moments", styleId:(pre && pre.styleId) || (S.profile && S.profile.editingStyle) || "", n:Math.min(2, left), maxSec:60, say:(pre && pre.say) || "", format:(pre && pre.format) || "9:16", effort:(pre && pre.effort) || "high", busy:false, err:""};
+  const o = {folder:"", mode:"moments", styleId:(pre && pre.styleId) || (S.profile && S.profile.editingStyle) || "", n:Math.min(2, left), maxSec:60, say:(pre && pre.say) || "", format:(pre && pre.format) || "9:16", effort:(pre && pre.effort) || "high", sound:(pre && pre.sound) || "", busy:false, err:""};
   const body = h("div", {class:"stack-s ap-set", id:"ap-set"}); const opt = (v, l) => h("option", {value:v, text:l});
   const row = (label, hint, ...kids) => h("div", {class:"ap-set-r"}, h("div", {class:"ap-set-l"}, h("b", {text:label}), hint ? h("span", {class:"meta", text:hint}) : null), h("div", {class:"ap-set-c"}, ...kids));
   const seg = (list, cur, pick) => h("div", {class:"ho-seg", role:"group"}, list.map(([id, l]) => h("button", {type:"button", "aria-pressed":String(cur === id), onclick:() => { pick(id); draw(); }}, l)));
@@ -4800,7 +4804,7 @@ function autopilotSetup(pre){
     if (o.busy) return; const ta = $("#ap-set-say"); if (ta) o.say = ta.value.trim().slice(0, 600); o.err = "";
     if (!o.folder){ o.busy = true; draw(); const f = await autopilotFootage(); o.busy = false; const have = o.mode === "moments" ? f.any : f.footage;
       if (!have){ o.err = !f.hm ? "Your computer did not answer, so the folder could not be checked. Turn it on and try again." : o.mode === "moments" ? "There are no videos in " + osName() + " yet. Put your videos in it, or choose the folder they are in." : "There are no videos in the Footage folder of " + osName() + " yet."; draw(); return; } }
-    const st = styleById(o.styleId); const d = {...newDraft(), styleId:st.id, where:"local", brief:o.say, format:o.format, effort:o.effort};
+    const st = styleById(o.styleId); const d = {...newDraft(), styleId:st.id, where:"local", brief:o.say, format:o.format, effort:o.effort, sound:o.sound};
     const r = {id:uid("ap"), perDay:o.n, mode:o.mode, maxSec:o.maxSec, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:o.say.slice(0, 200), footage:o.folder ? [{kind:"folder", value:o.folder}] : [], example:[]};
     o.busy = true; draw(); await autopilotWrite([...apCfg().routines, r], true); closeLayer();
     toast(codeActive() ? "Autopilot is on. The first reel starts in under a minute." : "Autopilot is on. It starts when your computer is on."); setTimeout(() => { watchEdits(true); const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 120);
@@ -5079,9 +5083,11 @@ function composer(){
     const seg = (name, list, cur, pick) => h("div", {class:"ho-seg", role:"group", "aria-label":name}, list.map(([id, l, tip]) => h("button", {type:"button", "aria-pressed":String(cur === id), title:tip || l, onclick:() => { pick(id); edRedraw(); }}, l)));
     return h("div", {class:"hero-opts", id:"hero-opts"},
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
+      line("Sound", seg("Sound of the video", SOUNDS, d.sound || "", v => { d.sound = v; refreshBrief(); }),
+        h("span", {class:"ho-hint", id:"ho-sound-hint", text:(SOUNDS.find(x => x[0] === (d.sound || "")) || SOUNDS[0])[2] + (d.sound ? "" : " Pick one to have the same look with your voice, with music, or both.")})),
       line("Effort", seg("How hard it works", EFFORTS.map(([id, name, tip]) => [id, name, tip]), effortId(d.effort), v => { d.effort = v; if (S.profile) setProfile({effort:v}); }),
         h("span", {class:"ho-hint", id:"ho-effort-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
-      line("Autopilot", h("span", {class:"ho-ap"}, btn(apCfg().routines.length ? "Add an Autopilot routine" : "Set up Autopilot", {class:"btn sm primary", id:"ho-ap-add", onclick:() => autopilotSetup({styleId:d.styleId, say:d.brief.trim(), format:d.format, effort:d.effort})}, "refresh")),
+      line("Autopilot", h("span", {class:"ho-ap"}, btn(apCfg().routines.length ? "Add an Autopilot routine" : "Set up Autopilot", {class:"btn sm primary", id:"ho-ap-add", onclick:() => autopilotSetup({styleId:d.styleId, say:d.brief.trim(), format:d.format, effort:d.effort, sound:d.sound})}, "refresh")),
         h("span", {class:"ho-hint", text:"Give it one folder. It goes through everything in it, finds the moments that make good reels, and makes a set number every day by itself."})));
   };
   if (!EDJ.expanded){
