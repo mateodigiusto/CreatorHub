@@ -874,6 +874,22 @@ button.chip:hover{border-color:var(--line-2);color:var(--ink)}
 .ws.brand .mark,.brand .mark{width:32px;height:32px;flex:none;border-radius:9px;box-shadow:0 4px 14px rgba(47,107,242,.35);display:block}
 .ws.brand .nm b{font-size:15px;font-weight:700;letter-spacing:-.02em}
 /* Connect steps */
+/* Get set up: the three things that make everything work, at the top of Connectors. */
+.su{display:grid;gap:0;padding:0;overflow:hidden}
+.su-h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.su-h h2{margin:0;font-size:17px}.su-h .meta{margin-top:2px}
+.su-n{margin-left:auto;font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.su-bar{height:3px;background:var(--line)}.su-bar i{display:block;height:100%;background:var(--ink);transition:width .4s ease}
+.su-i{border-bottom:1px solid var(--line)}.su-i:last-child{border-bottom:0}
+.su-i > summary{list-style:none;display:flex;align-items:center;gap:14px;padding:15px 20px;cursor:pointer}
+.su-i > summary::-webkit-details-marker{display:none}
+.su-k{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12.5px;font-weight:600;border:1.5px solid var(--line-2);color:var(--ink-2)}
+.su-i.done .su-k{background:var(--ink);border-color:var(--ink);color:var(--bg,#000)}.su-i.done .su-k svg{width:12px;height:12px}
+.su-t{flex:1;min-width:0}.su-t b{display:block;font-weight:600}.su-t .meta{display:block}
+.su-i > summary > svg{width:16px;height:16px;color:var(--ink-3);transition:transform .2s}.su-i[open] > summary > svg{transform:rotate(90deg)}
+.su-b{padding:2px 20px 20px 60px;display:grid;gap:12px;min-width:0}
+.su-b .card{box-shadow:none}
+@media (max-width:640px){.su-b{padding-left:20px}.su-h{flex-wrap:wrap}.su-n{margin-left:0}}
 .cn-steps{margin:0;padding-left:20px;display:grid;gap:12px;font-size:13.5px;line-height:1.5;color:var(--ink-2);min-width:0}
 .cn-steps li{min-width:0}
 .cn-steps li::marker{color:var(--ink-3);font-weight:600}
@@ -3236,10 +3252,13 @@ function connectPanel(onChange){
     seen && !live ? h("span", {class:"meta", text:"It starts by itself when your computer is on."}) : null));
   if (!seen || CN.open){
     wrap.append(h("ol", {class:"cn-steps"},
-      h("li", null, h("b", {text:"Open Terminal on your Mac."}), " Press Cmd and Space, type Terminal, press Enter."),
-      h("li", null, h("b", {text:"Paste this line and press Enter."}), " It installs TheCreatorHub editor. It takes about a minute, once.", copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
-      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. From then on you only use this app: the editor runs quietly on your computer and your footage never leaves it.")),
-      claudeCodeCard());
+      h("li", null, h("b", {text:"Open Terminal on your Mac."}), " Press Cmd and Space together, type Terminal, press Enter. A small window with text opens."),
+      h("li", null, h("b", {text:"Copy this line, paste it into Terminal, press Enter."}), " Click Copy, click inside the Terminal window, press Cmd and V, then Enter.", copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
+      h("li", null, h("b", {text:"Wait about a minute."}), " It installs the editor and makes a TheCreatorHub OS folder in Movies. Leave the window open until it says Done."),
+      h("li", null, h("b", {text:"Sign in to Claude when it asks."}), " Press Enter, sign in on Claude’s page in your browser and approve. Your edits then run on your own Claude subscription (Pro or Max). No subscription? Type s and press Enter to skip."),
+      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. Put your footage in the TheCreatorHub OS folder and start an edit in Auto Editor. You never need Terminal again.")),
+      h("p", {class:"meta", style:"margin:0", text:"Mac only for now. It starts by itself every time the computer is on. Your footage stays on your computer."}),
+      h("details", {class:"more"}, h("summary", {text:"Other ways to connect"}), claudeCodeCard()));
   } else wrap.append(h("div", {class:"toolbar"}, btn("Show the connect steps", {class:"btn sm ghost", onclick:() => { CN.open = true; again(); }})));
   if (msg) wrap.append(msg);
   return wrap;
@@ -7963,9 +7982,11 @@ Views.connectors = {
       h("span", {class:"pill" + (c.on ? " good" : ""), text:c.works ? "Works with" : c.on ? "Connected" : c.soon ? "Soon" : c.ready ? "Ready" : "Connect"}));
     const on = list.filter(c => c.on), rest = list.filter(c => !c.on);
     root.replaceChildren(pageHead("Connectors", "What TheCreatorHub is plugged into. Connect once and every screen uses it."),
+      setupChecklist(),
       on.length ? h("div", {class:"cx-grid", id:"cx-on"}, on.map(tile)) : null,
       h("div", {class:"card-h", style:"margin-top:6px"}, h("h2", {text:"Add connectors"})), h("div", {class:"cx-grid", id:"cx-add"}, rest.map(tile)),
-      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", storageCard() || "", h("div", {id:"cx-setup"}, connectionsSection()), S.profile && BRAIN.kit ? kitCard() : "");
+      h("div", {class:"card-h", style:"margin-top:10px"}, h("h2", {text:"Set up"})), ig, metaCard() || "", storageCard() || "", S.profile && BRAIN.kit ? kitCard() : "",
+      h("div", {class:"prose small"}, h("p", {text:"Scripts, Ask AI and analysis run in the app. Video edits run in the editor on your computer. What goes to TheCreatorHub’s server: your briefs, your style, your profile, the words you add and the numbers you load, so the AI gets the right instructions. Your footage never leaves your computer; only a small copy of each finished video is sent, so you can watch it here."})));
   },
 };
 Views.settings = {
@@ -8020,6 +8041,23 @@ function defaultStyleCard(){
   const eng = h("select", {id:"st-engine", onchange:e => { setProfile({engine:e.target.value, engineSet:e.target.value}); toast("New edits are made with " + engineName(e.target.value)); }}, ENGINES.map(e => opt(e.id, e.name + " · " + e.short))); eng.value = defaultEngine();
   return h("div", {class:"card stack", style:"gap:12px"}, h("div", {class:"card-h"}, h("h3", {text:"How your videos are made"}), h("span", {class:"muted small", text:"Where every new edit starts"})),
     h("div", {class:"st-style"}, h("div", {class:"stack-s grow", style:"min-width:0"}, fld("Usual style", sel, "st-style"), ENGINES.length > 1 ? fld("Made with", eng, "st-engine") : null, h("div", {class:"toolbar"}, btn("Create a style", {class:"btn sm", onclick:() => openStyleBuilder(null)}, "plus")))));
+}
+/* Get set up: one card that says what has to be connected for everything to work, what is done, and how to do the rest. */
+const SU = {open:{}};
+function setupChecklist(){
+  const st = S.claude.status; const edOn = codeSeen() || codeActive(); const aiOn = apiOK(); const igOn = !!igHandle();
+  const items = [
+    {id:"editor", done:edOn, name:"Put the editor on your computer", note:codeActive() ? "Connected. It makes your videos on this computer." : edOn ? "Installed. It starts by itself when that computer is on." : "It makes your videos. One line in Terminal, about a minute, once.", body:() => connectPanel(() => render())},
+    {id:"ai", done:aiOn, name:"Turn on the AI in the app", note:aiOn ? "On. Scripts, carousels, ideas and reports work right here." : "For scripts, carousels, ideas and reports.", body:() => st === "absent" || st === "nocode" || st === "denied" ? h("p", {class:"meta", text:"Enter your invite code in the first step, then this turns on."}) : aiKeyCard(() => render())},
+    {id:"ig", done:igOn, name:"Connect your Instagram", note:igOn ? "@" + igHandle() + " is connected. Your posts and numbers load by themselves." : "Your posts and numbers, so the AI knows what works for you.", body:() => h("div", {class:"toolbar"}, igOn ? btn("Change handle", {class:"btn sm", onclick:askHandle}) : btn("Connect Instagram", {class:"btn sm primary", onclick:askHandle}, "instagram"), h("span", {class:"meta", text:"Only your handle is needed. No password."}))}];
+  const n = items.filter(x => x.done).length; const first = items.find(x => !x.done);
+  return h("div", {class:"card su", id:"cx-setup"},
+    h("div", {class:"su-h"}, h("div", {style:"min-width:0"}, h("h2", {text:n === items.length ? "You are set up" : "Get set up"}), h("div", {class:"meta", text:n === items.length ? "Everything is connected. Open any step to change it." : "Three things make everything work together. Do each one once."})), h("span", {class:"su-n", text:n + " of " + items.length + " done"})),
+    h("div", {class:"su-bar", "aria-hidden":"true"}, h("i", {style:"width:" + Math.round(n / items.length * 100) + "%"})),
+    items.map((x, i) => { const open = SU.open[x.id] != null ? SU.open[x.id] : (first && first.id === x.id);
+      return h("details", {class:"su-i" + (x.done ? " done" : ""), "data-su":x.id, open:open ? true : null, ontoggle:e => { SU.open[x.id] = e.target.open; }},
+        h("summary", null, h("span", {class:"su-k"}, x.done ? icon("check") : String(i + 1)), h("span", {class:"su-t"}, h("b", {text:x.name}), h("span", {class:"meta", text:x.note})), x.done ? h("span", {class:"pill good", text:"Done"}) : h("span", {class:"pill warn", text:"To do"}), icon("chevR")),
+        open ? h("div", {class:"su-b"}, x.body()) : h("div", {class:"su-b"})); }));
 }
 function connectionsSection(){
   const st = S.claude.status, why = S.claude.why;
