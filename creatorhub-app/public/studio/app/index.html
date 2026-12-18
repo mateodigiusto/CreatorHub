@@ -2482,7 +2482,8 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .ly-clip.moved{border-style:dashed;border-color:#fff}
 
 .ly-head{padding:14px 18px;border:1px solid var(--line-2);border-radius:14px;background:var(--glass-flat);font-size:15px;width:100%}
-.ly-head:hover{border-color:var(--ink-3)}.ly-head svg{width:17px;height:17px}
+.ly-head:hover{border-color:var(--ink-3)}
+.ly.top .ly-head{flex-wrap:wrap;row-gap:2px}.ly-head svg{width:17px;height:17px}
 
 .edit-v{position:relative}
 .fin-play{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);border:1.5px solid rgba(255,255,255,.75);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -5209,8 +5210,9 @@ function finalPlay(p){
 function layerLanes(p, seek, onPick){
   const V = () => EDJ.finEls.get(p.jobId); const durOf = () => { const v = V(); return v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0; };
   const has = !!(p.timeline && Array.isArray(p.timeline.tracks) && p.timeline.tracks.length); const open = !!(EDJ.lanesOpen && EDJ.lanesOpen[p.id]);
-  const head = h("button", {type:"button", class:"ly-head", "aria-expanded":String(open), onclick:() => { (EDJ.lanesOpen = EDJ.lanesOpen || {})[p.id] = !open; edRedraw(); }}, icon("layers"), h("b", {text:open ? "Timeline" : "Open the timeline"}), has ? h("span", {class:"meta", text:p.timeline.tracks.reduce((a, t) => a + (t.items ? t.items.length : 0), 0) + " pieces on " + p.timeline.tracks.length + " tracks"}) : h("span", {class:"meta", text:"This edit did not hand back its layers, so only the video shows."}), h("span", {class:"grow"}), icon("chevR"));
-  if (!open) return h("div", {class:"ly shut"}, head);
+  const head = h("button", {type:"button", class:"ly-head", id:seek === "bar" ? "tl-open-" + p.id : null, "aria-expanded":String(open), onclick:() => { (EDJ.lanesOpen = EDJ.lanesOpen || {})[p.id] = !open; edRedraw(); }}, icon("layers"), h("b", {text:open ? "Timeline" : "Open the timeline"}), has ? h("span", {class:"meta", text:p.timeline.tracks.reduce((a, t) => a + (t.items ? t.items.length : 0), 0) + " pieces on " + p.timeline.tracks.length + " tracks"}) : h("span", {class:"meta", text:"This edit did not hand back its layers, so only the video shows."}), h("span", {class:"grow"}), icon("chevR"));
+  if (seek === "bar") return h("div", {class:"ly shut top"}, head);   // the bar alone, for the top of the card: it opens the timeline under the video
+  if (!open) return null;
   const box = h("div", {class:"ly-box"}); const line = h("i", {class:"ly-line"}); const ruler = h("div", {class:"ly-ruler"}); const lanes = h("div", {class:"ly-lanes"}); const info = h("p", {class:"ly-info meta", text:"Drag the timeline to scrub. Click a piece to jump to it, or drag it to move it."});
   let built = 0; const sel = (EDJ.laneSel && EDJ.laneSel[p.id]) || "";
   const build = () => { const d = durOf() || (has ? Math.max(...p.timeline.tracks.flatMap(t => t.items.map(x => x.end))) : 0); if (!d || built === d) return; built = d;
@@ -5240,7 +5242,7 @@ function layerLanes(p, seek, onPick){
   box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", () => { dg = null; box.classList.remove("drag"); });
   box.append(h("div", {class:"ly-rrow"}, h("span", {class:"ly-name"}), ruler), lanes, line); requestAnimationFrame(() => requestAnimationFrame(loop));
   const wf = String(p.workFolder || "").trim();
-  return h("div", {class:"ly"}, head, box, h("div", {class:"toolbar"}, info, h("span", {class:"grow"}),
+  return h("div", {class:"ly"}, box, h("div", {class:"toolbar"}, info, h("span", {class:"grow"}),
     btn("Work on it in Claude Code", {class:"btn sm ghost", title:"Copies a prompt that opens this edit's project in Claude Code, for changes by hand", onclick:async () => { const t = "Open the project of my edit “" + (p.name || "edit") + "”" + (wf ? " in " + wf : " (job " + p.jobId + ", in the work folder under my main folder)") + ". Read timeline.json there so you know every layer. Do not render or change anything yet: tell me what is on each track, then wait for what I want changed."; try { await navigator.clipboard.writeText(t); toast("Prompt copied. Paste it into Claude Code."); } catch (e){ toast("Could not copy. Try again."); } }}, "copy")));
 }
 function miniTimeline(p, notes, seek, chip){
@@ -5418,7 +5420,8 @@ function editCard(p){
         h("div", {class:"edit-stage"}, h("div", {class:"edit-v" + (wide ? " wide" : "")}, finalPlayer(p), finalPlay(p)), miniTimeline(p, notes.filter(n => !n.whole), seek, chip)),
         h("div", {class:"edit-side"},
           shortNotes(p),
-          verdictBar(p, () => ta.focus(), true),
+          verdictBar(p, () => ta.focus()),
+          layerLanes(p, "bar"),
           h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, addB, apply, h("span", {class:"grow"}), down)),
           notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 10).map(n => h("li", {class:n.done ? "done" : ""}, n.whole ? h("span", {class:"rv-tc whole", text:"Whole video"}) : h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this change", onclick:() => remove("notes", n.id)}, "×")))) : null,
           p.output && p.output[0] === "/" ? pathBox("Full quality, on your computer", p.output) : null,
