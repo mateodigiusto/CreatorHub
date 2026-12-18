@@ -2094,6 +2094,14 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-notes{display:grid;gap:6px;min-width:0}
 .ap-new{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;border-radius:14px;border:1px dashed var(--line-2)}
 .ap-new select{flex:1;min-width:180px}
+.ap-set{gap:0!important}
+.ap-set-r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.ap-set-l b{display:block;font-weight:600;font-size:14px}.ap-set-l .meta{display:block}
+.ap-set-c{display:grid;gap:8px;min-width:0}
+.ap-set-f{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;min-width:0;flex-wrap:wrap}
+.ap-set-f svg{width:18px;height:18px;color:var(--ink-3);flex:none}.ap-set-f b{display:block;font-weight:600}
+.ap-set .toolbar{padding-top:14px}
+@media (max-width:640px){.ap-set-r{grid-template-columns:1fr;gap:6px}}
 .ap-stop{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#FF9F0A 45%,transparent);background:color-mix(in srgb,#FF9F0A 8%,transparent)}
 .ap-stop b{display:block;font-weight:600}
 .hero-many{text-align:center;margin:0;font-size:13px;color:var(--ink-2)}
@@ -4778,6 +4786,39 @@ async function autopilotQuick(){
   const r = {id:uid("ap"), perDay:n, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:"", footage:[], example:[]};
   await autopilotWrite([...cur.routines, r], true); AP.adding = false; toast(n + (n === 1 ? " video" : " videos") + " a day in " + st.name + ". Autopilot is on."); render();
 }
+/* Autopilot setup: one folder, a style, how many a day, how long, and what to look for. */
+function autopilotSetup(pre){
+  const cur = apCfg(); const left = 20 - autopilotTotal(cur.routines);
+  if (!codeSeen()){ toast("Install the editor on your computer first (Connectors). Autopilot runs there."); return; }
+  if (left < 1 || cur.routines.length >= 12){ toast("Autopilot is full. Remove a routine or lower a number first."); return; }
+  const o = {folder:"", mode:"moments", styleId:(pre && pre.styleId) || (S.profile && S.profile.editingStyle) || "", n:Math.min(2, left), maxSec:60, say:(pre && pre.say) || "", format:(pre && pre.format) || "9:16", effort:(pre && pre.effort) || "high", busy:false, err:""};
+  const body = h("div", {class:"stack-s ap-set", id:"ap-set"}); const opt = (v, l) => h("option", {value:v, text:l});
+  const row = (label, hint, ...kids) => h("div", {class:"ap-set-r"}, h("div", {class:"ap-set-l"}, h("b", {text:label}), hint ? h("span", {class:"meta", text:hint}) : null), h("div", {class:"ap-set-c"}, ...kids));
+  const seg = (list, cur, pick) => h("div", {class:"ho-seg", role:"group"}, list.map(([id, l]) => h("button", {type:"button", "aria-pressed":String(cur === id), onclick:() => { pick(id); draw(); }}, l)));
+  const pickFolder = async () => { o.busy = true; o.err = ""; draw(); toast("Look at your computer: choose the folder there."); try { const g = await fsCmd("pick", "", 180000); if (g.good) o.folder = g.result; else o.err = g.result || "No folder was chosen."; } catch (e){ o.err = "The folder could not be chosen."; } o.busy = false; draw(); };
+  const start = async () => {
+    if (o.busy) return; const ta = $("#ap-set-say"); if (ta) o.say = ta.value.trim().slice(0, 600); o.err = "";
+    if (!o.folder){ o.busy = true; draw(); const f = await autopilotFootage(); o.busy = false; const have = o.mode === "moments" ? f.any : f.footage;
+      if (!have){ o.err = !f.hm ? "Your computer did not answer, so the folder could not be checked. Turn it on and try again." : o.mode === "moments" ? "There are no videos in " + osName() + " yet. Put your videos in it, or choose the folder they are in." : "There are no videos in the Footage folder of " + osName() + " yet."; draw(); return; } }
+    const st = styleById(o.styleId); const d = {...newDraft(), styleId:st.id, where:"local", brief:o.say, format:o.format, effort:o.effort};
+    const r = {id:uid("ap"), perDay:o.n, mode:o.mode, maxSec:o.maxSec, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:o.say.slice(0, 200), footage:o.folder ? [{kind:"folder", value:o.folder}] : [], example:[]};
+    o.busy = true; draw(); await autopilotWrite([...apCfg().routines, r], true); closeLayer();
+    toast(codeActive() ? "Autopilot is on. The first reel starts in under a minute." : "Autopilot is on. It starts when your computer is on."); setTimeout(() => { watchEdits(true); const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 120);
+  };
+  const draw = () => { const keep = $("#ap-set-say"); if (keep) o.say = keep.value; const mine = customStyles();
+    const sel = h("select", {class:"in", id:"ap-set-style", "aria-label":"Style", onchange:e => { o.styleId = e.target.value; }}, mine.length ? h("optgroup", {label:"Your styles"}, mine.map(c => opt(c.id, c.name || "My style"))) : null, h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name)))); sel.value = styleById(o.styleId).id; o.styleId = sel.value;
+    const say = h("textarea", {class:"in", id:"ap-set-say", rows:"3", placeholder:"Optional. “Money and mindset moments.” “Always end on the call to action.” “No music.”"}); say.value = o.say;
+    body.replaceChildren(
+      row("Folder", "Everything it may use.", h("div", {class:"ap-set-f"}, icon("folder"), h("div", {style:"min-width:0;flex:1"}, h("b", {text:o.folder ? o.folder.split("/").filter(Boolean).pop() : osName()}), h("div", {class:"meta", text:o.folder || "Your main folder on your computer"})), btn(o.busy ? "…" : o.folder ? "Change" : "Choose another", {class:"btn sm", id:"ap-set-pick", disabled:o.busy, onclick:pickFolder}), o.folder ? btn("Use main folder", {class:"btn sm ghost", onclick:() => { o.folder = ""; draw(); }}) : null)),
+      row("What it does", "", seg([["moments", "Find the best moments"], ["each", "One reel per video"]], o.mode, v => { o.mode = v; }), h("span", {class:"meta", text:o.mode === "moments" ? "It goes through the whole folder, transcribes each video once, finds the moments worth a reel, and makes the best one not made yet. Long podcasts become many reels." : "It takes the oldest video in the Footage folder that it has not edited yet and edits that whole video."})),
+      row("Style", "", sel),
+      row("Reels a day", "", h("div", {class:"ap-step", role:"group", "aria-label":"Reels a day"}, h("button", {type:"button", "aria-label":"One fewer", disabled:o.n <= 1, onclick:() => { o.n--; draw(); }}, "−"), h("span", {id:"ap-set-n", text:o.n + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:o.n >= left, onclick:() => { o.n++; draw(); }}, "+"))),
+      o.mode === "moments" ? row("Longest reel", "", seg([[30, "30 s"], [45, "45 s"], [60, "60 s"], [90, "90 s"]], o.maxSec, v => { o.maxSec = v; })) : null,
+      row("What to look for", "", say),
+      o.err ? h("p", {class:"err", id:"ap-set-err", style:"margin:0", text:o.err}) : null,
+      h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"Runs on the computer with the editor. You can pause or change it any time."}), btn(o.busy ? "Checking…" : "Start Autopilot", {class:"btn primary", id:"ap-set-go", disabled:o.busy, onclick:start}, "refresh"))); };
+  draw(); openModal({title:"Set up Autopilot", body, wide:true});
+}
 function autopilotCard(){
   if (!S.profile) return null;
   const a = apCfg(); const list = a.routines; const none = !list.length; if (none) return null;
@@ -4785,7 +4826,7 @@ function autopilotCard(){
   const set = (id, patch) => autopilotWrite(list.map(r => r.id === id ? {...r, ...patch} : r), a.on);
   const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your " + osName() + " folder";
     return h("div", {class:"ap-row", "data-routine":r.id}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
-      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:"From " + from + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
+      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:(r.mode === "moments" ? "Finds the best moments in " + ((r.footage || []).length ? from : "your " + osName() + " folder") + " · reels up to " + (r.maxSec || 60) + " s" : "From " + from) + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
       btn("Instructions", {class:"btn sm ghost", "data-ap-say":r.id, onclick:() => { const ta = h("textarea", {class:"in", rows:"4", id:"ap-say", placeholder:"“Keep every video under 40 seconds.” “No music.” “Always end on the call to action.”"}); ta.value = r.said || "";
         openModal({title:"What Autopilot is told · " + st.name, body:h("div", {class:"stack-s"}, h("p", {class:"meta", style:"margin:0", text:"Added to every video this routine makes, on top of the style."}), ta), actions:[btn("Save", {class:"btn primary", id:"ap-say-save", onclick:() => { const t = ta.value.trim().slice(0, 600); const base = r.base || r.brief || ""; set(r.id, {base, said:t.slice(0, 200), brief:(base + (t ? "\n\nALSO, FOR EVERY VIDEO: " + t : "")).slice(0, 5000)}); closeLayer(); toast("Saved. It applies from the next video."); }})]}); }}, "pen"),
       h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.busy || r.perDay <= 1, onclick:() => set(r.id, {perDay:r.perDay - 1})}, "−"), h("span", {text:r.perDay + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.busy || total >= 20, onclick:() => set(r.id, {perDay:r.perDay + 1})}, "+")),
@@ -4798,8 +4839,8 @@ function autopilotCard(){
     btn(AP.busy ? "Saving…" : none ? "Start Autopilot" : "Add", {class:"btn sm primary", id:"ap-start", disabled:AP.busy, onclick:autopilotQuick}, "refresh"),
     none ? null : btn("Cancel", {class:"btn sm ghost", onclick:() => { AP.adding = false; render(); }}));
   const state = none ? "Off. It can make your videos every day by itself." : !a.on ? "Paused. Nothing is made until you turn it back on." : !codeActive() ? total + (total === 1 ? " video" : " videos") + " a day. Your computer is off right now, so it continues when it is back on. Today: " + made + " of " + total + " finished." : total + (total === 1 ? " video" : " videos") + " a day. Today: " + made + " of " + total + " finished.";
-  const bad = today.filter(p => p.status === "failed" || p.status === "cancelled"); const homeUse = list.some(r => !(r.footage || []).length); if (homeUse && !FS.loaded && !FS.busy) fsLoad(); const ftg = footageState();
-  const retry = async () => { AP.busy = true; render(); try { const f = homeUse ? await autopilotFootage() : null; if (f && !f.footage){ toast(noFootageMsg(f)); return; } for (const p of bad){ try { await brainPost("job_retry", {id:p.jobId}); upsert("projects", p.id, {status:"queued", progress:"", reason:""}); } catch (e){} } watchEdits(true); toast("Autopilot is trying again."); } finally { AP.busy = false; render(); } };
+  const bad = today.filter(p => p.status === "failed" || p.status === "cancelled"); const homeUse = list.some(r => !(r.footage || []).length); const wholeUse = list.some(r => !(r.footage || []).length && r.mode === "moments"); const eachUse = list.some(r => !(r.footage || []).length && r.mode !== "moments"); if (homeUse && !FS.loaded && !FS.busy) fsLoad(); const ftg = footageState();
+  const retry = async () => { AP.busy = true; render(); try { const f = homeUse ? await autopilotFootage() : null; if (f && !(wholeUse ? f.any : f.footage)){ toast(wholeUse && f.hm ? "There are still no videos in " + osName() + "." : noFootageMsg(f)); return; } for (const p of bad){ try { await brainPost("job_retry", {id:p.jobId}); upsert("projects", p.id, {status:"queued", progress:"", reason:""}); } catch (e){} } watchEdits(true); toast("Autopilot is trying again."); } finally { AP.busy = false; render(); } };
   const word = p => p.status === "done" ? (p.verdict === "approved" ? "Approved" : "Finished: have a look") : p.status === "working" ? "Being made now" : p.status === "queued" ? "Next in line" : p.status === "failed" ? "Did not work" : "Stopped";
   return h("section", {class:"card ap-card stack-s", id:"autopilot"},
     h("div", {class:"ap-head"}, h("span", {class:"tile"}, icon("refresh")),
@@ -4808,11 +4849,11 @@ function autopilotCard(){
       none ? null : btn(a.on ? "Pause" : "Turn on", {class:"btn sm" + (a.on ? "" : " primary"), id:"ap-toggle", disabled:AP.busy, onclick:() => autopilotWrite(list, !a.on)})),
     none ? h("p", {class:"meta", style:"margin:0", text:"Pick a style and how many videos a day. Each day it takes the next unedited videos from the Footage folder in " + osName() + ", oldest first, edits them while your computer is on, and puts them in Finals for you to approve."}) : null,
     list.map(row),
-    a.on && bad.length ? h("div", {class:"ap-stop", id:"ap-stop", role:"status"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Stopped for today"}), h("div", {class:"meta", text:(bad[0].reason || "The last video could not be made.") + (homeUse ? " Put the videos to edit in the Footage folder of " + osName() + "." : "")})), btn(AP.busy ? "Checking…" : "Try again", {class:"btn sm primary", id:"ap-retry", disabled:AP.busy, onclick:retry}, "refresh"))
-      : a.on && homeUse && ftg.hm && !ftg.footage ? h("div", {class:"ap-stop", id:"ap-empty", role:"status"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Nothing to edit"}), h("div", {class:"meta", text:"The Footage folder of " + osName() + " is empty. Autopilot starts by itself once videos are in it."}))) : null,
-    a.on && homeUse && ftg.footage ? h("p", {class:"meta", id:"ap-ftg", style:"margin:0", text:ftg.footage + (ftg.footage === 1 ? " video" : " videos") + " in your Footage folder. Autopilot takes the oldest one it has not edited yet."}) : null,
+    a.on && bad.length ? h("div", {class:"ap-stop", id:"ap-stop", role:"status"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Stopped for today"}), h("div", {class:"meta", text:(bad[0].reason || "The last video could not be made.") + (eachUse ? " Put the videos to edit in the Footage folder of " + osName() + "." : "")})), btn(AP.busy ? "Checking…" : "Try again", {class:"btn sm primary", id:"ap-retry", disabled:AP.busy, onclick:retry}, "refresh"))
+      : a.on && homeUse && ftg.hm && !(wholeUse ? ftg.any : 0) && !(eachUse ? ftg.footage : 0) ? h("div", {class:"ap-stop", id:"ap-empty", role:"status"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Nothing to edit"}), h("div", {class:"meta", text:(wholeUse ? osName() + " has no videos in it yet." : "The Footage folder of " + osName() + " is empty.") + " Autopilot starts by itself once videos are there."}))) : null,
+    a.on && wholeUse && ftg.any ? h("p", {class:"meta", id:"ap-ftg", style:"margin:0", text:ftg.any + (ftg.any === 1 ? " video" : " videos") + " in " + osName() + ". Autopilot reads each one once and keeps a list of the moments it found."}) : a.on && eachUse && ftg.footage ? h("p", {class:"meta", id:"ap-ftg", style:"margin:0", text:ftg.footage + (ftg.footage === 1 ? " video" : " videos") + " in your Footage folder. Autopilot takes the oldest one it has not edited yet."}) : null,
     today.length ? h("ul", {class:"ap-today", id:"ap-today"}, today.slice(0, 6).map(p => h("li", null, h("span", {text:p.name || "Untitled"}), h("span", {class:"meta", text:word(p)})))) : null,
-    none || AP.adding ? form : h("div", {class:"toolbar"}, btn("Add another style", {class:"btn sm ghost", id:"ap-add", disabled:total >= 20, onclick:() => { AP.adding = true; AP.qn = 1; render(); }}, "plus"), h("span", {class:"meta", text:"Finished videos land in Finals."})));
+    h("div", {class:"toolbar"}, btn("Add another routine", {class:"btn sm ghost", id:"ap-add", disabled:total >= 20, onclick:() => autopilotSetup()}, "plus"), h("span", {class:"meta", text:"Finished videos land in Finals."})));
 }
 function editorGate(){
   const st = S.claude.status;
@@ -5040,8 +5081,8 @@ function composer(){
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
       line("Effort", seg("How hard it works", EFFORTS.map(([id, name, tip]) => [id, name, tip]), effortId(d.effort), v => { d.effort = v; if (S.profile) setProfile({effort:v}); }),
         h("span", {class:"ho-hint", id:"ho-effort-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
-      line("Autopilot", (() => { const n = h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day"}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.n <= 1, onclick:() => { AP.n = Math.max(1, AP.n - 1); edRedraw(); }}, "−"), h("span", {id:"ho-ap-n", text:AP.n + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.n >= 20, onclick:() => { AP.n = Math.min(20, AP.n + 1); edRedraw(); }}, "+")); return h("span", {class:"ho-ap"}, n, btn(AP.busy ? "Checking…" : "Start Autopilot", {class:"btn sm primary", id:"ho-ap-add", disabled:AP.busy, onclick:autopilotAdd}, "refresh")); })(),
-        h("span", {class:"ho-hint", text:"Makes that many new videos every day by itself, with the style and prompt you set above. It takes the next videos from your Footage folder, oldest first. It only starts when there is footage to edit."})));
+      line("Autopilot", h("span", {class:"ho-ap"}, btn(apCfg().routines.length ? "Add an Autopilot routine" : "Set up Autopilot", {class:"btn sm primary", id:"ho-ap-add", onclick:() => autopilotSetup({styleId:d.styleId, say:d.brief.trim(), format:d.format, effort:d.effort})}, "refresh")),
+        h("span", {class:"ho-hint", text:"Give it one folder. It goes through everything in it, finds the moments that make good reels, and makes a set number every day by itself."})));
   };
   if (!EDJ.expanded){
     const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
@@ -8191,7 +8232,7 @@ function setupChecklist(){
 function footageState(){
   const hm = FS.data && (FS.data.roots || []).find(r => r.home); const vids = hm ? (hm.files || []).filter(f => /\.(mp4|mov|m4v)$/i.test(String(f[0]))) : [];
   const n = g => vids.filter(f => String(f[0]).includes("/") && segOf(String(f[0]).split("/")[0]) === g).length;
-  return {hm, vids:vids.length, broll:n("broll"), footage:n("footage") + n("podcast")};
+  return {hm, vids:vids.length, broll:n("broll"), footage:n("footage") + n("podcast"), any:vids.filter(f => !/^(finals?|creatorhub-[^/]*)\//i.test(String(f[0]))).length};
 }
 function footageGuide(){
   if (!codeSeen()) return h("p", {class:"meta", text:"Do the first step first: the editor on your computer is what reads your folders."});
