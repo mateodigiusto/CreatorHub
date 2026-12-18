@@ -136,7 +136,7 @@ button.tree-gl[aria-expanded="true"] svg{transform:rotate(90deg)}
 .tree-item .count.badge{color:#fff;background:var(--accent);border-radius:999px;padding:1px 6px;min-width:18px;text-align:center;font-weight:600;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .tree-item .count.hot{color:var(--bad)}
 .tree-item .beta{font-size:10px;font-weight:600;color:var(--accent-text);background:var(--accent-soft);border-radius:5px;padding:2px 5px;letter-spacing:.02em}
-.tree-g{display:grid;gap:1px}
+.tree-g{display:grid;gap:5px}
 .tree-g + .tree-g{margin-top:14px}
 .tree-g .tree-item + .tree-item.gap{margin-top:10px}
 .tree-gl{display:flex;align-items:center;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
@@ -4023,7 +4023,7 @@ function renderRail(){
     for (const v of views){
       const m = VIEW_META[v]; const c = counts[v];
       g.append(h("button", {type:"button", class:"tree-item" + (v === "editor" ? " star" : ""), "data-nav":v, title:m.hint || m.label, "aria-current":S.view === v ? "page" : null, onclick:() => go(v, viewSub(v))}, icon(m.icon), h("span", {class:"lab", text:m.label}),
-        m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
+        m.beta ? h("span", {class:"beta", text:"Beta"}) : (c && c.n && (c.hot || c.badge) ? h("span", {class:"count" + (c.hot ? " hot" : "") + (c.badge ? " badge" : ""), text:String(c.n)}) : null)));
     }
     tree.append(g);
   }
