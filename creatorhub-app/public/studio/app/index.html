@@ -2102,6 +2102,25 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ap-set-f svg{width:18px;height:18px;color:var(--ink-3);flex:none}.ap-set-f b{display:block;font-weight:600}
 .ap-set .toolbar{padding-top:14px}
 @media (max-width:640px){.ap-set-r{grid-template-columns:1fr;gap:6px}}
+.ap-plan{display:grid;gap:14px;min-width:0}
+.ap-plan-top{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:stretch}
+.ap-count{border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;display:grid;gap:2px;align-content:center}
+.ap-count b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}.ap-count .su-bar{margin-top:6px;border-radius:99px;overflow:hidden}
+.ap-line{border:1px solid var(--line-2);border-radius:16px;padding:14px;display:grid;gap:12px;min-width:0;background:rgba(255,255,255,.02)}
+.ap-line-h{display:flex;gap:12px;align-items:center;min-width:0}
+.ap-line-h .sv{width:44px!important;height:78px!important;flex:none;border-radius:9px}.ap-line-h .sv.wide{width:78px!important;height:44px!important}
+.ap-line-s{flex:1;min-width:0;display:grid;gap:4px}
+.ap-style-b{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:grid;gap:1px;padding:6px 10px;border-radius:10px}
+.ap-style-b:hover{background:var(--line)}.ap-style-b b{font-weight:600;font-size:15px;color:var(--ink)}.ap-style-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ap-styles{border:1px solid var(--line);border-radius:12px;padding:8px;max-height:340px;overflow:auto}
+.ap-line-r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.ap-line-r > .lbl{padding-top:8px}
+.ap-vids{display:grid;gap:4px;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px}
+.ap-vid{display:grid;grid-template-columns:18px minmax(0,1fr) 170px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+.ap-vid.on{background:var(--line)}.ap-vid-n{min-width:0;display:grid}.ap-vid-n b{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-vid select{padding:5px 8px;font-size:12.5px}
+.ap-plan-f{position:sticky;bottom:-1px;background:var(--panel);padding:12px 0 2px;border-top:1px solid var(--line)}
+@media (max-width:640px){.ap-plan-top{grid-template-columns:1fr}.ap-line-r{grid-template-columns:1fr;gap:4px}.ap-vid{grid-template-columns:18px minmax(0,1fr)}.ap-vid select{grid-column:2}.ap-line-h{flex-wrap:wrap}}
 .ap-stop{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#FF9F0A 45%,transparent);background:color-mix(in srgb,#FF9F0A 8%,transparent)}
 .ap-stop b{display:block;font-weight:600}
 .hero-many{text-align:center;margin:0;font-size:13px;color:var(--ink-2)}
@@ -4790,38 +4809,70 @@ async function autopilotQuick(){
   const r = {id:uid("ap"), perDay:n, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:"", footage:[], example:[]};
   await autopilotWrite([...cur.routines, r], true); AP.adding = false; toast(n + (n === 1 ? " video" : " videos") + " a day in " + st.name + ". Autopilot is on."); render();
 }
-/* Autopilot setup: one folder, a style, how many a day, how long, and what to look for. */
+/* Autopilot plan: a day's worth of reels, line by line. Each line is "this many a day, in this style, from these videos".
+   One line becomes one routine on the server; together they may ask for at most 20 reels a day. */
+const AP_MAX = 20;
+function apVideos(){
+  const hm = FS.data && (FS.data.roots || []).find(r => r.home); if (!hm) return [];
+  return (hm.files || []).filter(f => /\.(mp4|mov|m4v)$/i.test(String(f[0])) && !/^(finals?|creatorhub-[^/]*)\//i.test(String(f[0])) && segOf(String(f[0]).split("/")[0]) !== "broll").map(f => ({path:String(f[0]), mb:Math.round((Number(f[1]) || 0) / 1048576), at:Number(f[2]) || 0})).sort((x, y) => y.at - x.at).slice(0, 200);
+}
+function apLineFrom(r){ const u = (r && r.ui) || {}; return {id:(r && r.id) || uid("ap"), styleId:(r && r.styleId) || (S.profile && S.profile.editingStyle) || "", n:Math.max(1, Number(r && r.perDay) || 1), mode:(r && r.mode) || (r ? "each" : "moments"), src:u.src === "pick" ? "pick" : "all", picks:{...(u.picks || {})}, sound:u.sound || "", maxSec:Number(r && r.maxSec) || 60, say:u.say != null ? u.say : ((r && r.said) || ""), format:(r && r.format) || "9:16", effort:(r && r.effort) || (S.profile && S.profile.effort) || "high", example:(r && r.example) || [], more:false}; }
+function apRoutine(o, folder){
+  const st = styleById(o.styleId); const d = {...newDraft(), styleId:st.id, where:"local", brief:o.say, format:o.format, effort:o.effort, sound:o.sound};
+  const picks = o.src === "pick" ? Object.entries(o.picks).filter(([k]) => k) : [];
+  const only = picks.length ? "\n\nAUTOPILOT SOURCES: use ONLY these videos from the folder as sources for this routine, nothing else (B-roll may still come from the B-roll folder):\n" + picks.map(([k, n]) => "- " + k + (Number(n) > 0 ? " (make at most " + n + (Number(n) === 1 ? " reel" : " reels") + " from this video in total, then leave it)" : " (as many reels as it has good moments)")).join("\n") : "";
+  return {id:o.id, perDay:o.n, mode:o.mode, maxSec:o.maxSec, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:(finalBrief(d) + only).slice(0, 5000), said:o.say.slice(0, 200), footage:folder ? [{kind:"folder", value:folder}] : [], example:o.example || [], ui:{src:picks.length ? "pick" : "all", picks:Object.fromEntries(picks), sound:o.sound, say:o.say.slice(0, 600)}};
+}
 function autopilotSetup(pre){
-  const cur = apCfg(); const left = 20 - autopilotTotal(cur.routines);
   if (!codeSeen()){ toast("Install the editor on your computer first (Connectors). Autopilot runs there."); return; }
-  if (left < 1 || cur.routines.length >= 12){ toast("Autopilot is full. Remove a routine or lower a number first."); return; }
-  const o = {folder:"", mode:"moments", styleId:(pre && pre.styleId) || (S.profile && S.profile.editingStyle) || "", n:Math.min(2, left), maxSec:60, say:(pre && pre.say) || "", format:(pre && pre.format) || "9:16", effort:(pre && pre.effort) || "high", sound:(pre && pre.sound) || "", busy:false, err:""};
-  const body = h("div", {class:"stack-s ap-set", id:"ap-set"}); const opt = (v, l) => h("option", {value:v, text:l});
-  const row = (label, hint, ...kids) => h("div", {class:"ap-set-r"}, h("div", {class:"ap-set-l"}, h("b", {text:label}), hint ? h("span", {class:"meta", text:hint}) : null), h("div", {class:"ap-set-c"}, ...kids));
-  const seg = (list, cur, pick) => h("div", {class:"ho-seg", role:"group"}, list.map(([id, l]) => h("button", {type:"button", "aria-pressed":String(cur === id), onclick:() => { pick(id); draw(); }}, l)));
-  const pickFolder = async () => { o.busy = true; o.err = ""; draw(); toast("Look at your computer: choose the folder there."); try { const g = await fsCmd("pick", "", 180000); if (g.good) o.folder = g.result; else o.err = g.result || "No folder was chosen."; } catch (e){ o.err = "The folder could not be chosen."; } o.busy = false; draw(); };
-  const start = async () => {
-    if (o.busy) return; const ta = $("#ap-set-say"); if (ta) o.say = ta.value.trim().slice(0, 600); o.err = "";
-    if (!o.folder){ o.busy = true; draw(); const f = await autopilotFootage(); o.busy = false; const have = o.mode === "moments" ? f.any : f.footage;
-      if (!have){ o.err = !f.hm ? "Your computer did not answer, so the folder could not be checked. Turn it on and try again." : o.mode === "moments" ? "There are no videos in " + osName() + " yet. Put your videos in it, or choose the folder they are in." : "There are no videos in the Footage folder of " + osName() + " yet."; draw(); return; } }
-    const st = styleById(o.styleId); const d = {...newDraft(), styleId:st.id, where:"local", brief:o.say, format:o.format, effort:o.effort, sound:o.sound};
-    const r = {id:uid("ap"), perDay:o.n, mode:o.mode, maxSec:o.maxSec, styleId:st.id, styleName:st.name, style:stylePayload(st.id), format:d.format, effort:effortId(d.effort), engine:d.engine, brief:finalBrief(d), said:o.say.slice(0, 200), footage:o.folder ? [{kind:"folder", value:o.folder}] : [], example:[]};
-    o.busy = true; draw(); await autopilotWrite([...apCfg().routines, r], true); closeLayer();
-    toast(codeActive() ? "Autopilot is on. The first reel starts in under a minute." : "Autopilot is on. It starts when your computer is on."); setTimeout(() => { watchEdits(true); const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 120);
+  const cur = apCfg(); const P = {folder:"", lines:cur.routines.map(apLineFrom), busy:false, err:"", picking:""};
+  { const f = cur.routines.map(r => ((r.footage || [])[0] || {}).value).find(Boolean); if (f) P.folder = f; }
+  if (pre || !P.lines.length){ const o = apLineFrom(null); if (pre){ if (pre.styleId) o.styleId = pre.styleId; o.say = pre.say || ""; o.sound = pre.sound || ""; if (pre.format) o.format = pre.format; if (pre.effort) o.effort = pre.effort; } o.n = Math.max(1, Math.min(2, AP_MAX - P.lines.reduce((n, x) => n + x.n, 0))); if (P.lines.reduce((n, x) => n + x.n, 0) < AP_MAX) P.lines.push(o); }
+  if (!FS.data && !FS.busy) fsLoad().then(() => draw());
+  const body = h("div", {class:"ap-plan", id:"ap-plan"}); const opt = (v, l) => h("option", {value:v, text:l});
+  const total = () => P.lines.reduce((n, x) => n + x.n, 0);
+  const seg = (name, list, val, pick) => h("div", {class:"ho-seg", role:"group", "aria-label":name}, list.map(([id, l, tip]) => h("button", {type:"button", "aria-pressed":String(val === id), title:tip || l, onclick:() => { pick(id); draw(); }}, l)));
+  const pickFolder = async () => { P.busy = true; P.err = ""; draw(); toast("Look at your computer: choose the folder there."); try { const g = await fsCmd("pick", "", 180000); if (g.good) P.folder = g.result; else P.err = g.result || "No folder was chosen."; } catch (e){ P.err = "The folder could not be chosen."; } P.busy = false; draw(); };
+  const save = async () => {
+    if (P.busy) return; P.err = ""; if (!P.lines.length){ P.busy = true; draw(); await autopilotWrite([], false); closeLayer(); toast("Autopilot is off."); return; }
+    if (total() > AP_MAX){ P.err = "That is more than " + AP_MAX + " reels a day. Lower a number."; draw(); return; }
+    const bad = P.lines.find(o => o.src === "pick" && !Object.keys(o.picks).length); if (bad){ P.err = "One line says “chosen videos” but none are ticked. Tick some, or switch it to everything."; draw(); return; }
+    if (!P.folder && P.lines.some(o => o.src === "all")){ P.busy = true; draw(); const f = await autopilotFootage(); P.busy = false; const need = P.lines.some(o => o.src === "all" && o.mode === "moments") ? f.any : f.footage;
+      if (!need){ P.err = !f.hm ? "Your computer did not answer, so the folder could not be checked. Turn it on and try again." : "There are no videos in " + osName() + " yet. Put your videos in it, or choose the folder they are in."; draw(); return; } }
+    P.busy = true; draw(); await autopilotWrite(P.lines.map(o => apRoutine(o, P.folder)), true); closeLayer();
+    toast(codeActive() ? "Autopilot is on: " + total() + (total() === 1 ? " reel" : " reels") + " a day. The first one starts in under a minute." : "Autopilot is on. It starts when your computer is on."); setTimeout(() => { watchEdits(true); const el = $("#autopilot"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 120);
   };
-  const draw = () => { const keep = $("#ap-set-say"); if (keep) o.say = keep.value; const mine = customStyles();
-    const sel = h("select", {class:"in", id:"ap-set-style", "aria-label":"Style", onchange:e => { o.styleId = e.target.value; }}, mine.length ? h("optgroup", {label:"Your styles"}, mine.map(c => opt(c.id, c.name || "My style"))) : null, h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(st => opt(st.id, st.name)))); sel.value = styleById(o.styleId).id; o.styleId = sel.value;
-    const say = h("textarea", {class:"in", id:"ap-set-say", rows:"3", placeholder:"Optional. “Money and mindset moments.” “Always end on the call to action.” “No music.”"}); say.value = o.say;
+  const lineCard = (o, i) => { const st = styleById(o.styleId); const mine = customStyles(); const room = AP_MAX - total();
+    const sel = h("select", {class:"in", "aria-label":"Style", "data-ap-style":String(i), onchange:e => { o.styleId = e.target.value; draw(); }}, mine.length ? h("optgroup", {label:"Your styles"}, mine.map(c => opt(c.id, c.name || "My style"))) : null, h("optgroup", {label:"TheCreatorHub styles"}, EDITING_STYLES.map(x => opt(x.id, x.name)))); sel.value = st.id; o.styleId = st.id;
+    const vids = apVideos(); const nPick = Object.keys(o.picks).length;
+    const say = h("textarea", {class:"in", rows:"2", placeholder:"Optional. “Money and mindset moments.” “Always end on the call to action.”", oninput:e => { o.say = e.target.value; }}); say.value = o.say;
+    const list = o.src === "pick" ? h("div", {class:"ap-vids", "data-ap-vids":String(i)}, vids.length ? vids.map(v => { const on = v.path in o.picks; const name = v.path.split("/").pop(); const dir = v.path.includes("/") ? v.path.slice(0, v.path.lastIndexOf("/")) : "";
+        const cap = h("select", {class:"in", "aria-label":"Reels from " + name, disabled:!on, onchange:e => { o.picks[v.path] = Number(e.target.value) || 0; }}, [[0, "As many as are good"], [1, "1 reel"], [2, "2 reels"], [3, "3 reels"], [5, "5 reels"], [10, "10 reels"]].map(([n, l]) => opt(String(n), l))); cap.value = String(o.picks[v.path] || 0);
+        return h("label", {class:"ap-vid" + (on ? " on" : "")}, h("input", {type:"checkbox", checked:on ? true : null, onchange:e => { if (e.target.checked) o.picks[v.path] = 0; else delete o.picks[v.path]; draw(); }}), h("span", {class:"ap-vid-n"}, h("b", {text:name}), h("span", {class:"meta", text:[dir, v.mb ? (v.mb >= 1000 ? (v.mb / 1000).toFixed(1) + " GB" : v.mb + " MB") : ""].filter(Boolean).join(" · ")})), cap); })
+        : h("p", {class:"meta", style:"margin:0", text:FS.data ? "No videos found in " + osName() + " yet (Finals and B-roll are left out)." : "Waiting for your computer to list its videos…"})) : null;
+    return h("div", {class:"ap-line", "data-ap-line":String(i)},
+      h("div", {class:"ap-line-h"}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
+        h("button", {type:"button", class:"ap-line-s ap-style-b", "data-ap-style-b":String(i), "aria-expanded":String(!!o.styles), title:"Choose the style", onclick:() => { const was = o.styles; P.lines.forEach(x => { x.styles = false; }); o.styles = !was; draw(); }}, h("span", {class:"lbl", text:"Style"}), h("b", {text:st.name}), h("span", {class:"meta", text:o.styles ? "Pick one below" : "Click to see the styles and change it"})),
+        h("div", {class:"ap-step", role:"group", "aria-label":"Reels a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:o.n <= 1, onclick:() => { o.n--; draw(); }}, "−"), h("span", {text:o.n + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:room < 1, onclick:() => { o.n++; draw(); }}, "+")),
+        btn("", {class:"btn sm ghost icon", "aria-label":"Remove this line", onclick:() => { P.lines.splice(i, 1); draw(); }}, "close")),
+      o.styles ? h("div", {class:"ap-styles", "data-ap-styles":String(i)}, styleMenu(o.styleId, id => { o.styleId = id; o.styles = false; draw(); })) : null,
+      h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"From"}), h("div", {class:"ap-set-c"}, seg("Which videos", [["all", "Everything in the folder"], ["pick", nPick ? "Chosen videos (" + nPick + ")" : "Chosen videos"]], o.src, v => { o.src = v; if (v === "pick") o.mode = "moments"; }), list)),
+      h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Sound"}), seg("Sound", SOUNDS, o.sound || "", v => { o.sound = v; })),
+      o.more ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Longest reel"}), seg("Longest reel", [[30, "30 s"], [45, "45 s"], [60, "60 s"], [90, "90 s"]], o.maxSec, v => { o.maxSec = v; })) : null,
+      o.more && o.src === "all" ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"How"}), h("div", {class:"ap-set-c"}, seg("How it picks", [["moments", "Find the best moments"], ["each", "One reel per video"]], o.mode, v => { o.mode = v; }), h("span", {class:"meta", text:o.mode === "moments" ? "Goes through every video, transcribes each once, and makes the best moment not made yet. A long podcast becomes many reels." : "Takes the oldest video in the Footage folder it has not edited and edits that whole video."}))) : null,
+      o.more ? h("div", {class:"ap-line-r"}, h("span", {class:"lbl", text:"Look for"}), say) : null,
+      h("button", {type:"button", class:"linkish", onclick:() => { o.more = !o.more; draw(); }, text:o.more ? "Fewer settings" : "More settings: length, what to look for"})); };
+  const draw = () => { const t = total(); const sc = body.parentElement ? body.parentElement.scrollTop : 0;
     body.replaceChildren(
-      row("Folder", "Everything it may use.", h("div", {class:"ap-set-f"}, icon("folder"), h("div", {style:"min-width:0;flex:1"}, h("b", {text:o.folder ? o.folder.split("/").filter(Boolean).pop() : osName()}), h("div", {class:"meta", text:o.folder || "Your main folder on your computer"})), btn(o.busy ? "…" : o.folder ? "Change" : "Choose another", {class:"btn sm", id:"ap-set-pick", disabled:o.busy, onclick:pickFolder}), o.folder ? btn("Use main folder", {class:"btn sm ghost", onclick:() => { o.folder = ""; draw(); }}) : null)),
-      row("What it does", "", seg([["moments", "Find the best moments"], ["each", "One reel per video"]], o.mode, v => { o.mode = v; }), h("span", {class:"meta", text:o.mode === "moments" ? "It goes through the whole folder, transcribes each video once, finds the moments worth a reel, and makes the best one not made yet. Long podcasts become many reels." : "It takes the oldest video in the Footage folder that it has not edited yet and edits that whole video."})),
-      row("Style", "", sel),
-      row("Reels a day", "", h("div", {class:"ap-step", role:"group", "aria-label":"Reels a day"}, h("button", {type:"button", "aria-label":"One fewer", disabled:o.n <= 1, onclick:() => { o.n--; draw(); }}, "−"), h("span", {id:"ap-set-n", text:o.n + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:o.n >= left, onclick:() => { o.n++; draw(); }}, "+"))),
-      o.mode === "moments" ? row("Longest reel", "", seg([[30, "30 s"], [45, "45 s"], [60, "60 s"], [90, "90 s"]], o.maxSec, v => { o.maxSec = v; })) : null,
-      row("What to look for", "", say),
-      o.err ? h("p", {class:"err", id:"ap-set-err", style:"margin:0", text:o.err}) : null,
-      h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"Runs on the computer with the editor. You can pause or change it any time."}), btn(o.busy ? "Checking…" : "Start Autopilot", {class:"btn primary", id:"ap-set-go", disabled:o.busy, onclick:start}, "refresh"))); };
-  draw(); openModal({title:"Set up Autopilot", body, wide:true});
+      h("div", {class:"ap-plan-top"}, h("div", {class:"ap-set-f"}, icon("folder"), h("div", {style:"min-width:0;flex:1"}, h("b", {text:P.folder ? P.folder.split("/").filter(Boolean).pop() : osName()}), h("div", {class:"meta", text:P.folder || "Your main folder. Autopilot may use every video in it."})), btn(P.busy ? "…" : P.folder ? "Change" : "Choose another", {class:"btn sm", id:"ap-set-pick", disabled:P.busy, onclick:pickFolder}), P.folder ? btn("Use main folder", {class:"btn sm ghost", onclick:() => { P.folder = ""; draw(); }}) : null),
+        h("div", {class:"ap-count", id:"ap-count"}, h("b", {text:t + " of " + AP_MAX}), h("span", {class:"meta", text:"reels a day"}), h("div", {class:"su-bar", "aria-hidden":"true"}, h("i", {style:"width:" + Math.min(100, Math.round(t / AP_MAX * 100)) + "%"})))),
+      h("p", {class:"meta", style:"margin:0", text:"Each line is one kind of reel: how many a day, in which style, from which videos. Add a line for every kind you want."}),
+      P.lines.map(lineCard),
+      h("div", {class:"toolbar"}, btn("Add another kind of reel", {class:"btn sm", id:"ap-line-add", disabled:t >= AP_MAX || P.lines.length >= 12, onclick:() => { const o = apLineFrom(null); o.n = 1; P.lines.push(o); draw(); }}, "plus"), t >= AP_MAX ? h("span", {class:"meta", text:AP_MAX + " a day is the most."}) : null),
+      P.err ? h("p", {class:"err", id:"ap-set-err", style:"margin:0", text:P.err}) : null,
+      h("div", {class:"toolbar ap-plan-f"}, h("span", {class:"meta grow", text:"Runs on the computer with the editor, one reel at a time. You can pause or change it any time."}), btn(P.busy ? "Checking…" : cur.routines.length ? "Save and run" : "Start Autopilot", {class:"btn primary", id:"ap-set-go", disabled:P.busy, onclick:save}, "refresh")));
+    if (body.parentElement) body.parentElement.scrollTop = sc; };
+  draw(); openModal({title:"Autopilot plan", body, wide:true});
 }
 function autopilotCard(){
   if (!S.profile) return null;
@@ -4830,7 +4881,7 @@ function autopilotCard(){
   const set = (id, patch) => autopilotWrite(list.map(r => r.id === id ? {...r, ...patch} : r), a.on);
   const row = r => { const st = styleById(r.styleId); const from = (r.footage || []).length ? r.footage.map(x => x.value).join(", ") : "your " + osName() + " folder";
     return h("div", {class:"ap-row", "data-routine":r.id}, stylePic(st) || h("span", {class:"tile sm"}, icon("film")),
-      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:(r.mode === "moments" ? "Finds the best moments in " + ((r.footage || []).length ? from : "your " + osName() + " folder") + " · reels up to " + (r.maxSec || 60) + " s" : "From " + from) + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
+      h("div", {class:"grow", style:"min-width:0"}, h("b", {text:st.name}), h("div", {class:"meta", text:(r.ui && r.ui.src === "pick" ? "From " + Object.keys(r.ui.picks || {}).length + " chosen video" + (Object.keys(r.ui.picks || {}).length === 1 ? "" : "s") + " · reels up to " + (r.maxSec || 60) + " s" : r.mode === "moments" ? "Finds the best moments in " + ((r.footage || []).length ? from : "your " + osName() + " folder") + " · reels up to " + (r.maxSec || 60) + " s" : "From " + from) + (r.ui && r.ui.sound ? " · " + (SOUNDS.find(x => x[0] === r.ui.sound) || ["", ""])[1].toLowerCase() : "") + ((r.example || []).length ? " · follows your example" : "") + (r.said ? " · “" + r.said + "”" : "")})),
       btn("Instructions", {class:"btn sm ghost", "data-ap-say":r.id, onclick:() => { const ta = h("textarea", {class:"in", rows:"4", id:"ap-say", placeholder:"“Keep every video under 40 seconds.” “No music.” “Always end on the call to action.”"}); ta.value = r.said || "";
         openModal({title:"What Autopilot is told · " + st.name, body:h("div", {class:"stack-s"}, h("p", {class:"meta", style:"margin:0", text:"Added to every video this routine makes, on top of the style."}), ta), actions:[btn("Save", {class:"btn primary", id:"ap-say-save", onclick:() => { const t = ta.value.trim().slice(0, 600); const base = r.base || r.brief || ""; set(r.id, {base, said:t.slice(0, 200), brief:(base + (t ? "\n\nALSO, FOR EVERY VIDEO: " + t : "")).slice(0, 5000)}); closeLayer(); toast("Saved. It applies from the next video."); }})]}); }}, "pen"),
       h("div", {class:"ap-step", role:"group", "aria-label":"Videos a day in " + st.name}, h("button", {type:"button", "aria-label":"One fewer", disabled:AP.busy || r.perDay <= 1, onclick:() => set(r.id, {perDay:r.perDay - 1})}, "−"), h("span", {text:r.perDay + " a day"}), h("button", {type:"button", "aria-label":"One more", disabled:AP.busy || total >= 20, onclick:() => set(r.id, {perDay:r.perDay + 1})}, "+")),
@@ -4857,7 +4908,7 @@ function autopilotCard(){
       : a.on && homeUse && ftg.hm && !(wholeUse ? ftg.any : 0) && !(eachUse ? ftg.footage : 0) ? h("div", {class:"ap-stop", id:"ap-empty", role:"status"}, h("div", {class:"grow", style:"min-width:0"}, h("b", {text:"Nothing to edit"}), h("div", {class:"meta", text:(wholeUse ? osName() + " has no videos in it yet." : "The Footage folder of " + osName() + " is empty.") + " Autopilot starts by itself once videos are there."}))) : null,
     a.on && wholeUse && ftg.any ? h("p", {class:"meta", id:"ap-ftg", style:"margin:0", text:ftg.any + (ftg.any === 1 ? " video" : " videos") + " in " + osName() + ". Autopilot reads each one once and keeps a list of the moments it found."}) : a.on && eachUse && ftg.footage ? h("p", {class:"meta", id:"ap-ftg", style:"margin:0", text:ftg.footage + (ftg.footage === 1 ? " video" : " videos") + " in your Footage folder. Autopilot takes the oldest one it has not edited yet."}) : null,
     today.length ? h("ul", {class:"ap-today", id:"ap-today"}, today.slice(0, 6).map(p => h("li", null, h("span", {text:p.name || "Untitled"}), h("span", {class:"meta", text:word(p)})))) : null,
-    h("div", {class:"toolbar"}, btn("Add another routine", {class:"btn sm ghost", id:"ap-add", disabled:total >= 20, onclick:() => autopilotSetup()}, "plus"), h("span", {class:"meta", text:"Finished videos land in Finals."})));
+    h("div", {class:"toolbar"}, btn("Edit the plan", {class:"btn sm", id:"ap-add", onclick:() => autopilotSetup()}, "sliders"), h("span", {class:"meta", text:total + " of " + AP_MAX + " reels a day."}), h("span", {class:"meta", text:"Finished videos land in Finals."})));
 }
 function editorGate(){
   const st = S.claude.status;
@@ -5087,8 +5138,8 @@ function composer(){
         h("span", {class:"ho-hint", id:"ho-sound-hint", text:(SOUNDS.find(x => x[0] === (d.sound || "")) || SOUNDS[0])[2] + (d.sound ? "" : " Pick one to have the same look with your voice, with music, or both.")})),
       line("Effort", seg("How hard it works", EFFORTS.map(([id, name, tip]) => [id, name, tip]), effortId(d.effort), v => { d.effort = v; if (S.profile) setProfile({effort:v}); }),
         h("span", {class:"ho-hint", id:"ho-effort-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
-      line("Autopilot", h("span", {class:"ho-ap"}, btn(apCfg().routines.length ? "Add an Autopilot routine" : "Set up Autopilot", {class:"btn sm primary", id:"ho-ap-add", onclick:() => autopilotSetup({styleId:d.styleId, say:d.brief.trim(), format:d.format, effort:d.effort, sound:d.sound})}, "refresh")),
-        h("span", {class:"ho-hint", text:"Give it one folder. It goes through everything in it, finds the moments that make good reels, and makes a set number every day by itself."})));
+      line("Autopilot", h("span", {class:"ho-ap"}, btn(apCfg().routines.length ? "Open the Autopilot plan" : "Set up Autopilot", {class:"btn sm primary", id:"ho-ap-add", onclick:() => autopilotSetup(apCfg().routines.length ? null : {styleId:d.styleId, say:d.brief.trim(), format:d.format, effort:d.effort, sound:d.sound})}, "refresh")),
+        h("span", {class:"ho-hint", text:"Plan a day of reels: how many, in which styles, from which videos. For example 2 talking-head reels and 3 B-roll reels with music. It then makes them every day by itself, up to 20 a day."})));
   };
   if (!EDJ.expanded){
     const exPick = h("input", {type:"file", accept:"video/*,image/*", multiple:true, class:"sr", id:"ec-ex-pick", onchange:e => { const n = addPicked(d.insp, e.target.files); e.target.value = ""; if (n){ EDJ.exOpen = false; edRedraw(); } }});
