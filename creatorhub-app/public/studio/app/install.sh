@@ -167,8 +167,8 @@ ask() { curl -sS -m 40 -X POST "$URL/" -H 'content-type: application/json' -H "x
 # A finished video is also sent to the app as a small copy, so it can be watched there, on any device. The full-quality file stays here.
 preview() {
   local got f u small code
-  got="$(ask "{\"skill\":\"helper_preview\",\"vars\":{\"id\":\"$1\"}}")" || return 0
-  case "$got" in "FILE "*) ;; *) return 0 ;; esac
+  got="$(ask "{\"skill\":\"helper_preview\",\"vars\":{\"id\":\"$1\"}}")" || { echo "$(date '+%F %T') preview $1: could not ask" >> "$DIR/editor.log"; return 1; }
+  case "$got" in "FILE "*) ;; *) echo "$(date '+%F %T') preview $1: nothing to send yet" >> "$DIR/editor.log"; return 1 ;; esac
   f="$(printf '%s\n' "$got" | sed -n 1p)"; f="${f#FILE }"; u="$(printf '%s\n' "$got" | sed -n 2p)"; u="${u#URL }"
   [ -f "$f" ] && [ -n "$u" ] || return 0
   small="$DIR/preview-$1.mp4"; rm -f "$small"
@@ -178,7 +178,7 @@ preview() {
   if [ ! -s "$small" ] && [ "$(stat -f %z "$f" 2>/dev/null || echo 999999999)" -lt 45000000 ]; then cp "$f" "$small"; fi
   if [ -s "$small" ]; then
     code="$(curl -sS -m 900 -o /dev/null -w '%{http_code}' -X PUT -H 'content-type: video/mp4' -H 'x-upsert: true' --data-binary @"$small" "$u" 2>> "$DIR/editor.log")"
-    case "$code" in 2*) ask "{\"skill\":\"helper_preview_done\",\"vars\":{\"id\":\"$1\"}}" >/dev/null 2>&1 ;; *) echo "$(date '+%F %T') preview upload failed $code" >> "$DIR/editor.log" ;; esac
+    case "$code" in 2*) ask "{\"skill\":\"helper_preview_done\",\"vars\":{\"id\":\"$1\"}}" >/dev/null 2>&1; echo "$(date '+%F %T') preview $1: sent" >> "$DIR/editor.log" ;; *) echo "$(date '+%F %T') preview upload failed $code" >> "$DIR/editor.log" ;; esac
   fi
   rm -f "$small"
 }
@@ -206,7 +206,8 @@ while true; do
       ask "{\"skill\":\"helper_log\",\"vars\":{\"id\":\"$id\",\"events\":[{\"k\":\"stage\",\"t\":\"$note\",\"at\":$(date +%s)}]}}" >/dev/null 2>&1
       ( [ "$own" = 1 ] || export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY"; cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
-      preview "$id"
+      # The finished edit is recorded a moment after the run ends, so this asks a few times before giving up.
+      for try in 1 2 3 4; do preview "$id" && break; sleep 8; done
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
     "NONE")
