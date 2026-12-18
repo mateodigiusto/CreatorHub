@@ -1652,6 +1652,10 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .finals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
 .final{display:flex;flex-direction:column;gap:8px;min-width:0}
 .final-v{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000}
+.final-x{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#fff;border:1px solid rgba(255,255,255,.25);opacity:0;transition:opacity .15s,background .15s;z-index:2}
+.final-x svg{width:13px;height:13px}.final-x:hover{background:rgba(0,0,0,.85)}
+.final:hover .final-x,.final-x:focus-visible{opacity:1}.final-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:none){.final-x{opacity:1}}
 .final-v video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
 .final-v .spin{position:absolute;left:50%;top:50%;margin:-8px 0 0 -8px}
 .final h4{font-size:14px;margin:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -5435,11 +5439,17 @@ function verdictBar(p, onAsk, tl){
     h("button", {type:"button", class:"vd no", "aria-pressed":String(v === "changes"), onclick:() => { if (v !== "changes") set("changes"); if (onAsk) onAsk(); else rvOpen(p); }}, icon("pen"), v === "changes" ? "Changes asked" : "Ask for changes"),
     tl ? h("button", {type:"button", class:"vd tl", id:"tl-open-" + p.id, onclick:() => rvOpen(p)}, icon("film"), "Open timeline") : null);
 }
+/* Removing a finished video from the app. The file on the creator's computer is theirs and is left alone. */
+function removeEdit(p){
+  confirmModal("Delete “" + (p.name || "this video") + "”", "It is removed from TheCreatorHub and cannot be brought back here. The file on your computer stays where it is.", "Delete", () => {
+    if (editOpen(p)) brainPost("job_cancel", {id:p.jobId}).catch(() => {}); brainPost("job_delete", {id:p.jobId}).catch(() => {}); rvNotes(p.id).forEach(n => remove("notes", n.id)); remove("projects", p.id); toast("Deleted"); });
+}
+function finalX(p){ return h("button", {type:"button", class:"final-x", "aria-label":"Delete " + (p.name || "this video"), title:"Delete this video", onclick:e => { e.stopPropagation(); removeEdit(p); }}, icon("close")); }
 function finalsSection(){
   const list = finals(); if (!list.length) return null; list.forEach(finalUrl);
   return h("section", {class:"card", id:"ed-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Finals"}), h("span", {class:"muted small", text:String(list.length)})),
     h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId},
-      h("div", {class:"final-v"}, finalPlayer(p)),
+      h("div", {class:"final-v"}, finalPlayer(p), finalX(p)),
       h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:p.styleName || ""}), verdictBar(p)))));
 }
 function editsList(){
@@ -7624,7 +7634,7 @@ function homeOS(){
 function homeFinals(){
   const list = finals().slice(0, 4); if (!list.length) return null; list.forEach(finalUrl);
   return h("section", {class:"hm-folders", id:"hm-finals"}, h("div", {class:"card-h"}, h("h2", {text:"Latest finals"}), h("span", {class:"grow"}), btn("All finals", {class:"btn sm ghost", onclick:() => go("finals")}, "play")),
-    h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId}, h("div", {class:"final-v"}, finalPlayer(p)), h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:(p.verdict === "approved" ? "Approved · " : p.verdict === "changes" ? "Changes asked · " : "") + ago(p.createdAt)})))));
+    h("div", {class:"finals-grid"}, list.map(p => h("div", {class:"final", "data-final":p.jobId}, h("div", {class:"final-v"}, finalPlayer(p), finalX(p)), h("h4", {text:p.name || "Untitled"}), h("p", {class:"meta", text:(p.verdict === "approved" ? "Approved · " : p.verdict === "changes" ? "Changes asked · " : "") + ago(p.createdAt)})))));
 }
 /* The main folder: TheCreatorHub OS in Documents unless they point at one of their own ("Celine OS"). The helper reads whichever it is.
    An install from before it moved may still have it in Movies: the helper says where it really is, and that is what is shown and used. */
