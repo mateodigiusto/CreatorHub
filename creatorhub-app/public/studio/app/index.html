@@ -5270,6 +5270,8 @@ async function syncEdits(){
       if (!p) continue;
       const r = j.result || {}; const next = {status:j.status, progress:j.progress || "", summary:r.summary || "", output:r.output || "", workFolder:r.workFolder || "", reason:r.reason || "", cloudPath:r.cloudPath || ""};
       if (r.timeline && r.timeline.tracks && !p.timeline) next.timeline = r.timeline;
+      // A finished video is named after what is said in it: the name the editor gave it, else the line it quotes first in its notes.
+      if (j.status === "done" && !p.named){ const t = spokenTitle(r.title, r.summary); if (t){ next.name = t; next.named = true; if (p.name && p.name !== t) next.madeFrom = p.name; } }
       if (Object.keys(next).some(k => (p[k] || "") !== next[k])){ upsert("projects", j.id, next); if (j.status === "done" && p.status !== "done") toast("“" + (p.name || "Your edit") + "” is ready"); }
     }
   } catch (e){}
@@ -5363,6 +5365,11 @@ function miniTimeline(p, notes, seek, chip){
   return h("div", {class:"mt"}, bar, clock);
 }
 /* What the editor wrote about a finished video can run to a page. Beside the video it is two lines; the rest opens on request. */
+function spokenTitle(title, summary){
+  let t = String(title || "").replace(/\s+/g, " ").trim();
+  if (t.length < 3){ const m = /[“"]([^“”"]{6,70})[”"]/.exec(String(summary || "").slice(0, 170)); t = m ? m[1].trim().replace(/[.,;:]$/, "") : ""; }
+  return t.length >= 3 ? t.charAt(0).toUpperCase() + t.slice(1, 70) : "";
+}
 function shortNotes(p){
   const full = String(p.summary || "").trim(); if (!full) return h("p", {class:"prose", style:"margin:0", text:"Done."});
   let head = full.split(/(?<=[.!?])\s(?=[A-Z][A-Z' ]{3,}:)|\n/)[0].trim(); const m = head.match(/^(.+?[.!?])(\s+.+?[.!?])?(?=\s|$)/); if (m && head.length > 170) head = (m[1] + (m[2] && (m[1] + m[2]).length <= 170 ? m[2] : "")).trim();
