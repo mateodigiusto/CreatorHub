@@ -5123,6 +5123,13 @@ function sourceInput(id, list, placeholder, after){
 /* Talk instead of typing, on any prompt box: a small microphone that writes what is said into that box as it is said.
    One box listens at a time. What was already typed stays, and the words are added after it. */
 const VOICE = {rec:null, el:null};
+/* The language to listen in. A browser set to an unusual pairing ("English (Croatia)", en-HR) has no speech recognition
+   of its own, and would listen and write nothing: such a setting is heard as plain English. */
+function speechLang(){
+  const l = String(navigator.language || "en-US"); const EN = ["en-US", "en-GB", "en-AU", "en-CA", "en-IN", "en-NZ", "en-ZA", "en-IE"];
+  if (/^en\b/i.test(l)) return EN.find(x => x.toLowerCase() === l.toLowerCase()) || "en-US";
+  return /^[a-z]{2,3}-[A-Z]{2}$/.test(l) ? l : "en-US";
+}
 function voiceStop(){ if (VOICE.rec){ try { VOICE.rec.stop(); } catch (e){} } }
 function voiceBtn(box, cls){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5133,14 +5140,15 @@ function voiceBtn(box, cls){
     if (VOICE.rec){ const mine = VOICE.el === b || (key && VOICE.key === key); voiceStop(); if (mine) return; }
     if (!SR){ toast(MIC_NO); ta.focus(); return; }
     const base = ta.value.trim() ? ta.value.trim() + " " : ""; let got = false, said = false;
-    const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
+    const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = speechLang();
     rec.onresult = ev => { got = true; let fin = "", live = ""; for (let i = 0; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) fin += t + " "; else live += t; }
       ta = T() || ta; ta.value = (base + fin + live).replace(/\s+/g, " ").replace(/^\s+/, ""); ta.dispatchEvent(new Event("input", {bubbles:true})); };
     rec.onerror = ev => { const c = ev && ev.error; if (c === "no-speech" || c === "aborted") return; said = true;
       toast(c === "not-allowed" || c === "service-not-allowed" ? "The microphone is blocked for this page. Click the icon at the left of the address bar, allow the microphone, then press the microphone again." : c === "audio-capture" ? "No microphone was found. Check your sound settings." : c === "network" || c === "language-not-supported" ? MIC_NO : "The microphone stopped. Press it to try again."); };
     rec.onend = () => { if (VOICE.rec === rec){ VOICE.rec = null; VOICE.el = null; VOICE.key = ""; } show(false); document.querySelectorAll('.voice[aria-pressed="true"]').forEach(x => x.setAttribute("aria-pressed", "false")); (T() || ta).dispatchEvent(new Event("blur")); if (!got && !said) toast("Nothing was heard. Press the microphone, wait for it to turn red, then speak."); };
     try { rec.start(); } catch (err){ toast("The microphone could not start. Try again."); return; }
-    VOICE.rec = rec; VOICE.el = b; VOICE.key = key; show(true); ta.focus();
+    VOICE.rec = rec; VOICE.el = b; VOICE.key = key; show(true); ta.focus(); toast("Listening. Speak now, and press the microphone again when you are done.");
+    setTimeout(() => { if (VOICE.rec === rec && !got) toast("Nothing heard yet. Check the right microphone is chosen in your browser, and speak close to it."); }, 7000);
   });
   { const t0 = typeof box === "function" ? null : box; if (VOICE.rec && t0 && t0.id && VOICE.key === t0.id) show(true); }
   return b;
@@ -5158,7 +5166,7 @@ function micButton(onText){
     const ta = $("#ec-brief");
     if (!SR){ micSay(MIC_NO); if (ta) ta.focus(); return; }
     micSay(""); const base = ta && ta.value.trim() ? ta.value.trim() + " " : ""; let got = false;
-    const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
+    const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = speechLang();
     // Read every result each time: browsers differ in what they resend, and this never doubles a sentence.
     rec.onresult = e => { got = true; let fin = "", live = ""; for (let i = 0; i < e.results.length; i++){ const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else live += t; } onText((base + fin + live).replace(/\s+/g, " ").replace(/^\s+/, "")); };
     rec.onerror = e => { const c = e && e.error; if (c === "no-speech" || c === "aborted") return;
