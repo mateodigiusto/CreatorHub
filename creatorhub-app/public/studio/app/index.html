@@ -3648,8 +3648,11 @@ function accountMenu(){
 function acctName(me){ const p = S.profile || {}; return String(p.displayName || "").trim() || (me ? me.username : ""); }
 function acctAvatar(me, cls){
   const p = S.profile || {}; const src = /^data:image\/(jpeg|png|webp);base64,/.test(p.avatar || "") ? p.avatar : "";
+  const letter = () => h("span", {class:"acct-av" + (cls ? " " + cls : ""), text:(acctName(me) || "?").slice(0, 1).toUpperCase()});
   if (src) return h("img", {class:"acct-av" + (cls ? " " + cls : ""), src, alt:""});
-  return h("span", {class:"acct-av" + (cls ? " " + cls : ""), text:(acctName(me) || "?").slice(0, 1).toUpperCase()});
+  // No picture of their own: their Instagram profile picture, once it has been read. If it does not load, the letter.
+  if (/^https:\/\//.test(p.igPic || "")){ const img = h("img", {class:"acct-av ig" + (cls ? " " + cls : ""), src:p.igPic, alt:"", referrerpolicy:"no-referrer"}); img.addEventListener("error", () => img.replaceWith(letter())); return img; }
+  return letter();
 }
 async function acctPicFrom(file){
   if (!file || !/^image\//.test(file.type || "")) throw new Error("Choose a photo (JPG or PNG).");
@@ -3669,7 +3672,8 @@ function acctLookCard(){
     h("div", {class:"grow stack-s", style:"min-width:0;gap:8px"},
       h("div", {class:"f", style:"margin:0"}, h("label", {for:"acct-name", text:"Name shown in the app"}), name, h("span", {class:"help", text:"Shown at the top right. Leave it empty to show your username" + (me.username ? " (" + me.username + ")" : "") + ". You still sign in with your username."})),
       h("div", {class:"toolbar"}, pick, h("label", {class:"btn sm", for:"acct-pic-in", role:"button", tabindex:"0"}, icon("image"), "Change picture"),
-        p.avatar ? btn("Remove picture", {class:"btn sm ghost", id:"acct-pic-x", onclick:() => { setProfile({avatar:""}); toast("Picture removed"); }}) : null)));
+        p.avatar ? btn(p.igPic ? "Use my Instagram picture" : "Remove picture", {class:"btn sm ghost", id:"acct-pic-x", onclick:() => { setProfile({avatar:""}); toast(p.igPic ? "Back to your Instagram picture" : "Picture removed"); }}) : null),
+      !p.avatar && p.igPic ? h("span", {class:"help", id:"acct-pic-ig", text:"This is your Instagram profile picture. It follows Instagram when you change it there."}) : null));
 }
 function accountButton(){ const me = loginInfo(); if (!me) return null; const n = accounts().length; return h("button", {type:"button", class:"acct", id:"acct", title:"Accounts", "aria-label":"Account: " + me.username + ". Switch or add an account.", onclick:accountMenu}, acctAvatar(me), h("span", {class:"acct-n", text:acctName(me)}), n > 1 ? h("span", {class:"count", text:String(n)}) : null, icon("chevR")); }
 async function signOut(msg){
