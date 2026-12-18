@@ -131,6 +131,9 @@ while (1) {
       my $p = `osascript -e 'tell current application to activate' -e 'POSIX path of (choose folder with prompt "Choose the folder to add to TheCreatorHub")' 2>/dev/null`; $p = "" unless defined $p; $p =~ s/\s+$//; $p =~ s{/+$}{};
       if ($p ne "" && -d $p) { (my $short = $p) =~ s/^\Q$ENV{HOME}\E/~/; done($id, 1, decode("UTF-8", $short)); push @extra, $short; } else { done($id, 0, "No folder was chosen."); }
       $force = 1;
+    } elsif ($op eq "pickfile") {
+      my $p = `osascript -e 'tell current application to activate' -e 'POSIX path of (choose file of type {"public.movie"} with prompt "Choose the video for TheCreatorHub")' 2>/dev/null`; $p = "" unless defined $p; $p =~ s/\s+$//;
+      if ($p ne "" && -f $p) { (my $short = $p) =~ s/^\Q$ENV{HOME}\E/~/; done($id, 1, decode("UTF-8", $short)); } else { done($id, 0, "No video was chosen."); }
     } elsif ($op eq "mkdir") {
       my @parts = grep { length && !/^\./ && !/[\x00-\x1f:]/ } split m{/}, $arg;
       if (@parts && @parts <= 4) { my $d = join("/", $home, @parts); system("mkdir", "-p", $d); done($id, (-d $d ? 1 : 0), join("/", @parts)); } else { done($id, 0, "That name cannot be used."); }
