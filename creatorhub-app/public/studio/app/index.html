@@ -4013,7 +4013,7 @@ function wizardUpdate(root, el){
       h("div", {class:"f"}, h("span", {class:"lbl", text:"Creators you admire or compete with (handles)"}), h("div", {class:"row3"}, [0, 1, 2].map(i => bindText(h("input", {class:"in", value:d.admired[i], placeholder:"@handle", "aria-label":"Creator " + (i + 1)}), v => { d.admired[i] = v.trim(); }, 0))), h("span", {class:"help", text:"They’re added to Competitors so you can study what works for them."}))];
   } else {
     const eng = h("div", {class:"engines", role:"group", "aria-label":"Made with"}, ENGINES.map(e => h("button", {type:"button", class:"engine", "data-engine":e.id, "aria-pressed":String(d.engine === e.id), onclick:() => { d.engine = e.id; wizardUpdate(null, wrap); }}, h("b", {text:e.name}), h("span", {text:e.desc}))));
-    body = [h("div", null, h("h1", {text:"How should your videos be made?"}), h("p", {class:"lede", text:"Claude Code does the editing either way. Use Premiere Pro if you edit in it; if you don’t use an editing program, pick AI Editor. You can switch for any single video."})), eng,
+    body = [h("div", null, h("h1", {text:"How your videos are made"}), h("p", {class:"lede", text:"The AI Editor does the editing on your computer. No editing program is needed: you get the finished video."})), ENGINES.length > 1 ? eng : null,
       h("div", null, h("h2", {text:"Pick a look to start with"}), h("p", {class:"meta", text:"One tap. In the Editor you can create your own."})),
       styleGallery(d.editingStyle, sid => { d.editingStyle = sid; wizardUpdate(null, wrap); }, {noCreate:true, noEdit:true})];
   }
@@ -4094,7 +4094,7 @@ function obDraw(fresh){
   else if (key === "about"){ const got = d.niche || d.audience || d.offer; q = got ? "Here is what it found" : "Tell it about the content"; sub = got ? "Fix anything that is off. Every script and edit starts from this." : (OB.note || "One line each is enough. You can skip this and fill it in later.");
     body = [OB.pic || d.followers ? h("div", {class:"ob-who"}, OB.pic ? h("img", {src:OB.pic, alt:"", referrerpolicy:"no-referrer", width:"44", height:"44"}) : null, h("div", null, h("b", {text:d.handle || d.name}), d.followers ? h("span", {text:compact(d.followers) + " followers · " + ((WZ.igPosts || []).length) + " posts read"}) : null)) : null,
       h("label", {class:"ob-f"}, h("span", {text:"What the content is about"}), area("ob-niche", "niche", "Fitness coaching for busy founders")), h("label", {class:"ob-f"}, h("span", {text:"Who it is for"}), area("ob-aud", "audience", "Founders in their thirties who have no time to train")), h("label", {class:"ob-f"}, h("span", {text:"What it sells"}), area("ob-offer", "offer", "A 12-week coaching programme"))]; }
-  else if (key === "app"){ q = "What do you edit in?"; sub = "The AI can build the whole video itself, or work inside the app you already use. You can change this for any edit.";
+  else if (key === "app"){ q = "How your videos are edited"; sub = "The AI builds the whole video itself. No editing program is needed: you get the finished video.";
     body = [cards(ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; })]; }
   else if (key === "install"){ const on = codeActive() || codeSeen(); q = on ? "Your editor is connected" : "Put the editor on your computer"; sub = on ? "This computer can now edit your videos. A TheCreatorHub OS folder was made in Movies: drop your footage in it and the editor finds it by itself." : "One line, once. It installs a small helper that edits your videos on your own computer, and makes a TheCreatorHub OS folder in Movies for your footage. Your footage is not uploaded.";
     body = on ? [h("div", {class:"ob-ok"}, icon("check"), h("span", {text:"Connected. You are ready to edit."}))] : [h("div", {class:"ob-os", role:"group", "aria-label":"Your computer"}, [["mac", "Mac"], ["win", "Windows"]].map(([id, l]) => h("button", {type:"button", "aria-pressed":String(OB.os === id), onclick:() => { OB.os = id; obDraw(true); }}, l))),
@@ -4385,11 +4385,13 @@ function recentFiles(){
    Nothing is edited in the browser. The creator says what they want and picks a style; the edit itself is made by
    Claude Code on their computer, with HyperFrames or in Premiere Pro. This screen queues the job and shows how it goes. */
 const EDJ = {fin:{}, finEls:new Map(), acts:{}, actT:0, files:new Map(), up:null, linkOpen:false, moreChips:false, moreOpen:true, micMsg:"", draft:null, sending:false, err:"", watching:false, timer:0, loadedAt:0, change:{}, mounted:false, listening:false, rec:null};
-const ENGINES = [
+const ENGINES_ALL = [
   {id:"editor", name:"AI Editor", short:"No editing program", desc:"The same editor Claude Code uses on your computer: FFmpeg for the cut, Remotion for captions and graphics, your presets and styles. No editing program needed: you get the finished MP4."},
   {id:"premiere", name:"Premiere Pro", short:"Inside your Premiere", desc:"The AI works inside your Premiere project. You look it over and export there."},
   {id:"resolve", name:"DaVinci Resolve", short:"Inside your Resolve", desc:"The AI builds the timeline in your DaVinci Resolve Studio. You look it over and export there. The free version of Resolve gets a timeline file to import."},
   {id:"capcut", name:"CapCut", short:"Layers for CapCut", desc:"The AI makes the cut, the captions and the graphics as layers you drop into CapCut and finish there."}];
+// Premiere Pro, DaVinci Resolve and CapCut are off for now: only the AI Editor is offered. Older edits keep their names.
+const ENGINES = ENGINES_ALL.filter(e => e.id === "editor");
 /* How hard the editor works. The level picks the model on the server; the page only names the level. */
 const EFFORTS = [["low", "Low", "Fast and light. Good for a clean cut with captions."], ["standard", "Standard", "Thinks longer about the cut and the graphics. Quicker than High."], ["high", "High", "Works through every choice in detail. The usual choice for a finished video."], ["ultimate", "Ultimate", "The most capable model. Slowest, and uses the most of your allowance."]];
 function effortId(e){ return EFFORTS.some(x => x[0] === e) ? e : "high"; }
@@ -4411,7 +4413,7 @@ function styleById(id){ const c = id && S.col.styles ? S.col.styles.get(id) : nu
 function defaultStyleId(){ const p = S.profile || {}; return p.editingStyle || "bigcaps"; }
 function setDefaultStyle(id){ if (!S.profile){ toast("Set up your workspace first."); return; } setProfile({editingStyle:id}); toast(styleById(id).name + " is now your usual style"); }
 function defaultEngine(){ const e = engineId(S.profile && S.profile.engine); return e === "hyperframes" && !(S.profile && S.profile.engineSet === "hyperframes") ? "editor" : e; }
-function engineName(id){ return (ENGINES.find(e => e.id === id) || ENGINES[0]).name; }
+function engineName(id){ return (ENGINES_ALL.find(e => e.id === id) || ENGINES_ALL[0]).name; }
 
 /* A style's own short video goes in media/styles/<id>.mp4 with a still in media/styles/<id>.jpg, and its id is added here.
    Until a style has one, its tile shows a small mark instead. */
@@ -4434,6 +4436,7 @@ function styleTile(st, picked, onPick){
 const STYLE_NEEDS = {"youtube-classic-style":"premiere", "sales-videos":"premiere", "clipping":"premiere", "david-senra":"premiere", "vox-style":"higgsfield"};
 function styleNeeds(id){
   const need = STYLE_NEEDS[styleBase(id)]; const d = EDJ.draft; if (!need) return null;
+  if (need === "premiere") return null;
   if (need === "premiere"){ if (d && d.engine === "premiere") return null;
     return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:styleById(id).name + " is built for Premiere Pro. It still runs without it, but closer to the original with Premiere."}), btn("Use Premiere Pro", {class:"btn sm", onclick:() => { d.engine = "premiere"; render(); }})); }
   return h("p", {class:"st-need", id:"ec-style-need"}, icon("info"), h("span", {text:"The full paper-collage look of VOX Style uses generated pictures (Higgsfield). Without them it makes the calm version: white boxes, plain captions and one paper sheet."}));
@@ -4456,7 +4459,7 @@ function stylePic(st){
 function styleMenu(cur, onPick){
   const mine = customStyles().map(c => styleFrom(c)); const id = styleById(cur).id;
   const row = st => { const need = STYLE_NEEDS[st.custom ? st.base : st.id]; const b = h("button", {type:"button", class:"sm-row", role:"option", "data-style":st.id, "aria-selected":String(st.id === id), onclick:() => onPick(st.id)},
-    stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "premiere" ? h("em", {text:"Best in Premiere"}) : need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
+    stylePic(st), h("span", {class:"sm-tx"}, h("b", null, st.name, st.custom ? h("em", {text:"Yours"}) : null, need === "higgsfield" ? h("em", {text:"Higgsfield for the full look"}) : null), h("span", {text:st.desc || ""})), st.id === id ? icon("check") : null);
     const v = b.querySelector("video"); if (v && st.custom && !matchMedia("(prefers-reduced-motion: reduce)").matches){ v.autoplay = true; v.preload = "auto"; }
     if (v && !v.autoplay){ const play = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }; b.addEventListener("mouseenter", play); b.addEventListener("focus", play); b.addEventListener("mouseleave", () => v.pause()); b.addEventListener("blur", () => v.pause()); }
     return b; };
@@ -4520,7 +4523,7 @@ function openStyleBuilder(id, onSaved){
 function edits(){ return listCol("projects").filter(p => p.jobId).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")); }
 function editOpen(p){ return p.status === "queued" || p.status === "working"; }
 function cloudReady(){ return !!BRAIN.cloud; }
-function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:(S.profile && S.profile.editingStyle) || "", engine:defaultEngine(), effort:effortId(S.profile && S.profile.effort), format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
+function newDraft(){ return {where:cloudReady() ? "cloud" : "local", title:"", sources:[], brief:"", insp:[], shots:[], styleId:(S.profile && S.profile.editingStyle) || "", engine:defaultEngine(), effort:"high", format:"9:16", scriptId:"", extras:null, cut:true, reels:false, final:"", finalEdited:false}; }
 
 /* ---------- The brief Claude gets ----------
    Built from everything on this screen, and richer than what was typed: a short "cut it and add captions" becomes a
@@ -4829,7 +4832,7 @@ function liquidTitle(text){
   return el;
 }
 /* The editing app is set once (Connectors). Naming one in the prompt switches this edit to it. */
-function engineFromText(t){ t = String(t || "").toLowerCase(); return /\bpremiere\b/.test(t) ? "premiere" : /\bda ?vinci\b|\bresolve\b/.test(t) ? "resolve" : /\bcap ?cut\b/.test(t) ? "capcut" : /\bremotion\b|\bai editor\b|\bhyper ?frames\b/.test(t) ? "editor" : ""; }
+function engineFromText(t){ t = String(t || "").toLowerCase(); return /\bremotion\b|\bai editor\b|\bhyper ?frames\b/.test(t) ? "editor" : ""; }
 function engineNote(d){ return "Made with " + engineName(d.engine) + (d.engineFrom === "prompt" ? ", because you named it" : ""); }
 function composer(){
   const d = EDJ.draft; const scripts = listCol("scripts").sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")).slice(0, 30);
@@ -4902,13 +4905,8 @@ function composer(){
   const heroOpts = () => {
     const line = (label, ...kids) => h("div", {class:"ho-row"}, h("span", {class:"ho-l", text:label}), h("div", {class:"ho-c"}, ...kids));
     const seg = (name, list, cur, pick) => h("div", {class:"ho-seg", role:"group", "aria-label":name}, list.map(([id, l, tip]) => h("button", {type:"button", "aria-pressed":String(cur === id), title:tip || l, onclick:() => { pick(id); edRedraw(); }}, l)));
-    const bs = briefStep(d);
     return h("div", {class:"hero-opts", id:"hero-opts"},
-      line("Effort", seg("Effort", EFFORTS, effortId(d.effort), id => { d.effort = id; if (S.profile) setProfile({effort:id}); }), h("span", {class:"ho-hint", text:EFFORTS.find(x => x[0] === effortId(d.effort))[2]})),
       line("Shape", seg("Shape of the video", FORMATS.map(([v, l]) => [v, l.split(" · ")[0], l]), d.format, v => { d.format = v; })),
-      line("Made with", seg("Made with", ENGINES.map(e => [e.id, e.name, e.desc]), d.engine, v => { d.engine = v; d.engineFrom = ""; if (S.profile) setProfile({engine:v, engineSet:v}); }), h("span", {class:"ho-hint", text:(ENGINES.find(e => e.id === d.engine) || ENGINES[0]).desc + " Remembered for your next edits."})),
-      line("Cutting", bs[0], h("span", {class:"ho-hint", text:(d.cut !== false ? "Silences, false starts and repeated takes come out." : "Your pacing is kept; only clear mistakes come out.") + (d.reels ? " You get several short videos back, one per strong moment." : " You get one video back.")})),
-      line("Add", bs[1].firstElementChild, h("span", {class:"ho-hint", text:d.extras ? "Your own pick for this edit." : d.styleId ? "Set by " + styleById(d.styleId).name + ". Change any of them for this edit." : "The style you choose sets these."}), d.extras ? h("button", {type:"button", class:"ho-reset", onclick:() => { d.extras = null; edRedraw(); }, text:"Back to what the style uses"}) : null),
       scripts.length ? line("Script", sel) : null,
       line("Claude Code", h("span", {class:"ho-ap"}, btn("Copy the prompt", {class:"btn sm", id:"ho-cc", onclick:() => claudeCodeCopy(d)}, "copy")),
         h("span", {class:"ho-hint", text:"Rather run it yourself? This writes everything you chose here (footage, example, style, options and your words) as one prompt. Paste it into Claude Code on your computer."})),
@@ -4933,7 +4931,7 @@ function composer(){
       EDJ.exOpen ? h("div", {class:"hero-ex", id:"hero-ex"}, h("div", {class:"hero-ex-in"}, icon("link"), insp, h("span", {class:"or", text:"or"}), exPick, h("label", {class:"hero-ex-file", for:"ec-ex-pick"}, icon("upload"), "Choose a file")),
         h("span", {class:"meta", text:"A video you want yours to look like. Paste its link, choose it from your computer, or drop it on Example."})) : null, EDJ.need && EDJ.need.length && EDJ.err ? h("div", {class:"hero-ask", id:"ec-ask", role:"status"}, h("p", {id:"ec-err", text:EDJ.err}), h("div", {class:"hero-ask-b"}, EDJ.need.map(n => h("button", {type:"button", class:"btn sm", "data-need":n.id, onclick:n.go, text:n.label}))))
         : h("p", {class:"err", id:"ec-err", "aria-live":"polite", style:"text-align:center;margin:0", text:EDJ.err + (EDJ.sending && EDJ.polishing ? "Writing up your brief…" : "")}),
-      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}, h("span", {id:"hero-eng-t", text:engineNote(d)}), h("button", {type:"button", onclick:() => { EDJ.optsOpen = true; edRedraw(); setTimeout(() => { const el = $("#hero-opts"); if (el) el.scrollIntoView({block:"center", behavior:"smooth"}); }, 60); }, text:"Change"})),
+      h("div", {class:"hero-foot"}, h("span", {class:"hero-eng", id:"hero-eng"}),
         h("button", {type:"button", class:"hero-more", id:"hero-more", "aria-expanded":String(!!EDJ.optsOpen), "aria-controls":"hero-opts", onclick:() => { EDJ.optsOpen = !EDJ.optsOpen; edRedraw(); }}, icon("sliders"), h("b", {text:"Options"}), icon("chevR"))),
       EDJ.optsOpen ? heroOpts() : null);
   }
@@ -7957,8 +7955,6 @@ Views.connectors = {
     const list = [
       {id:"claude", name:"Claude", note:"Edits your videos, writes your scripts", bg:"#f3ede4", fg:"#c96442", mark:"✳", on:apiOK() || codeSeen(), go:jump("cx-setup")},
       {id:"instagram", name:"Instagram", note:"Your posts, your numbers and your competitors", bg:"#fff", fg:"#e1306c", ic:"instagram", on:!!igHandle(), go:() => igHandle() ? jump("cx-ig")() : askHandle()},
-      ...[["premiere", "Premiere Pro", "Edits land in your Premiere", "#00005b", "#9999ff", "Pr"], ["resolve", "DaVinci Resolve", "Edits land in your Resolve", "#1b2733", "#f5a35c", "Re"], ["capcut", "CapCut", "Layers you finish in CapCut", "#fff", "#000", "Cc"]]
-        .map(([id, name, note, bg, fg, mark]) => ({id, name, note, bg, fg, mark, works:true, go:() => { EDJ.optsOpen = true; go("editor"); toast("Pick " + name + " under Options, on the Made with row."); }})),
       {id:"fathom", name:"Fathom", note:"Reads your sales calls", bg:"#0b0b0f", fg:"#00beff", mark:"Fa", soon:true},
       {id:"notion", name:"Notion", note:"Syncs your notes", bg:"#fff", fg:"#000", mark:"N", soon:true}];
     const tile = c => h(c.soon ? "div" : "button", Object.assign({class:"cx-tile" + (c.on ? " on" : "") + (c.soon ? " soon" : ""), "data-cx":c.id}, c.soon ? {} : {type:"button", onclick:c.go}),
@@ -8023,7 +8019,7 @@ function defaultStyleCard(){
   const g2 = h("optgroup", {label:"TheCreatorHub styles"}); EDITING_STYLES.forEach(st => g2.append(opt(st.id, st.name))); sel.append(g2); sel.value = cur;
   const eng = h("select", {id:"st-engine", onchange:e => { setProfile({engine:e.target.value, engineSet:e.target.value}); toast("New edits are made with " + engineName(e.target.value)); }}, ENGINES.map(e => opt(e.id, e.name + " · " + e.short))); eng.value = defaultEngine();
   return h("div", {class:"card stack", style:"gap:12px"}, h("div", {class:"card-h"}, h("h3", {text:"How your videos are made"}), h("span", {class:"muted small", text:"Where every new edit starts"})),
-    h("div", {class:"st-style"}, h("div", {class:"stack-s grow", style:"min-width:0"}, fld("Usual style", sel, "st-style"), fld("Made with", eng, "st-engine"), h("div", {class:"toolbar"}, btn("Create a style", {class:"btn sm", onclick:() => openStyleBuilder(null)}, "plus")))));
+    h("div", {class:"st-style"}, h("div", {class:"stack-s grow", style:"min-width:0"}, fld("Usual style", sel, "st-style"), ENGINES.length > 1 ? fld("Made with", eng, "st-engine") : null, h("div", {class:"toolbar"}, btn("Create a style", {class:"btn sm", onclick:() => openStyleBuilder(null)}, "plus")))));
 }
 function connectionsSection(){
   const st = S.claude.status, why = S.claude.why;
@@ -8038,7 +8034,7 @@ function dataSection(){
     h("div", {class:"card"}, h("div", {class:"card-h"}, h("h3", {text:"Your data"})), h("p", {class:"prose small", text:"Everything you make is saved to your TheCreatorHub account as you work, and loads on any device you sign in on. Updates to the app never touch it. Your footage and finished videos stay in their folders on your computer."}),
       h("div", {class:"toolbar", style:"margin-top:12px"}, btn("Export workspace (JSON)", {class:"btn sm", onclick:exportWorkspace}, "download"), hasExamples() ? btn("Clear example data", {class:"btn sm", onclick:() => confirmModal("Clear example data", "Everything marked “example” is removed. Your own work stays.", "Clear", clearExamples)}) : null, btn("Reset workspace", {class:"btn sm ghost danger", onclick:() => confirmModal("Reset your workspace", "Deletes every piece, task, project, competitor, post, script and read, and your profile. The files on your computer are not touched.", "Reset everything", resetWorkspace)}))),
     h("div", {class:"card"}, h("div", {class:"card-h"}, h("h3", {text:"About TheCreatorHub"}), h("span", {class:"pill neutral", text:"Beta"})),
-      h("div", {class:"prose small"}, h("p", {text:"TheCreatorHub is the interface. Claude Code does the work on your computer: it edits with the AI Editor or in Premiere Pro, and writes your scripts. Connecting Instagram for automatic numbers and scheduled publishing come next."}))));
+      h("div", {class:"prose small"}, h("p", {text:"TheCreatorHub is the interface. Claude Code does the work on your computer: it edits with the AI Editor, and writes your scripts. Connecting Instagram for automatic numbers and scheduled publishing come next."}))));
 }
 async function exportWorkspace(){
   const data = {exportedAt:new Date().toISOString(), profile:S.profile, progress:S.progress};
