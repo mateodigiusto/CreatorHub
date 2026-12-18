@@ -1739,7 +1739,10 @@ button.cx-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acct:hover{border-color:var(--ink-3)}
 .acct:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .acct-av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700}
-.acct-n{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+img.acct-av{object-fit:cover;background:var(--sunk)}
+.acct-av.big{width:64px;height:64px;font-size:24px;flex:none}
+.acct-look{display:flex;gap:16px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.acct-n{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acct > svg{width:12px;height:12px;transform:rotate(90deg);color:var(--ink-3)}
 .acct .count{font-size:11px;color:var(--ink-3)}
 @media (max-width:640px){.acct-n{display:none}}
@@ -3641,7 +3644,34 @@ function accountMenu(){
   const items = [...list.map(a => ({label:a.username + (me && a.username === me.username ? "  ·  this one" : ""), icon:me && a.username === me.username ? "check" : "user", onClick:() => accountSwitch(a)})), "sep", {label:"Refer and earn", icon:"star", onClick:() => { S.ui.settingsTab = "refer"; go("settings"); }}, {label:"Add an account", icon:"plus", onClick:accountAdd}, {label:"Sign out of " + (me ? me.username : "this account"), icon:"logout", onClick:() => { const l = accounts().filter(a => !me || a.username !== me.username); setPref("accounts", l); signOut(); }}];
   const anchor = $("#acct"); if (anchor && window.innerWidth > 700) openMenu(anchor, items); else openSheet(items.filter(x => x !== "sep"));
 }
-function accountButton(){ const me = loginInfo(); if (!me) return null; const n = accounts().length; return h("button", {type:"button", class:"acct", id:"acct", title:"Accounts", "aria-label":"Account: " + me.username + ". Switch or add an account.", onclick:accountMenu}, h("span", {class:"acct-av", text:me.username.slice(0, 1).toUpperCase()}), h("span", {class:"acct-n", text:me.username}), n > 1 ? h("span", {class:"count", text:String(n)}) : null, icon("chevR")); }
+/* The name and picture in the account button are the creator's own to set (Settings, Account). The username they sign in with stays as it is. */
+function acctName(me){ const p = S.profile || {}; return String(p.displayName || "").trim() || (me ? me.username : ""); }
+function acctAvatar(me, cls){
+  const p = S.profile || {}; const src = /^data:image\/(jpeg|png|webp);base64,/.test(p.avatar || "") ? p.avatar : "";
+  if (src) return h("img", {class:"acct-av" + (cls ? " " + cls : ""), src, alt:""});
+  return h("span", {class:"acct-av" + (cls ? " " + cls : ""), text:(acctName(me) || "?").slice(0, 1).toUpperCase()});
+}
+async function acctPicFrom(file){
+  if (!file || !/^image\//.test(file.type || "")) throw new Error("Choose a photo (JPG or PNG).");
+  const url = URL.createObjectURL(file);
+  try { const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("That photo could not be opened.")); i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight); if (!side) throw new Error("That photo could not be opened.");
+    const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d"); g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 160, 160);
+    return c.toDataURL("image/jpeg", 0.82); }
+  finally { URL.revokeObjectURL(url); }
+}
+function acctLookCard(){
+  const me = loginInfo() || {}; const p = S.profile || {};
+  if (!S.profile) return null;
+  const name = bindText(h("input", {class:"in", id:"acct-name", maxlength:"40", placeholder:me.username || "Your name", autocomplete:"off", "aria-label":"Name shown in the app"}), v => { const t = v.trim().slice(0, 40); if (t !== String((S.profile && S.profile.displayName) || "")) setProfile({displayName:t}); }, 700); name.value = p.displayName || "";
+  const pick = h("input", {type:"file", accept:"image/*", class:"sr", id:"acct-pic-in", onchange:async e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; try { setProfile({avatar:await acctPicFrom(f)}); toast("Picture changed"); } catch (err){ toast((err && err.message) || "That photo could not be used."); } }});
+  return h("div", {class:"acct-look", id:"acct-look"}, acctAvatar(me, "big"),
+    h("div", {class:"grow stack-s", style:"min-width:0;gap:8px"},
+      h("div", {class:"f", style:"margin:0"}, h("label", {for:"acct-name", text:"Name shown in the app"}), name, h("span", {class:"help", text:"Shown at the top right. Leave it empty to show your username" + (me.username ? " (" + me.username + ")" : "") + ". You still sign in with your username."})),
+      h("div", {class:"toolbar"}, pick, h("label", {class:"btn sm", for:"acct-pic-in", role:"button", tabindex:"0"}, icon("image"), "Change picture"),
+        p.avatar ? btn("Remove picture", {class:"btn sm ghost", id:"acct-pic-x", onclick:() => { setProfile({avatar:""}); toast("Picture removed"); }}) : null)));
+}
+function accountButton(){ const me = loginInfo(); if (!me) return null; const n = accounts().length; return h("button", {type:"button", class:"acct", id:"acct", title:"Accounts", "aria-label":"Account: " + me.username + ". Switch or add an account.", onclick:accountMenu}, acctAvatar(me), h("span", {class:"acct-n", text:acctName(me)}), n > 1 ? h("span", {class:"count", text:String(n)}) : null, icon("chevR")); }
 async function signOut(msg){
   // Anything not saved to the account yet goes up first; the key is needed for that.
   if (SYNC.on && SYNC.dirty.size){ try { await Promise.race([syncQueue(syncPush), new Promise(r => setTimeout(r, 4000))]); } catch (e){} }
@@ -8410,7 +8440,7 @@ function referSection(){
 }
 function accountSection(){
   const l = loginInfo() || {};
-  return h("div", {class:"card stack", style:"gap:12px"},
+  return h("div", {class:"card stack", style:"gap:12px"}, acctLookCard(),
     h("div", {class:"toolbar"}, h("span", {class:"tile sm"}, icon("user")), h("div", {class:"grow"}, h("b", {id:"acct-user", text:l.username ? "@" + l.username : "Not signed in"}), h("div", {class:"meta", text:l.at ? "Signed in on this browser since " + fmtD(String(l.at).slice(0, 10), {day:"numeric", month:"long", year:"numeric"}) : ""})),
       btn("Sign out", {class:"btn", id:"acct-out", onclick:() => confirmModal("Sign out of TheCreatorHub", "Your work is saved to your account. Sign in again" + (BRAIN.google ? " with Google or" : " with") + " your username and private key, on this device or any other, and it is all there.", "Sign out", () => signOut(""))}, "logout")),
     googleOn() ? h("div", {class:"toolbar", id:"acct-google"}, h("span", {class:"tile sm"}, googleMark()), h("div", {class:"grow"}, h("b", {text:BRAIN.google ? "Google: " + BRAIN.google : "Google not connected"}), h("div", {class:"meta", text:BRAIN.google ? "Continue with Google signs you in without the key." : "Connect it once and sign in with one tap, no key to paste."})),
