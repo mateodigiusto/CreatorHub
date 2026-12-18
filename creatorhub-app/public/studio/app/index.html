@@ -3129,7 +3129,7 @@ function onRender(fn){ RenderSubs.add(fn); return () => RenderSubs.delete(fn); }
 const BRAIN = {url:String((window.CH_CONFIG && window.CH_CONFIG.brain) || "").replace(/\/$/, ""), code:"", key:"", serverKey:null, ownKey:"", allowance:null, worker:null, queue:null};
 const BRAIN_LIMITS = {status:8000, ping:30000, key_set:40000, key_clear:15000, job_get:15000, job_list:15000, job_create:60000, job_cancel:15000, job_retry:15000, job_delete:15000, ig_pull:150000, competitor_pull:150000, drive_image:60000, files_get:20000, cmd_add:20000, cmd_get:20000, thumbs_get:20000, pack_link:20000, editor_file:30000, drive_scan:120000, brand_url:30000, brand_links:30000, brand_delete:20000, brief_enhance:25000, ref_info:15000, meta_start:20000, meta_status:15000, meta_disconnect:25000, meta_numbers:150000, google_link:20000, google_unlink:15000, upload_url:30000, job_file:20000, job_activity:15000, photo_url:30000, photo_links:30000, photo_delete:20000, photo_describe:90000};
 const DIRECT = new Set(Object.keys(BRAIN_LIMITS));
-const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question", photos_pick:"Choose the photos", frame_rewrite:"Rewrite a frame", style_from_text:"Build a style"};
+const TASKS = {script_write:"Write a script", script_humanize:"Make a script sound like you", competitor_analyze:"Study a competitor", competitor_extract:"Read a competitor’s posts", posts_extract:"Read your posts", hooks_tag:"Tag your hooks", numbers_read:"Read your numbers", lesson_teacher:"Answer a lesson question", profile_scan:"Read your profile", posts_sync:"Update your Instagram numbers", competitor_sync:"Read a competitor’s Instagram", editor_help:"Answer a question", photos_pick:"Choose the photos", frame_rewrite:"Rewrite a frame", style_from_text:"Build a style", assistant_local:"Ask AI"};
 function brainLoad(){ const b = pref("brain", null) || {}; BRAIN.code = String(b.code || ""); BRAIN.key = String(b.key || ""); BRAIN.serverKey = typeof b.serverKey === "boolean" ? b.serverKey : null; BRAIN.ownKey = String(b.ownKey || ""); BRAIN.queue = typeof b.queue === "boolean" ? b.queue : null; BRAIN.worker = b.seen ? {seenAt:String(b.seen), active:false} : null; }
 function brainSave(){ setPref("brain", {code:BRAIN.code, key:BRAIN.key, serverKey:BRAIN.serverKey, ownKey:BRAIN.ownKey, queue:BRAIN.queue, seen:(BRAIN.worker && BRAIN.worker.seenAt) || ""}); }
 function apiOK(){ return !!(BRAIN.key || BRAIN.ownKey || BRAIN.serverKey); }
@@ -4390,6 +4390,23 @@ function renderAssistMsgs(msgs){
     h("div", {class:"msg sys", text:claudeOK() ? "Ask about your numbers or your planner, or tell it what to make. It reads your workspace and runs on your own account." : "AI isn’t connected in this view."}));
   msgs.scrollTop = msgs.scrollHeight;
 }
+/* Ask AI on the creator's own Claude: it is shown the workspace, answers with what it wants done, and the page does it.
+   Up to three rounds, so it can ask to read something first and then answer. */
+async function assistLocal(vars, tools, o){
+  const find = n => (tools || []).find(t => t.name === n); let results = ""; let text = "";
+  const ws = find("get_workspace"); let workspace = ""; try { workspace = ws ? JSON.stringify(await ws.execute({})).slice(0, 14000) : ""; } catch (e){ workspace = ""; }
+  for (let round = 0; round < 3; round++){
+    if (o.onNote) o.onNote(round ? "Reading what it asked for…" : "Thinking…");
+    const r = (await queueCall("assistant_local", {...vars, workspace, results}, {signal:o.signal})).json || {};
+    text = String(r.say || "").trim() || text; const acts = (Array.isArray(r.actions) ? r.actions : []).filter(a => a && find(String(a.name || ""))).slice(0, 12);
+    if (!acts.length) break;
+    const out = []; let read = false;
+    for (const a of acts){ const t = find(String(a.name)); if (/^(get|list)_/.test(t.name)) read = true; let res; try { res = await t.execute(a.input && typeof a.input === "object" ? a.input : {}); } catch (e){ res = {error:String((e && e.message) || e || "failed")}; } out.push(t.name + " -> " + JSON.stringify(res === undefined ? null : res).slice(0, 4000)); }
+    if (!read) break;
+    results = (results ? results + "\n" : "") + out.join("\n");
+  }
+  return {text};
+}
 async function assistantSend(ta, msgs){
   const text = ta.value.trim(); if (!text || Assist.busy || !claudeOK()) return;
   ta.value = ""; ta.style.height = "auto";
@@ -4400,8 +4417,13 @@ async function assistantSend(ta, msgs){
   const ctl = Assist.ctl = new AbortController();
   const history = Assist.turns.slice(0, -1).slice(-12).map(t => ({role:t.role === "user" ? "user" : "assistant", content:t.content}));
   const tools = assistantTools().map(t => ({...t, execute:inp => { live.tools.push(t.name); renderAssistMsgs(msgs); return t.execute(inp); }}));
+  // On the creator's own Claude while their computer is on; otherwise on the API, and back to their computer when that allowance is used up.
+  const viaMac = () => assistLocal({today:todayStr(), profile:profileBlock(), history}, tools, {signal:ctl.signal, onNote:t => { live.content = t; renderAssistMsgs(msgs); }});
+  const viaApi = () => skillChat("assistant", {today:todayStr(), profile:profileBlock(), history}, tools, {signal:ctl.signal, onText:({text}) => { live.content = text; renderAssistMsgs(msgs); }});
   try {
-    const r = await skillChat("assistant", {today:todayStr(), profile:profileBlock(), history}, tools, {signal:ctl.signal, onText:({text}) => { live.content = text; renderAssistMsgs(msgs); }});
+    let r;
+    if (codeActive() && BRAIN.queue !== false){ try { r = await viaMac(); } catch (e){ if (!apiOK() || !e || e.code === "cancelled" || e.code === "job_failed") throw e; r = await viaApi(); } }
+    else { try { r = await viaApi(); } catch (e){ if (!(codeSeen() && BRAIN.queue !== false && e && (/^limit_/.test(e.code || "") || e.code === "not_available"))) throw e; live.content = "Waiting for your computer…"; renderAssistMsgs(msgs); r = await viaMac(); } }
     live.content = r.text || "Done.";
   } catch (e){ live.content = claudeCopy(e) || "Stopped."; }
   finally { Assist.busy = false; Assist.ctl = null; Assist.stopBtn.hidden = true; renderAssistMsgs(msgs); }
