@@ -890,6 +890,46 @@ button.chip:hover{border-color:var(--line-2);color:var(--ink)}
 .su-b{padding:2px 20px 20px 60px;display:grid;gap:12px;min-width:0}
 .su-b .card{box-shadow:none}
 @media (max-width:640px){.su-b{padding-left:20px}.su-h{flex-wrap:wrap}.su-n{margin-left:0}}
+.gs{list-style:none;margin:0;padding:0;display:grid;gap:0;min-width:0;counter-reset:gs}
+.gs > li{counter-increment:gs;display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 14px;padding:0 0 22px;position:relative;min-width:0}
+.gs > li::before{content:counter(gs);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--bg,#fff);grid-row:1}
+.gs > li::after{content:"";position:absolute;left:12.5px;top:30px;bottom:4px;width:1px;background:var(--line-2)}
+.gs > li:last-child{padding-bottom:0}.gs > li:last-child::after{display:none}
+.gs-t{grid-column:2;display:grid;gap:8px;min-width:0;font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.gs-t > b{color:var(--ink);font-weight:600;font-size:14.5px;line-height:26px}
+.gs-t p{margin:0}
+.gs-pic{border:1px solid var(--line);border-radius:12px;background:var(--sunk,var(--glass-2));padding:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;min-width:0}
+.gs-keys{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3)}
+.gs-key{min-width:34px;height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface,var(--glass));display:grid;place-items:center;font-size:12.5px;font-weight:600;color:var(--ink)}
+.gs-spot{flex:1;min-width:210px;max-width:340px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface,var(--glass));box-shadow:0 8px 24px rgba(0,0,0,.10);overflow:hidden}
+.gs-spot-q{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:15px;color:var(--ink);border-bottom:1px solid var(--line)}
+.gs-spot-q svg{width:16px;height:16px;color:var(--ink-3);flex:none}
+.gs-caret{display:inline-block;width:1.5px;height:1.1em;background:var(--ink);vertical-align:text-bottom;margin-left:1px}
+.gs-spot-r{display:flex;align-items:center;gap:9px;margin:6px;padding:7px 8px;border-radius:7px;background:var(--ink);color:var(--bg,#fff);font-size:13px}
+.gs-spot-r span{opacity:.6;margin-left:auto;font-size:11.5px}
+.gs-app{width:20px;height:20px;border-radius:5px;background:#111;border:1px solid rgba(255,255,255,.25);color:#fff;font:600 9px/18px ui-monospace,Menlo,monospace;text-align:center;flex:none}
+.gs-term{flex:1;min-width:230px;border-radius:10px;background:#111315;color:#e7e7e7;overflow:hidden;border:1px solid rgba(255,255,255,.08);font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace}
+.gs-term-h{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#1c1f22}
+.gs-term-h i{width:9px;height:9px;border-radius:50%;background:#4a4f55}
+.gs-term-h span{margin-left:auto;margin-right:auto;font:500 11px/1 -apple-system,system-ui,sans-serif;color:#8a9097}
+.gs-term-b{padding:10px 12px;min-height:54px;white-space:pre-wrap;word-break:break-all}
+.gs-term-b em{font-style:normal;color:#8a9097}
+.gs-term-b .gs-caret{background:#e7e7e7}
+.gs-web{flex:1;min-width:190px;max-width:260px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface,var(--glass));overflow:hidden}
+.gs-web-h{padding:7px 10px;border-bottom:1px solid var(--line);font-size:11px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.gs-web-h i{flex:1;height:16px;border-radius:5px;background:var(--line);font-style:normal;padding:0 7px;line-height:16px;overflow:hidden;white-space:nowrap}
+.gs-web-b{padding:14px;display:grid;gap:9px;justify-items:center;text-align:center;font-size:12.5px;color:var(--ink-2)}
+.gs-web-b b{color:var(--ink);font-size:13.5px}
+.gs-web-btn{padding:6px 16px;border-radius:8px;background:var(--ink);color:var(--bg,#fff);font-size:12.5px;font-weight:600}
+.gs-arrow{color:var(--ink-3);flex:none}.gs-arrow svg{width:18px;height:18px}
+.gs-tree{flex:1;min-width:240px;display:grid;gap:2px;font-size:13px;color:var(--ink-2)}
+.gs-tree div{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:7px;min-width:0}
+.gs-tree div.sub{margin-left:22px}.gs-tree div.on{background:var(--line)}
+.gs-tree svg{width:15px;height:15px;flex:none;color:var(--ink-3)}
+.gs-tree b{color:var(--ink);font-weight:600;white-space:nowrap}.gs-tree span{margin-left:auto;font-size:12px;color:var(--ink-3);text-align:right}
+.gs-note{border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:13px;color:var(--ink-2);min-width:0}
+.gs-note b{color:var(--ink);font-weight:600}
+@media (max-width:640px){.gs-pic{padding:12px}.gs-arrow{transform:rotate(90deg);margin:0 auto}}
 .cn-steps{margin:0;padding-left:20px;display:grid;gap:12px;font-size:13.5px;line-height:1.5;color:var(--ink-2);min-width:0}
 .cn-steps li{min-width:0}
 .cn-steps li::marker{color:var(--ink-3);font-weight:600}
@@ -3207,7 +3247,7 @@ function pulse(){
   if (pulseOn) return; pulseOn = true;
   setInterval(async () => {
     if (document.hidden || !BRAIN.code || pulseBusy || ["denied", "nocode", "absent", "offline"].includes(S.claude.status)) return;
-    const fast = QUEUE.pending.size > 0 || EDJ.watching || !!document.querySelector(".cn-steps, #cn-soon, #ed-soon, #ed-connect");
+    const fast = QUEUE.pending.size > 0 || EDJ.watching || !!document.querySelector(".cn-steps, #cn-guide, #cn-soon, #ed-soon, #ed-connect");
     if (!fast && ++pulseN % 14) return;
     pulseBusy = true; try { await brainCheck(true); } finally { pulseBusy = false; }
   }, 3000);
@@ -3251,17 +3291,42 @@ function connectPanel(onChange){
   wrap.append(h("div", {class:"toolbar"}, live ? h("span", {class:"pill good", id:"cn-state"}, icon("check"), "Your editor is connected") : seen ? h("span", {class:"pill neutral", id:"cn-state"}, icon("check"), "Your editor is set up") : h("span", {class:"pill warn", id:"cn-state"}, h("span", {class:"spin"}), "Waiting for your editor"),
     seen && !live ? h("span", {class:"meta", text:"It starts by itself when your computer is on."}) : null));
   if (!seen || CN.open){
-    wrap.append(h("ol", {class:"cn-steps"},
-      h("li", null, h("b", {text:"Open Terminal on your Mac."}), " Press Cmd and Space together, type Terminal, press Enter. A small window with text opens."),
-      h("li", null, h("b", {text:"Copy this line, paste it into Terminal, press Enter."}), " Click Copy, click inside the Terminal window, press Cmd and V, then Enter.", copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
-      h("li", null, h("b", {text:"Wait about a minute."}), " It installs the editor and makes a TheCreatorHub OS folder in Movies. Leave the window open until it says Done."),
-      h("li", null, h("b", {text:"Sign in to Claude when it asks."}), " Press Enter, sign in on Claude’s page in your browser and approve. Your edits then run on your own Claude subscription (Pro or Max). No subscription? Type s and press Enter to skip."),
-      h("li", null, h("b", {text:"Come back here."}), " This turns green by itself. Put your footage in the TheCreatorHub OS folder and start an edit in Auto Editor. You never need Terminal again.")),
+    const term = (title, lines) => h("div", {class:"gs-term", "aria-hidden":"true"}, h("div", {class:"gs-term-h"}, h("i"), h("i"), h("i"), h("span", {text:title})), h("div", {class:"gs-term-b"}, lines));
+    const step = (title, ...kids) => h("li", null, h("div", {class:"gs-t"}, h("b", {text:title}), ...kids));
+    wrap.append(h("ol", {class:"gs", id:"cn-guide"},
+      step("Open Terminal on your Mac",
+        h("p", {text:"Terminal is an app that is already on every Mac. Hold the Cmd key and press Space. A search bar opens in the middle of the screen. Type the word Terminal and press Enter."}),
+        h("div", {class:"gs-pic"}, h("div", {class:"gs-keys", "aria-hidden":"true"}, h("span", {class:"gs-key", text:"⌘ Cmd"}), "+", h("span", {class:"gs-key", text:"Space"})), h("span", {class:"gs-arrow"}, icon("chevR")),
+          h("div", {class:"gs-spot", "aria-hidden":"true"}, h("div", {class:"gs-spot-q"}, icon("search"), h("div", null, "Terminal", h("span", {class:"gs-caret"}))), h("div", {class:"gs-spot-r"}, h("div", {class:"gs-app", text:">_"}), "Terminal", h("span", {text:"Application"}))))),
+      step("Copy your install line",
+        h("p", {text:"Click Copy. This line is only for you."}),
+        copyBox("line", "Your install line", installLine(), "It contains your key. Don’t share it.")),
+      step("Paste it into Terminal and press Enter",
+        h("p", {text:"A small window with text has opened. Click anywhere inside it, hold Cmd and press V to paste, then press Enter."}),
+        h("div", {class:"gs-pic"}, term("Terminal", [h("em", {text:"you@mac ~ % "}), "curl -fsSL thecreatorhub.app/… | bash", h("span", {class:"gs-caret"})]), h("div", {class:"gs-keys", "aria-hidden":"true"}, h("span", {class:"gs-key", text:"⌘ Cmd"}), "+", h("span", {class:"gs-key", text:"V"}), "then", h("span", {class:"gs-key", text:"Enter"})))),
+      step("Wait about a minute",
+        h("p", {text:"It puts the editor on your Mac and makes a TheCreatorHub OS folder in Movies. Nothing to click. Leave the window open."}),
+        h("div", {class:"gs-pic"}, term("Terminal", [h("em", {text:"Getting the editor…\nMaking your TheCreatorHub OS folder…\n"}), "Press Enter to sign in to Claude in your browser"]))),
+      step("Sign in to Claude",
+        h("p", null, h("b", {text:"This is its own step, and edits do not run without it. "}), "Putting the editor on your Mac does not sign you in. When Terminal says “Press Enter to sign in to Claude”, press Enter. Claude’s page opens in your browser: sign in with your Claude account (Pro or Max plan) and click Authorize. Your edits then run on your own Claude subscription."),
+        h("div", {class:"gs-pic"}, term("Terminal", ["Press Enter to sign in to Claude", h("span", {class:"gs-caret"})]), h("span", {class:"gs-arrow"}, icon("chevR")),
+          h("div", {class:"gs-web", "aria-hidden":"true"}, h("div", {class:"gs-web-h"}, h("i", {text:"claude.ai"})), h("div", {class:"gs-web-b"}, h("b", {text:"Claude Code wants to connect"}), "to your Claude account", h("span", {class:"gs-web-btn", text:"Authorize"})))),
+        h("p", {text:"No Claude plan yet? Get one at claude.ai first, then come back to this step."})),
+      step("Come back here",
+        h("p", {text:"Terminal says Done and this page turns green by itself. Put your footage in the TheCreatorHub OS folder and start an edit in Auto Editor. You never need Terminal again."}))),
+      signInHelp(),
       h("p", {class:"meta", style:"margin:0", text:"Mac only for now. It starts by itself every time the computer is on. Your footage stays on your computer."}),
       h("details", {class:"more"}, h("summary", {text:"Other ways to connect"}), claudeCodeCard()));
-  } else wrap.append(h("div", {class:"toolbar"}, btn("Show the connect steps", {class:"btn sm ghost", onclick:() => { CN.open = true; again(); }})));
+  } else wrap.append(signInHelp(), h("div", {class:"toolbar"}, btn("Show the install steps", {class:"btn sm ghost", onclick:() => { CN.open = true; again(); }})));
   if (msg) wrap.append(msg);
   return wrap;
+}
+/* Signing in to Claude is separate from installing: the one place a creator gets stuck, so it is always in reach. */
+function signInHelp(){
+  return h("details", {class:"gs-note", id:"cn-signin"}, h("summary", {style:"cursor:pointer"}, h("b", {text:"Edits not starting? Sign in to Claude again"})),
+    h("p", {style:"margin:0", text:"If you skipped the sign-in, or an edit says this computer is not signed in to Claude: open Terminal (Cmd and Space, type Terminal, Enter), paste this line, press Enter, then sign in on Claude’s page in your browser and click Authorize."}),
+    copyBox("signin", "Sign-in line", "~/.local/bin/claude auth login"),
+    h("p", {style:"margin:0", text:"Then press Run it again on your edit."}));
 }
 /* Claude's mark, drawn: twelve rays from one centre. */
 function claudeMark(){
@@ -8045,19 +8110,53 @@ function defaultStyleCard(){
 /* Get set up: one card that says what has to be connected for everything to work, what is done, and how to do the rest. */
 const SU = {open:{}};
 function setupChecklist(){
-  const st = S.claude.status; const edOn = codeSeen() || codeActive(); const aiOn = apiOK(); const igOn = !!igHandle();
+  const st = S.claude.status; const edOn = codeSeen() || codeActive(); const aiOn = apiOK(); const igOn = !!igHandle(); if (edOn && !FS.data && !FS.busy && !FS.loaded) fsLoad(); const ft = footageState();
   const items = [
-    {id:"editor", done:edOn, name:"Put the editor on your computer", note:codeActive() ? "Connected. It makes your videos on this computer." : edOn ? "Installed. It starts by itself when that computer is on." : "It makes your videos. One line in Terminal, about a minute, once.", body:() => connectPanel(() => render())},
+    {id:"editor", done:edOn, name:"Put the editor on your computer", note:codeActive() ? "Connected. It makes your videos on this computer." : edOn ? "Installed. It starts by itself when that computer is on." : "It makes your videos. Six small steps with pictures, about two minutes, once. You also sign in to Claude.", body:() => connectPanel(() => render())},
+    {id:"footage", done:ft.vids > 0 && ft.broll > 0, name:"Bring your videos onto your computer", note:ft.vids > 0 && ft.broll > 0 ? ft.vids + " videos found, " + ft.broll + " of them B-roll. The editor uses them by itself." : ft.vids > 0 ? ft.vids + " videos found, none in B-roll yet." : "From Frame.io into your main folder, so the editor can use your footage and B-roll.", body:footageGuide},
     {id:"ai", done:aiOn, name:"Turn on the AI in the app", note:aiOn ? "On. Scripts, carousels, ideas and reports work right here." : "For scripts, carousels, ideas and reports.", body:() => st === "absent" || st === "nocode" || st === "denied" ? h("p", {class:"meta", text:"Enter your invite code in the first step, then this turns on."}) : aiKeyCard(() => render())},
     {id:"ig", done:igOn, name:"Connect your Instagram", note:igOn ? "@" + igHandle() + " is connected. Your posts and numbers load by themselves." : "Your posts and numbers, so the AI knows what works for you.", body:() => h("div", {class:"toolbar"}, igOn ? btn("Change handle", {class:"btn sm", onclick:askHandle}) : btn("Connect Instagram", {class:"btn sm primary", onclick:askHandle}, "instagram"), h("span", {class:"meta", text:"Only your handle is needed. No password."}))}];
   const n = items.filter(x => x.done).length; const first = items.find(x => !x.done);
   return h("div", {class:"card su", id:"cx-setup"},
-    h("div", {class:"su-h"}, h("div", {style:"min-width:0"}, h("h2", {text:n === items.length ? "You are set up" : "Get set up"}), h("div", {class:"meta", text:n === items.length ? "Everything is connected. Open any step to change it." : "Three things make everything work together. Do each one once."})), h("span", {class:"su-n", text:n + " of " + items.length + " done"})),
+    h("div", {class:"su-h"}, h("div", {style:"min-width:0"}, h("h2", {text:n === items.length ? "You are set up" : "Get set up"}), h("div", {class:"meta", text:n === items.length ? "Everything is connected. Open any step to change it." : "Four things make everything work together. Do each one once."})), h("span", {class:"su-n", text:n + " of " + items.length + " done"})),
     h("div", {class:"su-bar", "aria-hidden":"true"}, h("i", {style:"width:" + Math.round(n / items.length * 100) + "%"})),
     items.map((x, i) => { const open = SU.open[x.id] != null ? SU.open[x.id] : (first && first.id === x.id);
       return h("details", {class:"su-i" + (x.done ? " done" : ""), "data-su":x.id, open:open ? true : null, ontoggle:e => { SU.open[x.id] = e.target.open; }},
         h("summary", null, h("span", {class:"su-k"}, x.done ? icon("check") : String(i + 1)), h("span", {class:"su-t"}, h("b", {text:x.name}), h("span", {class:"meta", text:x.note})), x.done ? h("span", {class:"pill good", text:"Done"}) : h("span", {class:"pill warn", text:"To do"}), icon("chevR")),
         open ? h("div", {class:"su-b"}, x.body()) : h("div", {class:"su-b"})); }));
+}
+/* Getting the creator's videos onto the computer the editor runs on, in folders the editor understands. */
+function footageState(){
+  const hm = FS.data && (FS.data.roots || []).find(r => r.home); const vids = hm ? (hm.files || []).filter(f => /\.(mp4|mov|m4v)$/i.test(String(f[0]))) : [];
+  const n = g => vids.filter(f => String(f[0]).includes("/") && segOf(String(f[0]).split("/")[0]) === g).length;
+  return {hm, vids:vids.length, broll:n("broll"), footage:n("footage") + n("podcast")};
+}
+function footageGuide(){
+  if (!codeSeen()) return h("p", {class:"meta", text:"Do the first step first: the editor on your computer is what reads your folders."});
+  if (!FS.data && !FS.busy) fsLoad();
+  const f = footageState(); const name = osName(); const own = !!(S.profile && S.profile.osFolder);
+  const step = (title, ...kids) => h("li", null, h("div", {class:"gs-t"}, h("b", {text:title}), ...kids));
+  const row = (nm, what, cls) => h("div", {class:cls || "sub"}, icon("folder"), h("b", {text:nm}), h("span", {text:what}));
+  return h("div", {class:"cn"}, h("ol", {class:"gs", id:"ft-guide"},
+    step("Pick your main folder",
+      h("p", {text:own ? "Your main folder is “" + name + "”. Everything in it is read by the editor." : "The editor already made one for you: a folder called TheCreatorHub OS, inside Movies. You can keep it, or use a folder of your own, for example “Celine OS”."}),
+      h("p", {text:"To open it: hold Cmd and press Space, type " + name + ", press Enter."}),
+      h("div", {class:"gs-pic"}, h("div", {class:"gs-spot", "aria-hidden":"true"}, h("div", {class:"gs-spot-q"}, icon("search"), h("div", null, name, h("span", {class:"gs-caret"}))), h("div", {class:"gs-spot-r"}, icon("folder"), name, h("span", {text:"Folder"})))),
+      h("div", {class:"toolbar"},
+        btn(FS.wait === "pick" ? "Choose it on your computer…" : "Use my own folder instead", {class:"btn sm ghost", id:"ft-pick", disabled:FS.wait === "pick", onclick:fsChooseMain}))),
+    step("Download your videos from Frame.io",
+      h("p", {text:"Open Frame.io in your browser and open your project. Click one video, hold Cmd and press A to select them all, then click Download. They arrive in your Downloads folder, usually as one zip file. Double-click the zip to open it."}),
+      h("div", {class:"gs-pic"}, h("div", {class:"gs-web", "aria-hidden":"true", style:"max-width:300px"}, h("div", {class:"gs-web-h"}, h("i", {text:"app.frame.io"})), h("div", {class:"gs-web-b"}, h("b", {text:"24 selected"}), "your project", h("span", {class:"gs-web-btn", text:"Download"}))), h("span", {class:"gs-arrow"}, icon("chevR")),
+        h("div", {class:"gs-tree", "aria-hidden":"true", style:"max-width:230px"}, row("Downloads", "", "on"), row("Frame.io videos.zip", "double-click")))),
+    step("Drag each video into the right folder",
+      h("p", {text:"Inside your main folder there are small folders. The editor decides how to use a video by the folder it is in, so this is the step that makes B-roll work."}),
+      h("div", {class:"gs-pic"}, h("div", {class:"gs-tree", "aria-hidden":"true"}, row(name, "your main folder", "on"),
+        row("Footage", "you talking to the camera: the video to edit"), row("B-roll", "shots without talking: lifestyle, travel, details"), row("Music", "songs to put under the video"), row("Photos", "pictures of you and your brand"), row("Finals", "finished videos land here"))),
+      h("p", {text:"Tip: inside B-roll you can make folders by theme, like “Dubai”, “Gym” or “Coffee”. Clear names help the editor pick the right shot."})),
+    step("Check that the app sees them",
+      h("p", {id:"ft-found", text:!f.hm ? "Waiting for your computer to answer. It must be on, with the editor installed." : f.vids ? "Found " + f.vids + " video" + (f.vids === 1 ? "" : "s") + ": " + f.footage + " in Footage, " + f.broll + " in B-roll." + (f.broll ? "" : " Nothing is in B-roll yet, so edits will have no B-roll.") : "No videos found in “" + name + "” yet."}),
+      h("div", {class:"toolbar"}, btn(FS.wait === "scan" ? "Looking…" : "Look again", {class:"btn sm primary", id:"ft-scan", disabled:FS.wait === "scan", onclick:async () => { FS.wait = "scan"; render(); try { await fsCmd("scan", ""); await fsLoad(true); } catch (e){} FS.wait = ""; render(); }}, "refresh"), btn("Open Assets", {class:"btn sm ghost", onclick:() => go("library")})))),
+    h("p", {class:"meta", style:"margin:0", text:"Your videos stay on your computer. The app only reads their names, so it knows what you have."}));
 }
 function connectionsSection(){
   const st = S.claude.status, why = S.claude.why;
