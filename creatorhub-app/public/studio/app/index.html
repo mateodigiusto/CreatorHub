@@ -2350,6 +2350,25 @@ div.tree-gl{display:flex;align-items:center;padding:10px 10px 6px;font-size:11.5
 .cc-big{position:relative;width:min(100%,240px);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line-2)}
 .cc-big.wide{width:min(100%,460px);aspect-ratio:16/9}.cc-big img{width:100%;height:100%;object-fit:contain;display:block}
 .cc-said{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink);max-width:70ch}
+/* From the prompt to the edit: shown while a new edit is on its way to the editor. Calm, looping, no flashes. */
+.go{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line-2);border-radius:14px}
+.go-p{flex:1;min-width:0;display:grid;gap:5px;padding:11px 14px;border-radius:12px;background:rgba(127,127,127,.1)}
+.go-p small{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.go-p span{font-size:14.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.go-line{position:relative;flex:0 0 96px;height:2px;border-radius:2px;background:var(--line-2)}
+.go-line i{position:absolute;top:-2px;left:0;width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:0;animation:goDot 2.4s linear infinite}
+.go-line i:nth-child(2){animation-delay:.8s}.go-line i:nth-child(3){animation-delay:1.6s}
+.go-f{flex:none;width:58px;height:103px;border-radius:10px;border:1.5px solid var(--ink-3);position:relative;overflow:hidden}
+.go-f b{position:absolute;left:8px;border-radius:3px;background:var(--ink);opacity:0;transform-origin:left center;animation:goBar 4.8s ease-in-out infinite}
+.go-f b:nth-child(1){top:9px;right:8px;height:48px;--o:.22}
+.go-f b:nth-child(2){top:64px;right:14px;height:5px;--o:.85;animation-delay:.5s}
+.go-f b:nth-child(3){top:73px;right:24px;height:5px;--o:.85;animation-delay:1s}
+.go-f b:nth-child(4){top:87px;right:8px;height:4px;--o:.45;animation-delay:1.5s}
+@keyframes goDot{0%{transform:translateX(0);opacity:0}15%,85%{opacity:.9}100%{transform:translateX(90px);opacity:0}}
+@keyframes goBar{0%,6%{opacity:0;transform:scaleX(.15)}24%,80%{opacity:var(--o,.8);transform:scaleX(1)}94%,100%{opacity:0;transform:scaleX(1)}}
+@media (max-width:560px){.go{gap:10px;padding:12px}.go-line{flex-basis:44px}.go-line i{animation-name:goDotS}}
+@keyframes goDotS{0%{transform:translateX(0);opacity:0}15%,85%{opacity:.9}100%{transform:translateX(38px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.go-line i{animation:none;opacity:.6}.go-line i:nth-child(2){left:45%}.go-line i:nth-child(3){left:90%}.go-f b{animation:none;opacity:var(--o,.8)}}
 .cc-steps{list-style:none;margin:0;padding:12px 14px;display:grid;gap:11px;border:1px solid var(--line-2);border-radius:14px}
 .cc-steps li{display:flex;align-items:center;gap:11px;font-size:14.5px;color:var(--ink-3)}
 .cc-steps li.now{color:var(--ink);font-weight:500}.cc-steps li.done{color:var(--ink-2)}
@@ -5137,7 +5156,7 @@ function editsList(){
     list.length > shown.length ? h("div", {class:"toolbar"}, btn("Show all " + list.length, {class:"btn sm ghost", id:"ed-all", onclick:() => { EDJ.all = true; render(); }})) : null].filter(Boolean);
 }
 function statusPill(p){
-  const m = {queued:["warn", "Waiting to start"], working:["ai", "Editing"], done:["good", "Ready"], failed:["bad", "Couldn’t finish"], cancelled:["neutral", "Cancelled"]}[p.status] || ["neutral", p.status];
+  const m = {queued:["warn", "Starting"], working:["ai", "Editing"], done:["good", "Ready"], failed:["bad", "Couldn’t finish"], cancelled:["neutral", "Cancelled"]}[p.status] || ["neutral", p.status];
   return h("span", {class:"pill " + m[0]}, p.status === "working" ? h("span", {class:"spin"}) : null, m[1]);
 }
 function pathBox(label, text){ return h("div", {class:"copybox"}, h("div", {class:"copybox-h"}, h("span", {class:"lbl", text:label}), btn("Copy", {class:"btn sm", onclick:async e => { try { await navigator.clipboard.writeText(text); toast("Copied"); } catch (err){ toast("Select the text and copy it."); } }}, "copy")), h("code", {tabindex:"0", text})); }
@@ -5199,7 +5218,7 @@ function buildPanel(p){
   const big = pickI != null && frames[pickI] ? frames[pickI] : null; const n = k => ev.filter(e => e.k === k).length;
   const cnt = [[n("run"), "ran", "command"], [n("read") + n("find"), "read", "file"], [n("write"), "wrote", "file"], [frames.length, "checked", "frame"]].filter(x => x[0]).map(x => x[1] + " " + x[0] + " " + x[2] + (x[0] === 1 ? "" : "s")).join(", ");
   const said = [...ev].reverse().find(e => e.k === "say" && String(e.t || "").trim()); const doing = [...ev].reverse().find(e => e.k === "run" || e.k === "tool" || e.k === "read" || e.k === "write" || e.k === "find" || e.k === "stage");
-  const doingText = doing ? String(doing.k === "run" ? "Running " + actText(doing) : doing.k === "tool" ? "Using " + actText(doing) : doing.k === "read" ? "Reading " + actText(doing) : doing.k === "write" ? "Writing " + actText(doing) : doing.k === "find" ? "Looking for " + actText(doing) : doing.t || "").slice(0, 160) : waiting ? "Waiting for your computer to pick it up" : change ? "Opening the finished edit" : "Getting your footage ready";
+  const doingText = doing ? String(doing.k === "run" ? "Running " + actText(doing) : doing.k === "tool" ? "Using " + actText(doing) : doing.k === "read" ? "Reading " + actText(doing) : doing.k === "write" ? "Writing " + actText(doing) : doing.k === "find" ? "Looking for " + actText(doing) : doing.t || "").slice(0, 160) : waiting ? (p.where === "cloud" || codeActive() ? "Handing it to the editor" : "Waiting for the editor on your computer") : change ? "Opening the finished edit" : "Getting your footage ready";
   const since = a && a.fresh ? a.fresh : Date.parse(p.createdAt || "") || Date.now(); const clock = h("span", {class:"bld-clock", "data-since":String(since), text:bldAgo(since)});
   const thumbs = (list, base) => list.map((f, i) => h("button", {type:"button", class:"bld-th" + (big === f ? " on" : ""), title:f.t || "Frame", "aria-label":"Show frame " + (f.t || i + 1), onclick:() => { (EDJ.bldPick = EDJ.bldPick || {})[p.jobId] = big === f ? null : base + i; render(); }}, h("img", {src:f.img, alt:"", loading:"lazy"})));
   const top = frames.slice(-3); const more = frames.length - top.length;
@@ -5207,9 +5226,10 @@ function buildPanel(p){
     change ? h("p", {class:"bld-kind", text:"Applying your changes to the finished video. Everything else stays as it was."}) : null,
     cnt || top.length ? h("div", {class:"cc-top"}, h("span", {class:"cc-cnt", text:cnt ? cnt.charAt(0).toUpperCase() + cnt.slice(1) : "Started"}), h("span", {class:"grow"}), more > 0 ? h("span", {class:"cc-more", text:"+" + more}) : null, h("span", {class:"cc-ths"}, thumbs(top, frames.length - top.length))) : null,
     big ? h("div", {class:"cc-big" + (p.format === "16:9" || p.format === "4:3" ? " wide" : "")}, h("img", {src:big.img, alt:"A frame the editor checked: " + (big.t || "")}), h("span", {class:"bld-tag", text:big.t || "Frame"})) : null,
-    h("p", {class:"cc-said", "aria-live":"polite", text:said ? String(said.t).slice(0, 420) : waiting ? "Your edit is in the queue. It starts as soon as the editor on your computer picks it up." : "It has started. What it is thinking shows up here in a moment."}),
+    waiting && !change && p.brief ? h("div", {class:"go", "aria-hidden":"true"}, h("div", {class:"go-p"}, h("small", {text:"Your prompt"}), h("span", {text:String(p.brief).trim().slice(0, 160)})), h("div", {class:"go-line"}, h("i"), h("i"), h("i")), h("div", {class:"go-f"}, h("b"), h("b"), h("b"), h("b"))) : null,
+    h("p", {class:"cc-said", "aria-live":"polite", text:said ? String(said.t).slice(0, 420) : waiting ? (p.where === "cloud" || codeActive() ? "Your prompt is on its way to the editor. It starts in a few seconds." : "This starts as soon as the editor on your computer is on.") : "It has started. What it is thinking shows up here in a moment."}),
     asks.length ? h("ul", {class:"bld-asks", "aria-label":"The changes being applied"}, asks.map(t => h("li", null, icon(at >= 4 ? "check" : "pen"), h("span", {text:t})))) : null,
-    h("ol", {class:"cc-steps", "aria-label":change ? "Steps of the change" : "Steps of the edit"}, STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, i < at ? h("i", {class:"ok"}, icon("check")) : i === at ? h("span", {class:"spin"}) : h("i", {class:"todo"}), h("span", {text:i === 0 && waiting ? "Waiting to start" : (!change && BUILD_SAY[st[0]]) || st[0]})))),
+    h("ol", {class:"cc-steps", "aria-label":change ? "Steps of the change" : "Steps of the edit"}, STEPS.map((st, i) => h("li", {class:i < at ? "done" : i === at ? "now" : "", "aria-current":i === at ? "step" : null}, i < at ? h("i", {class:"ok"}, icon("check")) : i === at ? h("span", {class:"spin"}) : h("i", {class:"todo"}), h("span", {text:i === 0 && waiting ? "Hand your prompt to the editor" : (!change && BUILD_SAY[st[0]]) || st[0]})))),
     h("div", {class:"cc-now"}, h("span", {class:"cc-dots", "aria-hidden":"true"}, h("i"), h("i"), h("i"), h("i")), h("span", {class:"cc-doing", text:doingText}), clock, h("span", {class:"grow"}), frames.length ? h("span", {class:"cc-ths"}, thumbs(frames.slice(-1), frames.length - 1)) : null),
     buildSay(p));
 }
@@ -5224,7 +5244,7 @@ function editCard(p){
     body = [h("p", {class:"prose", text:"Your clips are in. The cloud editor picks this up in a moment. You can close this page; it keeps going."}), buildPanel(p),
       h("div", {class:"toolbar"}, h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "queued"){
-    body = [h("p", {class:"prose", text:codeActive() ? "Your editor is on and will pick this up in a moment." : "The editor on your computer is not running, so this is waiting. Install it once (it takes a minute), or turn that computer on."}), buildPanel(p),
+    body = [codeActive() ? null : h("p", {class:"prose", text:"The editor on your computer is not running, so this is waiting. Install it once (it takes a minute), or turn that computer on."}), buildPanel(p),
       h("div", {class:"toolbar"}, codeActive() ? null : btn("Install the editor", {class:"btn primary", onclick:() => { CN.open = true; connectModal(); }}, "plug"),
         h("span", {class:"grow"}), btn("Cancel", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "working"){
