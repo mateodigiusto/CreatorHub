@@ -33,7 +33,7 @@ elif [ -r /dev/tty ]; then
   printf 'Press Enter to sign in to Claude in your browser, or type s and Enter to skip: '
   ans=""; read -r ans < /dev/tty || ans="s"
   if [ "$ans" != "s" ] && [ "$ans" != "S" ]; then claude auth login --claudeai < /dev/tty || true; fi
-  if signed; then say "Signed in. Your edits run on your Claude subscription."; else say "Not signed in to Claude. Edits use the allowance on your TheCreatorHub key. To switch later, run:  claude auth login"; fi
+  if signed; then say "Signed in. Your edits run on your Claude subscription."; else say "Not signed in to Claude. Edits use the allowance on your TheCreatorHub key. To switch later, run:  ~/.local/bin/claude auth login"; fi
 fi
 
 cat > "$DIR/mcp.json" <<JSON
@@ -164,6 +164,26 @@ signed() { claude auth status 2>/dev/null | grep -q '"loggedIn": *true'; }
 # Beside the editor, a small watcher tells the app what is in your TheCreatorHub folder and opens the folder window when you ask for it there.
 if [ -f "$DIR/files.pl" ]; then perl "$DIR/files.pl" "$URL" "$KEY" >> "$DIR/files.log" 2>&1 & FILES_PID=$!; trap 'kill $FILES_PID 2>/dev/null' EXIT; fi
 ask() { curl -sS -m 40 -X POST "$URL/" -H 'content-type: application/json' -H "x-studio-code: $KEY" -d "$1"; }
+# A finished video is also sent to the app as a small copy, so it can be watched there, on any device. The full-quality file stays here.
+preview() {
+  local got f u small code
+  got="$(ask "{\"skill\":\"helper_preview\",\"vars\":{\"id\":\"$1\"}}")" || return 0
+  case "$got" in "FILE "*) ;; *) return 0 ;; esac
+  f="$(printf '%s\n' "$got" | sed -n 1p)"; f="${f#FILE }"; u="$(printf '%s\n' "$got" | sed -n 2p)"; u="${u#URL }"
+  [ -f "$f" ] && [ -n "$u" ] || return 0
+  small="$DIR/preview-$1.mp4"; rm -f "$small"
+  if command -v ffmpeg >/dev/null 2>&1; then ffmpeg -v error -y -i "$f" -vf "scale='if(gt(iw,ih),-2,720)':'if(gt(iw,ih),720,-2)'" -c:v libx264 -preset veryfast -crf 27 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "$small" < /dev/null >> "$DIR/editor.log" 2>&1
+  else avconvert --preset PresetMediumQuality -s "$f" -o "$small" >> "$DIR/editor.log" 2>&1; fi
+  # No small copy could be made: a file that is small enough already goes as it is.
+  if [ ! -s "$small" ] && [ "$(stat -f %z "$f" 2>/dev/null || echo 999999999)" -lt 45000000 ]; then cp "$f" "$small"; fi
+  if [ -s "$small" ]; then
+    code="$(curl -sS -m 900 -o /dev/null -w '%{http_code}' -X PUT -H 'content-type: video/mp4' -H 'x-upsert: true' --data-binary @"$small" "$u" 2>> "$DIR/editor.log")"
+    case "$code" in 2*) ask "{\"skill\":\"helper_preview_done\",\"vars\":{\"id\":\"$1\"}}" >/dev/null 2>&1 ;; *) echo "$(date '+%F %T') preview upload failed $code" >> "$DIR/editor.log" ;; esac
+  fi
+  rm -f "$small"
+}
+# Not signed in to Claude, and the allowance on the key is used up: the edit could only sit there, so it is stopped with the reason.
+spent() { ask '{"skill":"status","vars":{}}' 2>/dev/null | perl -MJSON::PP -e 'local $/; my $d = eval { decode_json(<STDIN>) } || {}; my $a = $d->{allowance} || {}; exit((($a->{monthLimitUsd} || 0) > 0 && ($a->{monthUsd} || 0) >= $a->{monthLimitUsd}) ? 0 : 1)'; }
 while true; do
   resp="$(ask '{"skill":"helper_claim","vars":{"plain":true,"v":3}}')" || { sleep 20; continue; }
   first="$(printf '%s\n' "$resp" | head -1)"
@@ -178,9 +198,15 @@ while true; do
       work="$folder"; [ -n "$work" ] && [ -d "$work" ] || work="$HOME/Movies/TheCreatorHub OS"; mkdir -p "$work"
       if signed; then own=1; note="Editing on your Claude subscription"; else own=0; note="Editing on your TheCreatorHub allowance"; fi
       echo "$(date '+%F %T') start $id in $work with $model $effort own=$own" >> "$DIR/editor.log"
+      if [ "$own" = 0 ] && spent; then
+        echo "$(date '+%F %T') stop $id: not signed in and allowance used up" >> "$DIR/editor.log"
+        ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\",\"reason\":\"This computer is not signed in to Claude, and this month's allowance on your key is used up. Open Terminal, run  ~/.local/bin/claude auth login  and sign in with your Claude subscription. Then press Run it again.\"}}" >/dev/null 2>&1
+        continue
+      fi
       ask "{\"skill\":\"helper_log\",\"vars\":{\"id\":\"$id\",\"events\":[{\"k\":\"stage\",\"t\":\"$note\",\"at\":$(date +%s)}]}}" >/dev/null 2>&1
       ( [ "$own" = 1 ] || export ANTHROPIC_BASE_URL="$URL/claude" ANTHROPIC_AUTH_TOKEN="$KEY"; cd "$work" && printf '%s\n' "$resp" | tail -n +"$skip" | claude -p --output-format stream-json --verbose --model "$model" $eff --max-turns 250 --dangerously-skip-permissions --disallowedTools "WebSearch" --mcp-config "$DIR/mcp.json" 2>> "$DIR/editor.log" | perl "$DIR/feed.pl" "$URL" "$KEY" "$id" >> "$DIR/editor.log" 2>&1 )
       echo "$(date '+%F %T') end $id" >> "$DIR/editor.log"
+      preview "$id"
       ask "{\"skill\":\"helper_close\",\"vars\":{\"id\":\"$id\"}}" >/dev/null 2>&1
       ;;
     "NONE")

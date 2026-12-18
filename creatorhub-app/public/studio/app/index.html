@@ -5232,7 +5232,7 @@ function editCard(p){
     body = [buildPanel(p), h("div", {class:"toolbar"}, h("span", {class:"meta grow", text:"You can keep using TheCreatorHub. This updates by itself."}), btn("Stop", {class:"btn sm ghost", onclick:async () => { try { await brainPost("job_cancel", {id:p.jobId}); } catch (e){} upsert("projects", p.id, {status:"cancelled", progress:""}); }}))];
   } else if (p.status === "done"){
     const ta = bindText(h("textarea", {rows:"2", placeholder:"What should change? “Make the captions bigger.” “Cut the part about pricing.”", "aria-label":"Changes for " + p.name}), v => { EDJ.change[p.id] = v; }, 0); ta.value = EDJ.change[p.id] || "";
-    const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:p.output || "edit.mp4", target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
+    const openFile = async save => { try { const r = await brainPost("job_file", {id:p.jobId}); if (save){ const a = h("a", {href:r.url, download:(p.output || "edit.mp4").split("/").pop(), target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove(); } else { EDJ.play = {id:p.id, url:r.url}; render(); } } catch (e){ toast(claudeCopy(e) || "The video could not be opened. Try again."); } };
     const did = h("details", {class:"more", ontoggle:e => { if (e.target.open && !EDJ.acts[p.jobId]) actPull(p.jobId); (EDJ.actOpen = EDJ.actOpen || {})[p.id] = e.target.open; }, open:EDJ.actOpen && EDJ.actOpen[p.id] ? true : null}, h("summary", {text:"What it did"}), actPanel(p, false) || h("p", {class:"meta", text:"No step-by-step record for this edit."}));
     const down = p.cloudPath ? btn("Download", {class:"btn sm", onclick:() => openFile(true)}, "download") : null;
     const send = btn("Send changes", {class:"btn ai", onclick:() => changeEdit(p)}, "send");
@@ -5263,6 +5263,7 @@ function editCard(p){
           h("div", {class:"edit-chat"}, h("div", {class:"chat-box"}, ta, chip), h("div", {class:"toolbar"}, addB, apply, h("span", {class:"grow"}), down)),
           notes.length ? h("ol", {class:"rv-mini"}, notes.slice(0, 10).map(n => h("li", {class:n.done ? "done" : ""}, n.whole ? h("span", {class:"rv-tc whole", text:"Whole video"}) : h("button", {type:"button", class:"rv-tc", title:"Jump to this moment", onclick:() => seek(n.t), text:rvClock(n.t)}), n.op ? h("i", {class:"rv-op " + n.op, text:n.op === "delete" ? "Delete" : "Change"}) : null, h("span", {text:n.text}), h("button", {type:"button", class:"rv-x", "aria-label":"Remove this change", onclick:() => remove("notes", n.id)}, "×")))) : null,
           h("button", {type:"button", class:"linkish", onclick:() => rvOpen(p), text:"Open the full timeline"}),
+          p.output && p.output[0] === "/" ? pathBox("Full quality, on your computer", p.output) : null,
           did)), layerLanes(p, seek, () => { EDJ.at[p.id] = "time"; chipDraw(); ta.focus(); })];
     } else {
       body = [h("p", {class:"prose", text:p.summary || "Done."}), did,
